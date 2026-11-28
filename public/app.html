@@ -215,6 +215,53 @@
       background: rgba(255, 255, 255, 0.14);
       pointer-events: none;
     }
+    .mobile-orbit-art {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 68px;
+      height: 62px;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      animation: floatOrbit 5s ease-in-out infinite;
+    }
+    .mobile-orbit-ring {
+      position: absolute;
+      width: 64px;
+      height: 34px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 50%;
+      transform: rotate(-24deg);
+    }
+    .mobile-orbit-ring.r2 {
+      transform: rotate(42deg);
+      border-color: rgba(165, 243, 252, 0.45);
+    }
+    .mobile-orbit-core {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      background: rgba(15, 19, 36, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(8px);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 14px;
+      transform: rotate(-8deg);
+    }
+    .mobile-orbit-star {
+      position: absolute;
+      top: 4px;
+      right: 2px;
+      color: #FDE68A;
+      font-size: 12px;
+    }
+    @keyframes floatOrbit {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(3deg); }
+    }
     .platform-badges {
       display: inline-flex;
       gap: 6px;
@@ -531,6 +578,12 @@
       <!-- SCREEN 1: HOME -->
       <section class="screen active" id="screen-home">
         <article class="glass-card hero-banner">
+          <div class="mobile-orbit-art" aria-hidden="true">
+            <span class="mobile-orbit-ring"></span>
+            <span class="mobile-orbit-ring r2"></span>
+            <span class="mobile-orbit-core">✦</span>
+            <span class="mobile-orbit-star">✳</span>
+          </div>
           <div class="platform-badges">
             <span class="platform-badge"> iOS App</span>
             <span class="platform-badge">🤖 Android APK / PWA</span>
