@@ -157,11 +157,12 @@
       color: var(--ink);
       border-radius: 12px;
       height: 34px;
-      padding: 0 11px;
-      font: 600 12px "Inter", sans-serif;
+      padding: 0 10px;
+      font: 600 11.5px "Inter", sans-serif;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      white-space: nowrap;
       cursor: pointer;
       text-decoration: none;
       transition: transform .16s ease, border-color .2s ease;
@@ -521,7 +522,7 @@
         </div>
       </div>
       <div class="header-actions">
-        <a class="pill-btn" href="/" title="Вернуться к классическому дизайну сайта">🖥 Старый дизайн</a>
+        <a class="pill-btn" href="/" title="Вернуться к классическому дизайну сайта">🖥 Веб-версия</a>
         <button class="icon-btn" id="appThemeBtn" type="button" aria-label="Сменить тему">☀️</button>
       </div>
     </header>
@@ -583,10 +584,10 @@
       <section class="screen" id="screen-scan">
         <article class="glass-card">
           <div class="field-label"><span>Быстрый пример</span><span>Заполнить поля</span></div>
-          <div class="chip-row" style="margin-bottom:12px">
-            <button class="demo-chip" type="button" data-mobile-preset="frontend">💻 Frontend</button>
-            <button class="demo-chip" type="button" data-mobile-preset="analyst">📊 Аналитик</button>
-            <button class="demo-chip" type="button" data-mobile-preset="sysadmin">🛡 Сисадмин</button>
+          <div class="chip-row" style="margin-bottom:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+            <button class="demo-chip" type="button" data-mobile-preset="frontend" style="padding:8px 6px;text-align:center">💻 Frontend</button>
+            <button class="demo-chip" type="button" data-mobile-preset="analyst" style="padding:8px 6px;text-align:center">📊 Аналитик</button>
+            <button class="demo-chip" type="button" data-mobile-preset="sysadmin" style="padding:8px 6px;text-align:center">🛡 Сисадмин</button>
           </div>
 
           <label class="field-label" for="mResume"><span>1. Ваше резюме</span><span id="mResumeCount">0 слов</span></label>

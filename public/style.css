@@ -1779,7 +1779,8 @@ select option { background: var(--surface); color: var(--ink); }
 }
 
 /* Topbar horizontal main menu */
-.topbar { gap: 12px; }
+.topbar { gap: 10px; }
+.breadcrumbs, .server-status { white-space: nowrap; flex-shrink: 0; }
 .topbar-menu {
   display: flex;
   align-items: center;
