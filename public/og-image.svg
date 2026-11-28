@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#F7F6F2"/>
+  <circle cx="1020" cy="150" r="260" fill="#F8EAE3"/>
+  <rect x="90" y="96" width="88" height="88" rx="22" fill="#C85A32"/>
+  <path d="M134 116l4 17.5 17.5 4-17.5 4-4 17.5-4-17.5-17.5-4 17.5-4 4-17.5z" fill="none" stroke="#FFFAF6" stroke-width="4.5" stroke-linejoin="round"/>
+  <text x="200" y="155" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="40" font-weight="800" fill="#1F1E1B">DocuMentor AI</text>
+  <text x="90" y="330" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="76" font-weight="800" fill="#1F1E1B" letter-spacing="-2">Сильное резюме.</text>
+  <text x="90" y="420" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="76" font-weight="800" fill="#C85A32" letter-spacing="-2">Уверенное интервью.</text>
+  <text x="90" y="510" font-family="Inter, Arial, sans-serif" font-size="30" fill="#6E6B65">Анализ под вакансию · Сопроводительное письмо · Тренажёр собеседования</text>
+</svg>

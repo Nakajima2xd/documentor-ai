@@ -1,0 +1,10 @@
+node_modules/
+.env
+data/users.json
+data/users-*.tmp
+data/documentor.sqlite
+data/documentor.sqlite-shm
+data/documentor.sqlite-wal
+reports/
+npm-debug.log*
+.DS_Store

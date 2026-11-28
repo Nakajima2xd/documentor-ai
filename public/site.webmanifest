@@ -1,0 +1,11 @@
+{
+  "name": "DocuMentor AI",
+  "short_name": "DocuMentor",
+  "description": "Анализ резюме под вакансию, сопроводительное письмо и тренажёр собеседования.",
+  "lang": "ru",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F6F2",
+  "theme_color": "#C85A32",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
