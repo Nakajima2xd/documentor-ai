@@ -1,0 +1,20 @@
+{
+  "name": "DocuMentor Mobile — Карьерный ИИ",
+  "short_name": "DocuMentor",
+  "description": "Мобильное приложение для анализа резюме, сопроводительных писем, тренировки собеседований и трекинга откликов.",
+  "lang": "ru",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0A0C16",
+  "theme_color": "#6366F1",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

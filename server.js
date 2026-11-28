@@ -1598,6 +1598,7 @@ app.post("/api/interview-chat", async (req, res) => {
 });
 
 app.all("/api/*", (_req, res) => res.status(404).json({ error: "Метод API не найден." }));
+app.get(["/app", "/app/*"], (_req, res) => res.sendFile(path.join(__dirname, "public", "app.html")));
 app.get("*", (_req, res) => res.sendFile(path.join(__dirname, "public", "index.html")));
 
 app.use((error, _req, res, _next) => {

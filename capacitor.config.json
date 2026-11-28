@@ -1,0 +1,17 @@
+{
+  "appId": "ai.documentor.careerstudio",
+  "appName": "DocuMentor AI",
+  "webDir": "public",
+  "server": {
+    "url": "https://documentor-career-studio.onrender.com/app",
+    "cleartext": false
+  },
+  "ios": {
+    "contentInset": "always",
+    "backgroundColor": "#0A0C16"
+  },
+  "android": {
+    "backgroundColor": "#0A0C16",
+    "allowMixedContent": false
+  }
+}

@@ -2247,6 +2247,28 @@
       if (currentResult) { setResultTab("interview"); $("#results").scrollIntoView({ behavior: "smooth", block: "start" }); }
       else { $("#workspaceHeading").scrollIntoView({ behavior: "smooth", block: "start" }); showToast("Сначала добавьте резюме и вакансию.", "warning"); }
     });
+    document.querySelectorAll("[data-open-builder]").forEach((button) => {
+      button.addEventListener("click", (event) => {
+        event.preventDefault();
+        openResumeBuilder();
+      });
+    });
+    document.querySelectorAll("[data-quick-interview], [data-nav-target='interview']").forEach((link) => {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        if (currentResult) { setResultTab("interview"); $("#results").scrollIntoView({ behavior: "smooth", block: "start" }); }
+        else { $("#workspaceHeading").scrollIntoView({ behavior: "smooth", block: "start" }); showToast("Выберите демо-пример или вставьте резюме и вакансию, чтобы открыть тренажёр интервью.", "warning"); }
+      });
+    });
+    const navOffers = $("#navOffers");
+    if (navOffers) {
+      navOffers.addEventListener("click", (event) => {
+        event.preventDefault();
+        $$(".sidebar .nav-item").forEach((item) => item.classList.remove("active"));
+        navOffers.classList.add("active");
+        $("#offerComparison")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
     $("#navApplications").addEventListener("click", (event) => {
       event.preventDefault();
       $$(".sidebar .nav-item").forEach((item) => item.classList.remove("active"));

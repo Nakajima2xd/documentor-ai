@@ -57,11 +57,14 @@
         <span class="brand-copy"><strong>DocuMentor</strong><small>CAREER STUDIO</small></span>
       </a>
 
-      <div class="sidebar-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
-      <a class="nav-item active" href="#analyzer" aria-label="Анализ резюме" title="Анализ резюме" data-short-label="Резюме"><span class="nav-icon"><svg class="icon"><use href="#i-file"/></svg></span><span class="nav-text">Анализ резюме</span><span class="nav-current" aria-hidden="true"></span></a>
-      <a class="nav-item" href="#results" id="navInterview" aria-label="Тренажёр интервью" title="Тренажёр интервью" data-short-label="Интервью"><span class="nav-icon"><svg class="icon"><use href="#i-message"/></svg></span><span class="nav-text">Тренажёр интервью</span><span class="nav-count" id="interviewNavCount">—</span></a>
+      <div class="sidebar-label">ГЛАВНОЕ МЕНЮ</div>
+      <a class="nav-item active" href="#analyzer" aria-label="Анализ резюме" title="Анализ резюме" data-short-label="Резюме"><span class="nav-icon"><svg class="icon"><use href="#i-file"/></svg></span><span class="nav-text"><strong>Анализ резюме</strong><small class="nav-sub">Сравнить с вакансией</small></span><span class="nav-current" aria-hidden="true"></span></a>
+      <button class="nav-item" id="navBuilderSidebar" type="button" aria-label="Конструктор резюме" title="Собрать резюме с нуля" data-open-builder data-short-label="С нуля"><span class="nav-icon"><svg class="icon"><use href="#i-spark"/></svg></span><span class="nav-text"><strong>Резюме с нуля</strong><small class="nav-sub">Если пока нет текста</small></span></button>
+      <a class="nav-item" href="#results" id="navInterview" aria-label="Тренажёр интервью" title="Тренажёр интервью" data-short-label="Интервью"><span class="nav-icon"><svg class="icon"><use href="#i-message"/></svg></span><span class="nav-text"><strong>Тренажёр интервью</strong><small class="nav-sub">Вопросы и ИИ-оценка</small></span><span class="nav-count" id="interviewNavCount">—</span></a>
 
-      <a class="nav-item" href="#applications" id="navApplications" aria-label="Мои отклики" title="Мои отклики" data-short-label="Отклики"><span class="nav-icon"><svg class="icon"><use href="#i-calendar"/></svg></span><span class="nav-text">Мои отклики</span><span class="nav-count" id="applicationsNavCount">0</span></a>
+      <a class="nav-item" href="#applications" id="navApplications" aria-label="Мои отклики" title="Мои отклики" data-short-label="Отклики"><span class="nav-icon"><svg class="icon"><use href="#i-calendar"/></svg></span><span class="nav-text"><strong>Мои отклики</strong><small class="nav-sub">Этапы и напоминания</small></span><span class="nav-count" id="applicationsNavCount">0</span></a>
+      <a class="nav-item" href="#offerComparison" id="navOffers" aria-label="Сравнение офферов" title="Сравнение предложений о работе" data-short-label="Офферы"><span class="nav-icon"><svg class="icon"><use href="#i-coins"/></svg></span><span class="nav-text"><strong>Сравнить офферы</strong><small class="nav-sub">Зарплата и условия</small></span></a>
+      <a class="nav-item nav-mobile-app-link" href="/app" aria-label="Приложение iOS и Android" title="Открыть мобильное приложение iOS / Android"><span class="nav-icon"><svg class="icon"><use href="#i-spark"/></svg></span><span class="nav-text"><strong>Приложение iOS / Android</strong><small class="nav-sub">Новый дизайн · PWA</small></span></a>
       <div class="sidebar-section-heading"><span class="sidebar-label">ПОСЛЕДНИЕ ПРОВЕРКИ</span><button class="icon-button subtle-button" id="clearHistoryButton" type="button" aria-label="Очистить историю" title="Очистить историю"><svg class="icon"><use href="#i-trash"/></svg></button></div>
       <div class="history-list" id="historyList" aria-live="polite"><p class="history-empty">Ваши последние проверки появятся здесь.</p></div>
 
@@ -74,7 +77,15 @@
 
     <main class="main-area" id="top">
       <header class="topbar">
-        <div class="breadcrumbs"><span class="mobile-brand-mark" aria-hidden="true"><svg class="icon"><use href="#i-spark"/></svg></span><span>Рабочее пространство</span><svg class="tiny-chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="m4 2 4 4-4 4"/></svg><strong>DocuMentor AI</strong></div>
+        <div class="breadcrumbs"><span class="mobile-brand-mark" aria-hidden="true"><svg class="icon"><use href="#i-spark"/></svg></span><strong>DocuMentor AI</strong></div>
+        <nav class="topbar-menu" aria-label="Быстрый переход по разделам">
+          <a class="topbar-menu-link active" href="#analyzer" data-nav-target="analyzer">1. Анализ резюме</a>
+          <button class="topbar-menu-link" type="button" data-open-builder>2. Создать с нуля</button>
+          <a class="topbar-menu-link" href="#results" data-nav-target="interview">3. Интервью</a>
+          <a class="topbar-menu-link" href="#applications" data-nav-target="applications">4. Мои отклики</a>
+          <a class="topbar-menu-link" href="#offerComparison" data-nav-target="offers">5. Офферы</a>
+          <a class="topbar-app-pill" href="/app" title="Открыть мобильное приложение с новым дизайном">📱 iOS / Android App</a>
+        </nav>
         <div class="topbar-actions">
           <span class="server-status" id="serverStatus"><span class="status-dot"></span><span>Проверяем сервер</span></span>
           <button class="icon-button theme-button" id="themeToggle" type="button" aria-label="Переключить тему" title="Переключить тему"><svg class="icon theme-icon-sun"><use href="#i-sun"/></svg><svg class="icon theme-icon-moon"><use href="#i-moon"/></svg></button>
@@ -96,6 +107,38 @@
               </ul>
             </div>
             <div class="intro-art" aria-hidden="true"><span class="art-ring ring-one"></span><span class="art-ring ring-two"></span><span class="art-center"><svg class="icon"><use href="#i-spark"/></svg></span><span class="art-star">✳</span></div>
+          </div>
+
+          <div class="quick-nav-guide" aria-label="С чего начать — выберите вашу задачу">
+            <div class="quick-nav-head">
+              <span class="panel-kicker">НАВИГАТОР ДЛЯ ПОЛЬЗОВАТЕЛЯ · С ЧЕГО НАЧАТЬ?</span>
+              <a class="quick-app-banner" href="/app">
+                <span class="quick-app-badge">NEW</span>
+                <span>Открыть мобильное приложение (Android / iOS) с новым дизайном →</span>
+              </a>
+            </div>
+            <div class="quick-nav-cards">
+              <a class="quick-nav-card" href="#workspaceHeading">
+                <span class="quick-nav-step">01</span>
+                <strong>Проверить готовое резюме</strong>
+                <small>Вставьте резюме и вакансию — узнайте балл совпадения и что улучшить</small>
+              </a>
+              <button class="quick-nav-card" type="button" data-open-builder>
+                <span class="quick-nav-step">02</span>
+                <strong>Собрать резюме с нуля</strong>
+                <small>Ответьте на простые вопросы об опыте — ИИ оформит готовый документ</small>
+              </button>
+              <a class="quick-nav-card" href="#results" data-quick-interview>
+                <span class="quick-nav-step">03</span>
+                <strong>Подготовиться к интервью</strong>
+                <small>Вопросы по вакансии, флеш-карточки и чат-симуляция с оценкой ответа</small>
+              </a>
+              <a class="quick-nav-card" href="#applications">
+                <span class="quick-nav-step">04</span>
+                <strong>Вести отклики и офферы</strong>
+                <small>Сохраняйте вакансии, ставьте напоминания и сравнивайте зарплаты</small>
+              </a>
+            </div>
           </div>
         </section>
 

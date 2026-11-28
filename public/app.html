@@ -1,0 +1,993 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0A0C16">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DocuMentor">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>DocuMentor Mobile — iOS & Android App</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/favicon.svg">
+  <link rel="manifest" href="/app.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080A14;
+      --bg-2: #0F1324;
+      --card: rgba(22, 27, 48, 0.78);
+      --card-solid: #151A2E;
+      --card-border: rgba(255, 255, 255, 0.08);
+      --card-highlight: rgba(129, 140, 248, 0.24);
+      --ink: #F8FAFC;
+      --muted: #94A3B8;
+      --subtle: #64748B;
+      --primary: #6366F1;
+      --primary-2: #8B5CF6;
+      --cyan: #06B6D4;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --rose: #F43F5E;
+      --grad: linear-gradient(135deg, #6366F1 0%, #8B5CF6 55%, #06B6D4 100%);
+      --grad-soft: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(6, 182, 212, 0.12));
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      --radius: 22px;
+    }
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #EEF2FF;
+      --bg-2: #E0E7FF;
+      --card: rgba(255, 255, 255, 0.88);
+      --card-solid: #FFFFFF;
+      --card-border: rgba(99, 102, 241, 0.14);
+      --card-highlight: rgba(99, 102, 241, 0.28);
+      --ink: #0F172A;
+      --muted: #475569;
+      --subtle: #64748B;
+      --shadow: 0 14px 34px rgba(79, 70, 229, 0.1);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(99, 102, 241, 0.28), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(6, 182, 212, 0.22), transparent 45%),
+        radial-gradient(circle at 50% 92%, rgba(139, 92, 246, 0.18), transparent 48%),
+        var(--bg);
+      color: var(--ink);
+      font: 14px/1.5 "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    /* Phone Shell container (full screen on mobile, phone frame on desktop) */
+    .phone-frame {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: transparent;
+      padding-bottom: calc(86px + env(safe-area-inset-bottom));
+    }
+    @media (min-width: 540px) {
+      body { padding: 20px 12px; align-items: flex-start; }
+      .phone-frame {
+        min-height: calc(100dvh - 40px);
+        border: 1px solid var(--card-border);
+        border-radius: 36px;
+        background: color-mix(in srgb, var(--bg-2) 82%, transparent);
+        backdrop-filter: blur(24px);
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55), 0 0 0 6px rgba(255, 255, 255, 0.03);
+        overflow: hidden;
+      }
+    }
+
+    /* Status & App Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      background: color-mix(in srgb, var(--bg) 78%, transparent);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--card-border);
+    }
+    .app-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .app-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: var(--grad);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font: 800 16px "Plus Jakarta Sans", sans-serif;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.4);
+    }
+    .app-title strong {
+      display: block;
+      font: 800 15px/1.15 "Plus Jakarta Sans", sans-serif;
+      letter-spacing: -0.3px;
+    }
+    .app-title small {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .online-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+      animation: pulse 2.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.18); opacity: 0.75; }
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .pill-btn, .icon-btn {
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 12px;
+      height: 34px;
+      padding: 0 11px;
+      font: 600 12px "Inter", sans-serif;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform .16s ease, border-color .2s ease;
+    }
+    .icon-btn { width: 34px; padding: 0; justify-content: center; font-size: 15px; }
+    .pill-btn:active, .icon-btn:active { transform: scale(0.94); }
+
+    /* Screen Views */
+    .app-screens {
+      flex: 1;
+      padding: 16px;
+    }
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      animation: screenIn .28s cubic-bezier(.2, .85, .25, 1) both;
+    }
+    .screen.active { display: flex; }
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Glass Cards */
+    .glass-card {
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .hero-banner {
+      position: relative;
+      overflow: hidden;
+      background: var(--grad);
+      color: #fff;
+      border: 0;
+      padding: 20px 18px;
+    }
+    .hero-banner::after {
+      content: "";
+      position: absolute;
+      right: -30px;
+      top: -30px;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      pointer-events: none;
+    }
+    .platform-badges {
+      display: inline-flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .platform-badge {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .hero-banner h1 {
+      margin: 0 0 6px;
+      font: 800 23px/1.18 "Plus Jakarta Sans", sans-serif;
+      letter-spacing: -0.5px;
+    }
+    .hero-banner p {
+      margin: 0 0 14px;
+      font-size: 13px;
+      opacity: 0.92;
+    }
+    .hero-cta-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hero-btn {
+      flex: 1 1 auto;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 13px;
+      border: 0;
+      background: #fff;
+      color: #312E81;
+      font: 700 13px "Inter", sans-serif;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform .16s ease;
+    }
+    .hero-btn.secondary {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+    .hero-btn:active { transform: scale(0.96); }
+
+    /* Quick Action Grid */
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 2px 2px -4px;
+    }
+    .section-title h2 {
+      margin: 0;
+      font: 700 15px "Plus Jakarta Sans", sans-serif;
+    }
+    .section-title span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .action-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 15px;
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+      transition: transform .18s ease, border-color .2s ease;
+    }
+    .action-tile:active { transform: scale(0.96); }
+    .action-tile:hover { border-color: var(--card-highlight); }
+    .tile-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--grad-soft);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+    }
+    .action-tile strong {
+      font: 700 14px/1.25 "Plus Jakarta Sans", sans-serif;
+    }
+    .action-tile small {
+      color: var(--muted);
+      font-size: 11.5px;
+      line-height: 1.35;
+    }
+
+    /* Demo chips */
+    .chip-row {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .demo-chip {
+      flex: 0 0 auto;
+      padding: 8px 13px;
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      background: var(--card-solid);
+      color: var(--ink);
+      font: 600 12.5px "Inter", sans-serif;
+      cursor: pointer;
+      transition: transform .16s ease, background .2s ease;
+    }
+    .demo-chip:active { transform: scale(0.95); }
+
+    /* Form Controls */
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .app-textarea, .app-input, .app-select {
+      width: 100%;
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--bg) 55%, var(--card-solid));
+      color: var(--ink);
+      padding: 12px 13px;
+      font: 15px/1.5 "Inter", sans-serif;
+      outline: none;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    .app-textarea { min-height: 120px; resize: vertical; }
+    .app-textarea:focus, .app-input:focus, .app-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+    .btn-gradient {
+      width: 100%;
+      min-height: 48px;
+      border: 0;
+      border-radius: 16px;
+      background: var(--grad);
+      color: #fff;
+      font: 700 15px "Plus Jakarta Sans", sans-serif;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(99, 102, 241, 0.38);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform .16s ease, opacity .2s ease;
+    }
+    .btn-gradient:active { transform: scale(0.97); }
+    .btn-gradient:disabled { opacity: 0.6; cursor: wait; }
+
+    /* Score Ring & Results */
+    .score-hero {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .ring-box {
+      position: relative;
+      width: 88px;
+      height: 88px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: conic-gradient(var(--emerald) var(--pct, 0%), rgba(255,255,255,0.08) 0);
+      display: grid;
+      place-items: center;
+    }
+    .ring-inner {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: var(--card-solid);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring-inner strong { font: 800 22px/1 "Plus Jakarta Sans", sans-serif; }
+    .ring-inner small { color: var(--muted); font-size: 10px; }
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .skill-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .skill-pill.match { background: rgba(16, 185, 129, 0.16); color: #34D399; }
+    .skill-pill.miss { background: rgba(245, 158, 11, 0.16); color: #FBBF24; }
+
+    /* Flashcard & Interview */
+    .mobile-flashcard {
+      min-height: 150px;
+      border: 1px solid var(--card-highlight);
+      border-radius: 18px;
+      background: var(--grad-soft);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform .22s ease;
+    }
+    .mobile-flashcard:active { transform: scale(0.98); }
+    .chat-bubble {
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--card-solid);
+      border: 1px solid var(--card-border);
+      font-size: 13.5px;
+    }
+    .chat-bubble.user {
+      background: rgba(99, 102, 241, 0.22);
+      border-color: rgba(99, 102, 241, 0.35);
+    }
+
+    /* Bottom App Tab Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 460px;
+      z-index: 30;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      background: color-mix(in srgb, var(--bg-2) 88%, transparent);
+      backdrop-filter: blur(22px);
+      border-top: 1px solid var(--card-border);
+    }
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 2px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font: 600 11px "Inter", sans-serif;
+      cursor: pointer;
+      transition: color .18s ease, background .18s ease, transform .16s ease;
+    }
+    .tab-btn span.ico { font-size: 18px; line-height: 1; }
+    .tab-btn.active {
+      color: #fff;
+      background: var(--grad);
+      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.35);
+    }
+    .tab-btn:active { transform: scale(0.92); }
+
+    /* Install Modal */
+    .install-sheet {
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      background: var(--card-solid);
+      color: var(--ink);
+      max-width: 400px;
+      width: calc(100% - 28px);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .install-sheet::backdrop { background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(6px); }
+    .step-list { padding-left: 18px; color: var(--muted); font-size: 13.5px; }
+    .step-list li { margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <header class="app-header">
+      <div class="app-brand">
+        <div class="app-logo">✦</div>
+        <div class="app-title">
+          <strong>DocuMentor App</strong>
+          <small><span class="online-dot"></span><span id="appAiState">iOS & Android · Онлайн</span></small>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a class="pill-btn" href="/" title="Вернуться к классическому дизайну сайта">🖥 Старый дизайн</a>
+        <button class="icon-btn" id="appThemeBtn" type="button" aria-label="Сменить тему">☀️</button>
+      </div>
+    </header>
+
+    <main class="app-screens">
+      <!-- SCREEN 1: HOME -->
+      <section class="screen active" id="screen-home">
+        <article class="glass-card hero-banner">
+          <div class="platform-badges">
+            <span class="platform-badge"> iOS App</span>
+            <span class="platform-badge">🤖 Android APK / PWA</span>
+          </div>
+          <h1>Карьерный ИИ в твоём телефоне</h1>
+          <p>Новый мобильный дизайн DocuMentor: проверяй резюме, тренируй интервью голосом и веди отклики где угодно.</p>
+          <div class="hero-cta-row">
+            <button class="hero-btn" type="button" data-go-screen="scan">⚡ Начать разбор</button>
+            <button class="hero-btn secondary" type="button" id="openInstallSheetBtn">📲 Установить на телефон</button>
+          </div>
+        </article>
+
+        <div class="section-title">
+          <h2>Главное меню</h2>
+          <span>Выберите действие</span>
+        </div>
+        <div class="action-grid">
+          <button class="action-tile" type="button" data-go-screen="scan">
+            <span class="tile-icon">📄</span>
+            <strong>Анализ резюме</strong>
+            <small>Match Score, ATS-навыки и зарплата за 10 сек</small>
+          </button>
+          <button class="action-tile" type="button" data-go-screen="coach">
+            <span class="tile-icon">🎙</span>
+            <strong>ИИ-Интервьюер</strong>
+            <small>Флеш-карточки и чат-тренажёр с оценкой</small>
+          </button>
+          <button class="action-tile" type="button" data-go-screen="jobs">
+            <span class="tile-icon">📌</span>
+            <strong>Мои отклики</strong>
+            <small>Трекер вакансий и статусы собеседований</small>
+          </button>
+          <button class="action-tile" type="button" data-go-screen="install">
+            <span class="tile-icon">📲</span>
+            <strong>iOS и Android</strong>
+            <small>Установка иконки приложения и сборка APK</small>
+          </button>
+        </div>
+
+        <article class="glass-card">
+          <div class="field-label"><span>🚀 Быстрый тест в 1 касание</span><span>Демо-профили</span></div>
+          <div class="chip-row">
+            <button class="demo-chip" type="button" data-mobile-preset="frontend">💻 Frontend-разработчик</button>
+            <button class="demo-chip" type="button" data-mobile-preset="analyst">📊 Бизнес-аналитик</button>
+            <button class="demo-chip" type="button" data-mobile-preset="sysadmin">🛡 Системный администратор</button>
+          </div>
+        </article>
+      </section>
+
+      <!-- SCREEN 2: SCAN (RESUME ANALYZER) -->
+      <section class="screen" id="screen-scan">
+        <article class="glass-card">
+          <div class="field-label"><span>Быстрый пример</span><span>Заполнить поля</span></div>
+          <div class="chip-row" style="margin-bottom:12px">
+            <button class="demo-chip" type="button" data-mobile-preset="frontend">💻 Frontend</button>
+            <button class="demo-chip" type="button" data-mobile-preset="analyst">📊 Аналитик</button>
+            <button class="demo-chip" type="button" data-mobile-preset="sysadmin">🛡 Сисадмин</button>
+          </div>
+
+          <label class="field-label" for="mResume"><span>1. Ваше резюме</span><span id="mResumeCount">0 слов</span></label>
+          <textarea class="app-textarea" id="mResume" placeholder="Вставьте текст резюме или выберите демо-пример выше…"></textarea>
+
+          <label class="field-label" for="mJob" style="margin-top:12px"><span>2. Описание вакансии</span><span id="mJobCount">0 слов</span></label>
+          <textarea class="app-textarea" id="mJob" placeholder="Вставьте требования вакансии…"></textarea>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0">
+            <select class="app-select" id="mLang">
+              <option value="ru">🇷🇺 Русский</option>
+              <option value="en">🇬🇧 English</option>
+              <option value="kk">🇰🇿 Қазақша</option>
+            </select>
+            <select class="app-select" id="mStrict">
+              <option value="standard">Стандартный HR</option>
+              <option value="friendly">Лояльный HR</option>
+              <option value="strict">Строгий Tech Lead</option>
+            </select>
+          </div>
+
+          <button class="btn-gradient" id="mAnalyzeBtn" type="button">⚡ Запустить ИИ-разбор</button>
+          <p id="mScanError" style="color:var(--rose);font-size:12.5px;margin:8px 0 0" hidden></p>
+        </article>
+
+        <div id="mResultBox" hidden style="display:flex;flex-direction:column;gap:12px">
+          <article class="glass-card">
+            <div class="score-hero">
+              <div class="ring-box" id="mRingBox" style="--pct:78%">
+                <div class="ring-inner">
+                  <strong id="mScoreVal">78</strong>
+                  <small>из 100</small>
+                </div>
+              </div>
+              <div>
+                <span style="color:var(--cyan);font-size:11px;font-weight:700">СОВПАДЕНИЕ С ВАКАНСИЕЙ</span>
+                <h3 id="mVerdict" style="margin:3px 0 4px;font-size:16px">Хороший потенциал</h3>
+                <p id="mSalary" style="margin:0;color:var(--emerald);font-size:12.5px;font-weight:700"></p>
+              </div>
+            </div>
+            <p id="mSummary" style="margin:12px 0 0;color:var(--muted);font-size:13px"></p>
+          </article>
+
+          <article class="glass-card">
+            <div class="field-label"><span>✅ Найдено в резюме</span></div>
+            <div class="tag-list" id="mMatchedTags"></div>
+            <div class="field-label" style="margin-top:12px"><span>➕ Стоит добавить</span></div>
+            <div class="tag-list" id="mMissingTags"></div>
+          </article>
+
+          <article class="glass-card">
+            <div class="field-label"><span>✉️ Сопроводительное письмо</span><button class="pill-btn" id="mCopyCoverBtn" type="button">Копировать</button></div>
+            <textarea class="app-textarea" id="mCoverText" style="min-height:150px"></textarea>
+          </article>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: COACH (INTERVIEW) -->
+      <section class="screen" id="screen-coach">
+        <article class="glass-card">
+          <div class="field-label"><span>🧠 Интерактивная карточка</span><span id="mCardIndex">1 / 3</span></div>
+          <div class="mobile-flashcard" id="mFlashcard">
+            <span style="color:var(--cyan);font-size:11px;font-weight:700" id="mCardSide">ВОПРОС · НАЖМИТЕ ДЛЯ ОТВЕТА</span>
+            <strong id="mCardText" style="font-size:15px;line-height:1.4">Как вы оптимизировали производительность фронтенд-приложения на прошлом проекте?</strong>
+            <small style="color:var(--muted)" id="mCardHint">Нажмите на карточку, чтобы перевернуть</small>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button class="pill-btn" id="mPrevCard" type="button" style="flex:1;justify-content:center">← Назад</button>
+            <button class="pill-btn" id="mNextCard" type="button" style="flex:1;justify-content:center">Следующая →</button>
+          </div>
+        </article>
+
+        <article class="glass-card">
+          <div class="field-label"><span>🎙 Тренажёр ответа с ИИ-оценкой</span><span id="mChatStatus" style="color:var(--emerald)">Онлайн</span></div>
+          <p id="mActiveQuestion" style="margin:0 0 10px;font-weight:600;font-size:13.5px">Расскажите о сложной задаче, которую вы решили, и каком результате удалось добиться.</p>
+          <div id="mChatHistory" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px"></div>
+          <textarea class="app-textarea" id="mAnswerInput" placeholder="Напишите ваш ответ по методу STAR…" style="min-height:90px"></textarea>
+          <button class="btn-gradient" id="mSendAnswerBtn" type="button" style="margin-top:10px">Проверить ответ с ИИ</button>
+        </article>
+      </section>
+
+      <!-- SCREEN 4: JOBS (TRACKER) -->
+      <section class="screen" id="screen-jobs">
+        <article class="glass-card">
+          <div class="field-label"><span>📌 Добавить отклик</span><button class="pill-btn" id="mSeedJobsBtn" type="button">Заполнить примером</button></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+            <input class="app-input" id="mJobCompany" placeholder="Компания (Kaspi, Kolesa…)">
+            <input class="app-input" id="mJobRole" placeholder="Должность">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr auto;gap:8px">
+            <select class="app-select" id="mJobStage">
+              <option value="applied">Откликнулся</option>
+              <option value="screening">Скрининг</option>
+              <option value="interview">Интервью</option>
+              <option value="offer">Оффер 🎉</option>
+            </select>
+            <button class="btn-gradient" id="mAddJobBtn" type="button" style="width:auto;padding:0 18px;min-height:44px">＋ Добавить</button>
+          </div>
+        </article>
+
+        <div id="mJobsList" style="display:flex;flex-direction:column;gap:10px"></div>
+      </section>
+
+      <!-- SCREEN 5: INSTALL (ANDROID & IOS) -->
+      <section class="screen" id="screen-install">
+        <article class="glass-card">
+          <span style="color:var(--cyan);font-size:11px;font-weight:700">УСТАНОВКА БЕЗ МАГАЗИНОВ (PWA)</span>
+          <h3 style="margin:4px 0 8px;font-size:18px">Установить на Android и iPhone</h3>
+          <p style="margin:0 0 12px;color:var(--muted);font-size:13px">Приложение работает во весь экран без адресной строки браузера и появляется как иконка на рабочем столе телефона.</p>
+          <button class="btn-gradient" id="mTriggerInstallBtn" type="button" style="margin-bottom:14px">📲 Установить приложение в 1 клик</button>
+
+          <div style="display:grid;gap:10px">
+            <div class="chat-bubble">
+              <strong> На iPhone / iPad (iOS Safari):</strong>
+              <ol class="step-list" style="margin:6px 0 0">
+                <li>Нажмите кнопку <b>«Поделиться»</b> (квадрат со стрелкой вверх внизу Safari).</li>
+                <li>Выберите <b>«На экран „Домой“»</b> (Add to Home Screen).</li>
+                <li>Нажмите <b>«Добавить»</b> — на экране появится иконка <b>DocuMentor</b>!</li>
+              </ol>
+            </div>
+            <div class="chat-bubble">
+              <strong>🤖 На Android (Chrome):</strong>
+              <ol class="step-list" style="margin:6px 0 0">
+                <li>Нажмите кнопку <b>«Установить приложение»</b> выше или меню <b>⋮</b> в правом верхнем углу Chrome.</li>
+                <li>Выберите <b>«Установить приложение»</b> (Install app).</li>
+              </ol>
+            </div>
+          </div>
+        </article>
+
+        <article class="glass-card">
+          <span style="color:var(--primary-2);font-size:11px;font-weight:700">НАТИВНАЯ СБОРКА (CAPACITOR)</span>
+          <h3 style="margin:4px 0 6px;font-size:16px">Конфиг для Android Studio (.apk) и Xcode (iOS)</h3>
+          <p style="margin:0 0 8px;color:var(--muted);font-size:12.5px">В проект уже добавлен <code>capacitor.config.json</code> (`ai.documentor.careerstudio`), подключённый к вашему облачному серверу.</p>
+          <a class="pill-btn" href="/" style="width:100%;justify-content:center;height:40px">🖥 Перейти к классическому дизайну сайта</a>
+        </article>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-bar" aria-label="Навигация приложения">
+      <button class="tab-btn active" type="button" data-tab="home"><span class="ico">🏠</span><span>Главная</span></button>
+      <button class="tab-btn" type="button" data-tab="scan"><span class="ico">⚡</span><span>Разбор</span></button>
+      <button class="tab-btn" type="button" data-tab="coach"><span class="ico">🎙</span><span>Интервью</span></button>
+      <button class="tab-btn" type="button" data-tab="jobs"><span class="ico">📌</span><span>Отклики</span></button>
+      <button class="tab-btn" type="button" data-tab="install"><span class="ico">📲</span><span>iOS/APK</span></button>
+    </nav>
+  </div>
+
+  <dialog class="install-sheet" id="installDialog">
+    <h3 style="margin:0 0 8px">📲 Установка DocuMentor App</h3>
+    <p style="margin:0 0 12px;color:var(--muted);font-size:13px">Чтобы установить приложение на телефон:</p>
+    <ol class="step-list">
+      <li><b>iPhone (Safari):</b> нажмите «Поделиться» → <b>«На экран „Домой“»</b>.</li>
+      <li><b>Android (Chrome):</b> нажмите меню <b>⋮</b> → <b>«Установить приложение»</b>.</li>
+    </ol>
+    <button class="btn-gradient" id="closeInstallDialogBtn" type="button" style="min-height:42px;margin-top:10px">Понятно</button>
+  </dialog>
+
+  <script>
+    (() => {
+      const PRESETS = {
+        frontend: {
+          resume: "Алия Садыкова — Frontend-разработчик (3+ года опыта, Алматы).\nНавыки: React, TypeScript, Next.js, Redux Toolkit, Tailwind CSS, REST API, Git, Jest, Webpack, Vite.\nОпыт работы:\nQadam Digital (2023–н.в.): Разработала клиентский портал на React и TypeScript для 45 000 активных пользователей. Ускорила загрузку страниц (LCP) на 38% за счёт code-splitting и мемоизации. Внедрила дизайн-систему из 30+ компонентов.\nОбразование: Satbayev University, Информационные системы.",
+          job: "Ищем Middle Frontend-разработчика.\nТребования: уверенное знание React, TypeScript, опыт работы с REST API и GraphQL, оптимизация Web Vitals, написание unit-тестов (Jest / React Testing Library), работа с CI/CD и Docker."
+        },
+        analyst: {
+          resume: "Данияр Ахметов — Бизнес-аналитик (2.5 года опыта, Астана).\nНавыки: SQL (PostgreSQL), Power BI, BPMN 2.0, UML, Jira, Confluence, сбор функциональных требований, User Stories, REST API.\nОпыт: описал более 60 бизнес-процессов в BPMN, сократил время согласования ТЗ на 25%, построил дашборды продаж в Power BI.",
+          job: "Требуется Бизнес-/Системный аналитик.\nЗадачи: сбор и формализация требований, моделирование процессов в BPMN и UML, написание SQL-запросов, проектирование интеграций по REST API, ведение документации в Confluence."
+        },
+        sysadmin: {
+          resume: "Тимур Касымов — Системный администратор / DevOps (4 года опыта).\nНавыки: Linux (Ubuntu, Debian), Docker, Nginx, Ansible, Zabbix, Prometheus, Bash, сети TCP/IP, VPN, резервное копирование PostgreSQL.\nОпыт: поддерживал парк из 80+ серверов с аптаймом 99.95%, автоматизировал деплой и бэкапы.",
+          job: "Ищем Системного администратора / Junior DevOps.\nТребования: администрирование Linux, контейнеризация Docker, настройка Nginx, мониторинг Zabbix/Grafana, автоматизация на Bash/Ansible, базовый Kubernetes."
+        }
+      };
+
+      const CARDS = [
+        { q: "Как вы оптимизировали производительность фронтенд-приложения на прошлом проекте?", a: "Опишите по STAR: какая страница тормозила, какую метрику замерили (LCP/bundle size), что применили (code-splitting, lazy loading) и на сколько процентов ускорили." },
+        { q: "Расскажите о случае, когда требования к задаче изменились прямо перед релизом.", a: "Покажите умение приоритизировать: как выделили критичный MVP, договорились с продактом и выпустили релиз вовремя без потери качества." },
+        { q: "Почему вы хотите работать именно в нашей компании и на этой позиции?", a: "Свяжите ключевые задачи вакансии со своим опытом и назовите конкретный продукт или технологический стек компании, который вам близок." }
+      ];
+
+      let activeCard = 0;
+      let cardFlipped = false;
+      let deferredPrompt = null;
+      const JOBS_KEY = "documentor-applications-v1";
+
+      // Screen navigation
+      function showScreen(name) {
+        document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("active", s.id === `screen-${name}`));
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      document.querySelectorAll("[data-tab]").forEach((btn) => btn.addEventListener("click", () => showScreen(btn.dataset.tab)));
+      document.querySelectorAll("[data-go-screen]").forEach((btn) => btn.addEventListener("click", () => showScreen(btn.dataset.goScreen)));
+
+      // Theme toggle
+      const themeBtn = document.getElementById("appThemeBtn");
+      themeBtn.addEventListener("click", () => {
+        const light = document.documentElement.dataset.theme !== "light";
+        document.documentElement.dataset.theme = light ? "light" : "dark";
+        themeBtn.textContent = light ? "🌙" : "☀️";
+      });
+
+      // Word counters
+      const mResume = document.getElementById("mResume");
+      const mJob = document.getElementById("mJob");
+      const countWords = (s) => (s.trim().match(/\S+/g) || []).length;
+      function updateCounts() {
+        document.getElementById("mResumeCount").textContent = `${countWords(mResume.value)} слов`;
+        document.getElementById("mJobCount").textContent = `${countWords(mJob.value)} слов`;
+      }
+      mResume.addEventListener("input", updateCounts);
+      mJob.addEventListener("input", updateCounts);
+
+      // Demo presets
+      document.querySelectorAll("[data-mobile-preset]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const p = PRESETS[chip.dataset.mobilePreset];
+          if (!p) return;
+          mResume.value = p.resume;
+          mJob.value = p.job;
+          updateCounts();
+          showScreen("scan");
+        });
+      });
+
+      // Analyze Resume
+      const analyzeBtn = document.getElementById("mAnalyzeBtn");
+      const errNode = document.getElementById("mScanError");
+      analyzeBtn.addEventListener("click", async () => {
+        errNode.hidden = true;
+        if (mResume.value.trim().length < 30 || mJob.value.trim().length < 30) {
+          errNode.textContent = "Заполните резюме и вакансию (или нажмите на демо-пример выше).";
+          errNode.hidden = false;
+          return;
+        }
+        analyzeBtn.disabled = true;
+        analyzeBtn.textContent = "⏳ ИИ анализирует резюме…";
+        try {
+          const fd = new FormData();
+          fd.append("resume_text", mResume.value);
+          fd.append("job_text", mJob.value);
+          fd.append("language", document.getElementById("mLang").value);
+          fd.append("strictness", document.getElementById("mStrict").value);
+          const res = await fetch("/api/analyze", { method: "POST", body: fd });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || "Ошибка анализа");
+
+          const score = Math.round(Number(data.match_score) || 0);
+          document.getElementById("mScoreVal").textContent = String(score);
+          document.getElementById("mRingBox").style.setProperty("--pct", `${score}%`);
+          document.getElementById("mVerdict").textContent = score >= 80 ? "Отличное совпадение" : score >= 60 ? "Хороший потенциал" : "Нужна адаптация";
+          document.getElementById("mSalary").textContent = data.salary_estimate?.range ? `💰 ${data.salary_estimate.range}` : "";
+          document.getElementById("mSummary").textContent = data.summary || "";
+
+          const matched = (data.matched_keywords || []).slice(0, 10);
+          const missing = (data.missing_keywords || []).slice(0, 10);
+          document.getElementById("mMatchedTags").innerHTML = matched.map((k) => `<span class="skill-pill match">${k}</span>`).join("") || "<span>—</span>";
+          document.getElementById("mMissingTags").innerHTML = missing.map((k) => `<span class="skill-pill miss">＋ ${k}</span>`).join("") || "<span>Все ключевые навыки на месте!</span>";
+          document.getElementById("mCoverText").value = data.cover_letter || "";
+
+          if (Array.isArray(data.interview_questions) && data.interview_questions.length) {
+            CARDS.splice(0, CARDS.length, ...data.interview_questions.slice(0, 5).map((q) => ({ q: q.question, a: q.hint || "Ответьте по структуре STAR." })));
+            activeCard = 0;
+            renderCard();
+            document.getElementById("mActiveQuestion").textContent = CARDS[0].q;
+          }
+
+          const box = document.getElementById("mResultBox");
+          box.hidden = false;
+          box.scrollIntoView({ behavior: "smooth", block: "start" });
+        } catch (err) {
+          errNode.textContent = err.message || "Не удалось выполнить анализ.";
+          errNode.hidden = false;
+        } finally {
+          analyzeBtn.disabled = false;
+          analyzeBtn.textContent = "⚡ Запустить ИИ-разбор";
+        }
+      });
+
+      document.getElementById("mCopyCoverBtn").addEventListener("click", () => {
+        navigator.clipboard?.writeText(document.getElementById("mCoverText").value);
+        document.getElementById("mCopyCoverBtn").textContent = "Скопировано ✓";
+        setTimeout(() => { document.getElementById("mCopyCoverBtn").textContent = "Копировать"; }, 1800);
+      });
+
+      // Flashcards
+      function renderCard() {
+        const item = CARDS[activeCard] || CARDS[0];
+        document.getElementById("mCardIndex").textContent = `${activeCard + 1} / ${CARDS.length}`;
+        document.getElementById("mCardSide").textContent = cardFlipped ? "ПОДСКАЗКА STAR · НАЖМИТЕ ДЛЯ ВОПРОСА" : "ВОПРОС · НАЖМИТЕ ДЛЯ ПОДСКАЗКИ";
+        document.getElementById("mCardText").textContent = cardFlipped ? item.a : item.q;
+      }
+      document.getElementById("mFlashcard").addEventListener("click", () => { cardFlipped = !cardFlipped; renderCard(); });
+      document.getElementById("mPrevCard").addEventListener("click", () => { activeCard = (activeCard - 1 + CARDS.length) % CARDS.length; cardFlipped = false; renderCard(); document.getElementById("mActiveQuestion").textContent = CARDS[activeCard].q; });
+      document.getElementById("mNextCard").addEventListener("click", () => { activeCard = (activeCard + 1) % CARDS.length; cardFlipped = false; renderCard(); document.getElementById("mActiveQuestion").textContent = CARDS[activeCard].q; });
+
+      // Interview Chat
+      const sendAnswerBtn = document.getElementById("mSendAnswerBtn");
+      sendAnswerBtn.addEventListener("click", async () => {
+        const answer = document.getElementById("mAnswerInput").value.trim();
+        const question = document.getElementById("mActiveQuestion").textContent;
+        if (!answer) return;
+        sendAnswerBtn.disabled = true;
+        sendAnswerBtn.textContent = "⏳ Оцениваем ответ…";
+        const hist = document.getElementById("mChatHistory");
+        const u = document.createElement("div");
+        u.className = "chat-bubble user";
+        u.textContent = answer;
+        hist.appendChild(u);
+        document.getElementById("mAnswerInput").value = "";
+        try {
+          const res = await fetch("/api/interview-chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question, answer, job_text: mJob.value, language: "ru" })
+          });
+          const fb = await res.json();
+          const b = document.createElement("div");
+          b.className = "chat-bubble";
+          b.innerHTML = `<strong style="color:var(--emerald)">Оценка: ${fb.score || 7} из 10</strong><p style="margin:4px 0">${fb.summary || ""}</p>`;
+          hist.appendChild(b);
+        } catch {
+          const b = document.createElement("div");
+          b.className = "chat-bubble";
+          b.textContent = "Не удалось получить оценку. Проверьте соединение.";
+          hist.appendChild(b);
+        } finally {
+          sendAnswerBtn.disabled = false;
+          sendAnswerBtn.textContent = "Проверить ответ с ИИ";
+        }
+      });
+
+      // Jobs Tracker (shared localStorage with main site)
+      const STAGES = { saved: "В избранном", applied: "Откликнулся", screening: "Скрининг", interview: "Интервью", offer: "Оффер 🎉", rejected: "Отказ" };
+      function readJobs() {
+        try { return JSON.parse(localStorage.getItem(JOBS_KEY) || "[]") || []; } catch { return []; }
+      }
+      function writeJobs(list) {
+        try { localStorage.setItem(JOBS_KEY, JSON.stringify(list)); } catch {}
+        renderJobs();
+      }
+      function renderJobs() {
+        const list = readJobs();
+        const box = document.getElementById("mJobsList");
+        if (!list.length) {
+          box.innerHTML = `<article class="glass-card" style="text-align:center;color:var(--muted)">Пока нет сохранённых откликов. Нажмите «Заполнить примером» или добавьте свою вакансию.</article>`;
+          return;
+        }
+        box.innerHTML = list.map((j) => `
+          <article class="glass-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+            <div>
+              <span style="color:var(--cyan);font-size:11px;font-weight:700">${j.company || "Компания"}</span>
+              <strong style="display:block;font-size:15px">${j.role || "Вакансия"}</strong>
+              <small style="color:var(--muted)">${STAGES[j.status] || j.status}</small>
+            </div>
+            ${j.match_score ? `<span class="skill-pill match">${j.match_score}%</span>` : ""}
+          </article>
+        `).join("");
+      }
+      document.getElementById("mAddJobBtn").addEventListener("click", () => {
+        const company = document.getElementById("mJobCompany").value.trim();
+        const role = document.getElementById("mJobRole").value.trim();
+        const status = document.getElementById("mJobStage").value;
+        if (!company || !role) return;
+        const list = readJobs();
+        list.unshift({ id: `m-${Date.now()}`, company, role, status, created_at: new Date().toISOString() });
+        document.getElementById("mJobCompany").value = "";
+        document.getElementById("mJobRole").value = "";
+        writeJobs(list);
+      });
+      document.getElementById("mSeedJobsBtn").addEventListener("click", () => {
+        writeJobs([
+          { id: "d1", company: "Kaspi.kz", role: "Frontend-разработчик", status: "interview", match_score: 86 },
+          { id: "d2", company: "Kolesa Group", role: "Product Analyst", status: "screening", match_score: 79 },
+          { id: "d3", company: "Choco", role: "DevOps Engineer", status: "offer", match_score: 92 }
+        ]);
+      });
+      renderJobs();
+
+      // PWA Install Prompt & Service Worker
+      window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; });
+      const dialog = document.getElementById("installDialog");
+      async function triggerInstall() {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+          deferredPrompt = null;
+        } else {
+          dialog.showModal();
+        }
+      }
+      document.getElementById("openInstallSheetBtn").addEventListener("click", triggerInstall);
+      document.getElementById("mTriggerInstallBtn").addEventListener("click", triggerInstall);
+      document.getElementById("closeInstallDialogBtn").addEventListener("click", () => dialog.close());
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      }
+    })();
+  </script>
+</body>
+</html>
