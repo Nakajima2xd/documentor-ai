@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: documentor-ai
+    name: documentor-career-studio
     runtime: docker
     plan: free
     healthCheckPath: /api/config
