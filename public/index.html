@@ -58,23 +58,23 @@
       </a>
 
       <div class="sidebar-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
-      <a class="nav-item active" href="#analyzer" aria-label="Анализ резюме" title="Анализ резюме"><span class="nav-icon"><svg class="icon"><use href="#i-file"/></svg></span><span>Анализ резюме</span><span class="nav-current" aria-hidden="true"></span></a>
-      <a class="nav-item" href="#results" id="navInterview" aria-label="Тренажёр интервью" title="Тренажёр интервью"><span class="nav-icon"><svg class="icon"><use href="#i-message"/></svg></span><span>Тренажёр интервью</span><span class="nav-count" id="interviewNavCount">—</span></a>
+      <a class="nav-item active" href="#analyzer" aria-label="Анализ резюме" title="Анализ резюме" data-short-label="Резюме"><span class="nav-icon"><svg class="icon"><use href="#i-file"/></svg></span><span class="nav-text">Анализ резюме</span><span class="nav-current" aria-hidden="true"></span></a>
+      <a class="nav-item" href="#results" id="navInterview" aria-label="Тренажёр интервью" title="Тренажёр интервью" data-short-label="Интервью"><span class="nav-icon"><svg class="icon"><use href="#i-message"/></svg></span><span class="nav-text">Тренажёр интервью</span><span class="nav-count" id="interviewNavCount">—</span></a>
 
-      <a class="nav-item" href="#applications" id="navApplications" aria-label="Мои отклики" title="Мои отклики"><span class="nav-icon"><svg class="icon"><use href="#i-calendar"/></svg></span><span>Мои отклики</span><span class="nav-count" id="applicationsNavCount">0</span></a>
+      <a class="nav-item" href="#applications" id="navApplications" aria-label="Мои отклики" title="Мои отклики" data-short-label="Отклики"><span class="nav-icon"><svg class="icon"><use href="#i-calendar"/></svg></span><span class="nav-text">Мои отклики</span><span class="nav-count" id="applicationsNavCount">0</span></a>
       <div class="sidebar-section-heading"><span class="sidebar-label">ПОСЛЕДНИЕ ПРОВЕРКИ</span><button class="icon-button subtle-button" id="clearHistoryButton" type="button" aria-label="Очистить историю" title="Очистить историю"><svg class="icon"><use href="#i-trash"/></svg></button></div>
       <div class="history-list" id="historyList" aria-live="polite"><p class="history-empty">Ваши последние проверки появятся здесь.</p></div>
 
       <div class="sidebar-bottom">
         <div class="privacy-note"><svg class="icon"><use href="#i-lock"/></svg><span>Резюме и история хранятся отдельно для каждого аккаунта в этом браузере.</span></div>
-        <button class="nav-item nav-help" id="helpButton" type="button" aria-label="Как это работает" title="Как это работает"><span class="nav-icon"><svg class="icon"><use href="#i-help"/></svg></span><span>Как это работает</span></button>
+        <button class="nav-item nav-help" id="helpButton" type="button" aria-label="Как это работает" title="Как это работает" data-short-label="Справка"><span class="nav-icon"><svg class="icon"><use href="#i-help"/></svg></span><span class="nav-text">Как это работает</span></button>
         <button class="sidebar-user" id="profileButton" type="button" aria-label="Открыть личный кабинет"><span class="avatar" id="sidebarAvatar">D</span><span class="user-copy"><strong id="sidebarUserName">Моё пространство</strong><small id="sidebarUserStatus">Гость · Личный кабинет</small></span><span class="user-dot" id="accountStatusDot"></span></button>
       </div>
     </aside>
 
     <main class="main-area" id="top">
       <header class="topbar">
-        <div class="breadcrumbs"><span>Рабочее пространство</span><svg class="tiny-chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="m4 2 4 4-4 4"/></svg><strong>Анализ резюме</strong></div>
+        <div class="breadcrumbs"><span class="mobile-brand-mark" aria-hidden="true"><svg class="icon"><use href="#i-spark"/></svg></span><span>Рабочее пространство</span><svg class="tiny-chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="m4 2 4 4-4 4"/></svg><strong>DocuMentor AI</strong></div>
         <div class="topbar-actions">
           <span class="server-status" id="serverStatus"><span class="status-dot"></span><span>Проверяем сервер</span></span>
           <button class="icon-button theme-button" id="themeToggle" type="button" aria-label="Переключить тему" title="Переключить тему"><svg class="icon theme-icon-sun"><use href="#i-sun"/></svg><svg class="icon theme-icon-moon"><use href="#i-moon"/></svg></button>
