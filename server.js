@@ -1722,12 +1722,18 @@ app.post("/api/tts", async (req, res) => {
   const voiceName = voiceMap[lang] || voiceMap.ru;
   const tts = new MsEdgeTTS();
   try {
+    const safeText = text.replace(/[<>&"']/g, " ").trim();
     await tts.setMetadata(voiceName, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-    const { audioStream } = tts.toStream(text);
+    const { audioStream } = tts.toStream(safeText);
     const chunks = [];
     for await (const chunk of audioStream) chunks.push(chunk);
-    const buffer = Buffer.concat(chunks);
+    let buffer = Buffer.concat(chunks);
     try { tts.close(); } catch {}
+    if (!buffer.length) {
+      const gUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(safeText.slice(0, 200))}&tl=${encodeURIComponent(lang === "kk" ? "ru" : lang)}&client=tw-ob`;
+      const gRes = await fetch(gUrl, { headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(6000) });
+      if (gRes.ok) buffer = Buffer.from(await gRes.arrayBuffer());
+    }
     if (!buffer.length) throw new Error("Empty audio buffer");
     res.set({
       "Content-Type": "audio/mpeg",
