@@ -2538,3 +2538,97 @@ html[data-theme="dark"] .panel {
   0%, 100% { transform: translateZ(8px) rotateX(14deg) rotateY(-16deg) rotateZ(-6deg); }
   50% { transform: translateZ(16px) rotateX(-14deg) rotateY(18deg) rotateZ(6deg) scale(1.08); }
 }
+
+
+/* ==========================================================================
+   iOS 18 / visionOS Frosted Glass Squircle Icons & Liquid Shimmer on Main Site
+   ========================================================================== */
+.panel-icon,
+.requirements-icon,
+.salary-icon,
+.roadmap-icon,
+.github-result-mark,
+.sidebar .nav-icon {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, rgba(255, 255, 255, .45)) !important;
+  border-top-color: rgba(255, 255, 255, .7) !important;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--accent-soft) 88%, #ffffff), color-mix(in srgb, var(--surface-2) 85%, var(--accent-soft))) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 6px 14px color-mix(in srgb, var(--accent) 14%, rgba(0, 0, 0, .06)),
+    inset 0 1.5px 1px rgba(255, 255, 255, .65),
+    inset 0 -2px 3px rgba(0, 0, 0, .06) !important;
+  transition: transform .3s cubic-bezier(.16, 1, .3, 1), box-shadow .3s ease !important;
+}
+html[data-theme="dark"] .panel-icon,
+html[data-theme="dark"] .requirements-icon,
+html[data-theme="dark"] .salary-icon,
+html[data-theme="dark"] .roadmap-icon,
+html[data-theme="dark"] .github-result-mark,
+html[data-theme="dark"] .sidebar .nav-icon {
+  border-color: rgba(255, 255, 255, .18) !important;
+  border-top-color: rgba(255, 255, 255, .42) !important;
+  background: linear-gradient(145deg, rgba(224, 122, 95, .26), rgba(255, 255, 255, .05)) !important;
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, .4),
+    inset 0 1.5px 1px rgba(255, 255, 255, .36),
+    inset 0 -2px 4px rgba(0, 0, 0, .35) !important;
+}
+.panel-icon::before,
+.requirements-icon::before,
+.salary-icon::before,
+.roadmap-icon::before,
+.sidebar .nav-icon::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  right: 4px;
+  height: 9px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .48), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+/* Liquid shimmer on main Hero accent span */
+h1 span {
+  background: linear-gradient(110deg, var(--accent) 15%, #E89973 48%, var(--accent) 82%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: dmHeroTextFlow 5.5s linear infinite;
+}
+@keyframes dmHeroTextFlow {
+  to { background-position: 220% center; }
+}
+
+/* Mobile bottom dock on main site: iOS glass squircle icons */
+@media (max-width: 680px) {
+  .sidebar {
+    bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+    left: 10px !important;
+    right: 10px !important;
+    width: auto !important;
+    height: 68px !important;
+    padding: 6px 8px !important;
+    border-radius: 24px !important;
+    border: 1px solid rgba(255, 255, 255, .22) !important;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .35) !important;
+  }
+  .sidebar > .nav-item .nav-icon,
+  .sidebar .nav-help .nav-icon {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 12px !important;
+  }
+  .sidebar > .nav-item.active .nav-icon {
+    transform: translateY(-4px) scale(1.1) !important;
+    background: linear-gradient(145deg, var(--accent), var(--accent-hover)) !important;
+    color: #fffaf6 !important;
+    box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 42%, transparent), inset 0 1.5px 1px rgba(255, 255, 255, .55) !important;
+  }
+}
