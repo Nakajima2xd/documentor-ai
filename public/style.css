@@ -3135,3 +3135,43 @@ textarea {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Remove native number spinners everywhere (ugly OS up/down arrows) */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  margin: 0 !important;
+  display: none !important;
+}
+input[type="number"] {
+  -moz-appearance: textfield !important;
+  appearance: textfield !important;
+}
+
+/* Clean custom stepper for target salary */
+.offer-stepper {
+  display: inline-flex;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.offer-stepper button {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  background: var(--surface-2);
+  color: var(--muted);
+  font: 600 15px/1 "Inter", sans-serif;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease;
+}
+.offer-stepper button + button {
+  border-left: 1px solid var(--line);
+}
+.offer-stepper button:hover {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  color: var(--accent);
+}

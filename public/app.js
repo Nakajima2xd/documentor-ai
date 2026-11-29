@@ -2789,6 +2789,15 @@
         }
         return;
       }
+      const salaryStepBtn = e.target.closest("[data-salary-step]");
+      if (salaryStepBtn) {
+        const input = $("#offerSalaryTarget");
+        const next = Math.max(0, Math.min(100000000, (Number(input?.value) || 0) + Number(salaryStepBtn.dataset.salaryStep)));
+        if (input) input.value = next ? String(next) : "";
+        offerPriorities.salaryTarget = next;
+        saveOfferPriorities();
+        return;
+      }
       const stepBtn = e.target.closest("[data-step-val]");
       if (stepBtn) {
         const group = stepBtn.closest("[data-priority-target]");
