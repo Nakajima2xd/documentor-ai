@@ -889,6 +889,7 @@
     resetInterviewChrome();
     currentContext = { resumeText: "", jobText: workspace.jobText, language: workspace.language, strictness: workspace.strictness, githubProfile: workspace.githubProfile };
     els.githubProfile.value = workspace.githubProfile;
+    ensureRichStarterWorkspace();
     renderHistory();
     renderApplications();
     renderOffers();
@@ -896,6 +897,12 @@
     renderAccountChrome();
     updateCounters();
     updateResumeCompleteness();
+    const initialEntry = history[0];
+    if (initialEntry?.result) {
+      currentHistoryEntryId = initialEntry.id;
+      renderResult(initialEntry.result, { baselineMatchScore: initialEntry.baselineMatchScore, keepScroll: true });
+      populateStarterInterviewDemo();
+    }
   }
 
   function setAccountAuthTab(tabName) {
@@ -2908,6 +2915,228 @@
     });
   }
 
+  function isoDayOffset(days) {
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function buildStarterShowcaseResult() {
+    const resumeText = PRESETS.frontend.resume;
+    const jobText = PRESETS.frontend.job;
+    return {
+      mode: "ai",
+      match_score: 88,
+      resume_text: resumeText,
+      summary: "Сильное совпадение по ключевому стеку React 18, TypeScript и Next.js (88%). Опыт проектирования UI-библиотеки в Storybook и оптимизации Core Web Vitals напрямую закрывает продуктовые задачи команды цифровых сервисов. Для выхода на 95%+ рекомендуется явно указать опыт работы с GraphQL, контейнеризацией Docker и метрики нагрузочного тестирования.",
+      matched_keywords: ["React 18", "TypeScript", "Next.js", "JavaScript (ES6+)", "REST API", "Storybook", "Jest", "CI/CD", "Git", "Figma", "Agile / Scrum"],
+      missing_keywords: ["GraphQL", "Docker", "Cypress E2E", "Web Vitals (LCP/CLS)"],
+      requirement_analysis: [
+        { requirement: "Коммерческий опыт разработки на React и TypeScript от 3 лет", status: "matched", evidence: "4 года коммерческого опыта в BrightLab и PixelNorth, перевод ключевых модулей на TypeScript." },
+        { requirement: "Проектирование переиспользуемых компонентов и работа с дизайн-системой", status: "matched", evidence: "Переработала общие UI-компоненты и внедрила Storybook для команды из 6 разработчиков." },
+        { requirement: "Интеграция REST API, обработка состояний загрузки и ошибок", status: "matched", evidence: "Подключила клиентские сервисы к REST API с централизованной обработкой ошибок." },
+        { requirement: "Покрытие бизнес-логики тестами (Jest, Cypress) и участие в Code Review", status: "partial", evidence: "Указан Jest и регулярное проведение code review; рекомендуется добавить пример E2E-тестов на Cypress." },
+        { requirement: "Оптимизация производительности Web Vitals и доступности (a11y)", status: "matched", evidence: "Оптимизация загрузки изображений, бандла и повышение доступности клиентских страниц." },
+        { requirement: "Опыт работы с GraphQL и контейнеризацией фронтенд-сервисов в Docker", status: "missing", evidence: "В текущем тексте резюме не упомянуты GraphQL-схемы и сборка образов Docker." }
+      ],
+      strengths: [
+        "4 года подтверждённого продуктового опыта на целевом стеке React + TypeScript + Next.js.",
+        "Практический опыт создания и внедрения дизайн-системы в Storybook на команду из 6 инженеров.",
+        "Понимание полного цикла поставки: CI/CD, тестирование на Jest, code review и работа по Scrum.",
+        "Фокус на скорости загрузки интерфейсов, отзывчивости верстки и веб-доступности (Accessibility)."
+      ],
+      weaknesses: [
+        "В ряде пунктов опыта не хватает количественных бизнес-метрик (на сколько процентов ускорился LCP или сократилось время релиза).",
+        "Не раскрыт практический опыт работы с GraphQL и контейнеризацией фронтенда в Docker.",
+        "Не указан конкретный инструмент E2E-тестирования (например, Cypress или Playwright)."
+      ],
+      rewrite_suggestions: [
+        {
+          before: "Разрабатывала интерфейсы личного кабинета и каталога на React, TypeScript и Next.js.",
+          after: "Спроектировала и запустила модули личного кабинета и каталога на React 18, TypeScript и Next.js для 50 000+ ежемесячных пользователей, сократив время отклика страниц (LCP) на 34%.",
+          why: "Добавляет масштаб аудитории и конкретную метрику Core Web Vitals."
+        },
+        {
+          before: "Переработала общие UI-компоненты и внедрила Storybook для команды из 6 разработчиков.",
+          after: "Создала единую дизайн-систему из 32+ переиспользуемых компонентов в Storybook на TypeScript для 6 разработчиков, ускорив сборку новых продуктовых экранов на 28%.",
+          why: "Показывает инженерный вклад и измеримую пользу для скорости команды."
+        },
+        {
+          before: "Подключила REST API, настроила обработку ошибок и состояния загрузки.",
+          after: "Спроектировала типизированный слой интеграции с REST API и GraphQL с кэшированием запросов и покрытием критичной логики unit-тестами на Jest до 82%.",
+          why: "Закрывает требования по типизации API и покрытию автотестами."
+        }
+      ],
+      recommendation: "Добавьте 2–3 точные метрики в описание опыта в BrightLab (ускорение LCP в %, количество компонентов в Storybook, % покрытия тестами Jest) и упомяните практику работы с Docker и GraphQL — это поднимет ваш Match Score выше 94%.",
+      salary_estimate: {
+        level: "Middle+ / Senior Frontend",
+        range_kzt: "850 000 – 1 250 000 ₸ / мес",
+        growth_tip: "Добавление в портфолио архитектуры микрофронтендов, GraphQL и E2E-тестирования (Cypress/Playwright) позволяет претендовать на вилку 1 300 000+ ₸ в финтех-командах Алматы и Астаны.",
+        source: "Рыночный ориентир IT-сектора Казахстана (Алматы / Астана · FinTech & E-commerce)",
+        live_data: false
+      },
+      roadmap: [
+        { days: "Дни 1–2", topic: "Усиление резюме метриками и ключевыми навыками", action: "Вставьте готовые STAR-формулировки с цифрами LCP и Storybook, добавьте навыки GraphQL и Docker в блок компетенций." },
+        { days: "Дни 3–4", topic: "Архитектура React 18, Next.js и оптимизация Web Vitals", action: "Повторите паттерны мемоизации, Server/Client Components в Next.js, code-splitting и профилирование рендеров." },
+        { days: "День 5", topic: "Практика автотестов (Jest + Cypress) и типизации TypeScript", action: "Подготовьте краткий рассказ о том, как вы тестируете асинхронные хуки, формы и защищаете API-контракты." },
+        { days: "Дни 6–7", topic: "Голосовая репетиция интервью по методу STAR", action: "Пройдите 5 вопросов в тренажёре интервью вслух, сверяясь с эталонными ответами 10/10." }
+      ],
+      github_profile: {
+        username: "aliyasadykova",
+        interview_tip: "На интервью покажите архитектуру дизайн-системы в репозитории fintech-ui-kit и расскажите, как настроен пайплайн проверок типов и тестов.",
+        repositories: [
+          { name: "fintech-ui-kit", url: "https://github.com/aliyasadykova/fintech-ui-kit", description: "Библиотека из 35+ доступных React/TypeScript компонентов со Storybook и токенами дизайн-системы.", language: "TypeScript" },
+          { name: "next-commerce-portal", url: "https://github.com/aliyasadykova/next-commerce-portal", description: "Клиентский портал и каталог на Next.js с SSR, оптимизацией Core Web Vitals и покрытием Jest/Cypress.", language: "TypeScript" },
+          { name: "graphql-rest-state-lab", url: "https://github.com/aliyasadykova/graphql-rest-state-lab", description: "Примеры кэширования, нормализации данных и отказоустойчивых запросов для высоконагруженного фронтенда.", language: "JavaScript" }
+        ]
+      },
+      cover_letter: "Здравствуйте, команда продуктовой разработки!\n\nОткликаюсь на позицию Middle / Senior Frontend-разработчика. За последние 4 года в BrightLab и PixelNorth я специализируюсь на создании быстрых и масштабируемых клиентских сервисов на React, TypeScript и Next.js.\n\nНа текущем проекте я переработала архитектуру общих UI-компонентов и внедрила единый Storybook для команды из 6 инженеров, что заметно ускорило выпуск новых фич и сократило количество визуальных регрессий. Ежедневно работаю с интеграцией REST API, оптимизацией Web Vitals, покрытием логики тестами на Jest и код-ревью в Scrum-процессе.\n\nБуду рада обсудить на интервью, как мой опыт построения дизайн-систем и оптимизации фронтенда поможет вашей продуктовой команде. Спасибо за уделённое время!\n\nС уважением,\nАлия Садыкова",
+      cover_letter_tone: "corporate",
+      cover_letter_mode: "ai",
+      interview_questions: [
+        { question: "Расскажите, как вы проектировали и внедряли библиотеку UI-компонентов в Storybook для команды из 6 разработчиков?", hint: "Опишите по STAR: какая проблема была до дизайн-системы, как организовали типизацию пропсов и токены, и на сколько ускорилась сборка фич." },
+        { question: "Какие практические приёмы вы используете для улучшения Core Web Vitals (LCP, CLS, INP) в приложении на React и Next.js?", hint: "Назовите динамический импорт (code-splitting), оптимизацию шрифтов и изображений, серверный рендеринг и устранение лишних ререндеров." },
+        { question: "Как вы организуете архитектуру работы с REST API и обработку ошибок на клиенте?", hint: "Упомяните централизованный HTTP-клиент, строгие DTO-типы в TypeScript, retry-логику, скелетоны загрузки и понятные уведомления пользователю." },
+        { question: "По какому принципу вы выбираете, что покрывать unit-тестами на Jest, а что выносить в E2E-сценарии Cypress?", hint: "Покажите баланс пирамиды тестирования: чистая бизнес-логика и хуки — в Jest, критичные пользовательские пути (авторизация, оплата) — в Cypress." },
+        { question: "Вспомните случай на code review, когда вы помогли предотвратить архитектурную ошибку или утечку памяти во фронтенде.", hint: "Приведите конкретный технический пример (неотписанный слушатель, гонка запросов без AbortController или нарушение изоляции слоёв)." }
+      ],
+      flashcards: [
+        { term: "Core Web Vitals (LCP, INP, CLS)", question: "Как измерить и ускорить ключевые метрики производительности веб-приложения на React / Next.js?", answer: "LCP ускоряется за счёт приоритетной загрузки hero-контента, SSR и code-splitting; CLS устраняется резервированием размеров изображений и шрифтов; INP улучшается вынесением тяжёлых вычислений из основного потока и использованием useTransition." },
+        { term: "TypeScript Generics & Utility Types", question: "Когда и зачем применять дженерики и утилитарные типы (Partial, Pick, Omit, Record) в продуктовом коде?", answer: "Они позволяют создавать переиспользуемые типобезопасные API-клиенты, формы и таблицы без дублирования интерфейсов и без потери автодополнения при изменении модели данных." },
+        { term: "Storybook & Дизайн-система", question: "Как обеспечить стабильность UI-библиотеки при работе нескольких продуктовых команд?", answer: "Через строгие контракты пропсов на TypeScript, единые CSS-переменные (дизайн-токены), изолированные истории для всех состояний компонента и визуальные регрессионные проверки в CI/CD." },
+        { term: "GraphQL vs REST API", question: "В чём главное инженерное преимущество GraphQL для сложных клиентских интерфейсов?", answer: "GraphQL решает проблему over-fetching и under-fetching: клиент запрашивает ровно те поля и связанные сущности, которые нужны конкретному экрану, за один сетевой запрос по строго типизированной схеме." },
+        { term: "Docker для Frontend-приложений", question: "Зачем использовать multi-stage сборку Dockerfile для приложения на Next.js или React?", answer: "Первый этап (builder) устанавливает dev-зависимости и компилирует бандл, а финальный образ содержит только легковесный рантайм и собранную статику, уменьшая размер контейнера с ~900 МБ до ~120 МБ." }
+      ],
+      flashcards_mode: "ai"
+    };
+  }
+
+  function ensureRichStarterWorkspace() {
+    if (!applications.length) {
+      applications = [
+        { id: "demo-app-kaspi", created_at: new Date().toISOString(), updated_at: new Date().toISOString(), company: "Kaspi.kz", role: "Middle / Senior Frontend Developer", url: "https://hh.kz/vacancy/98412011", company_website: "https://kaspi.kz", status: "interview", follow_up: isoDayOffset(1), notes: "Техническое интервью с лидом фронтенд-платформы в 15:00. Повторить архитектуру дизайн-систем, оптимизацию Web Vitals и типизацию TypeScript.", match_score: 88, job_text: PRESETS.frontend.job, resume_text: PRESETS.frontend.resume, cover_letter: "Здравствуйте! Откликаюсь на позицию Middle / Senior Frontend Developer в команду Kaspi.kz." },
+        { id: "demo-app-kolesa", created_at: new Date().toISOString(), updated_at: new Date().toISOString(), company: "Kolesa Group", role: "Frontend Engineer (Product Team)", url: "https://hh.kz/vacancy/98345012", company_website: "https://kolesa.group", status: "offer", follow_up: isoDayOffset(2), notes: "Получен финальный оффер 880 000 ₸ на руки + гибкий гибрид и бюджет на конференции. Нужно дать ответ до конца недели.", match_score: 91, job_text: PRESETS.frontend.job, resume_text: PRESETS.frontend.resume, cover_letter: "" },
+        { id: "demo-app-freedom", created_at: new Date().toISOString(), updated_at: new Date().toISOString(), company: "Freedom Holding", role: "Senior React / TypeScript Developer", url: "https://hh.kz/vacancy/98112099", company_website: "https://ffin.kz", status: "screening", follow_up: isoDayOffset(0), notes: "Сегодня созвон с HR-рекрутером по условиям и опыту работы с графиками реального времени и WebSockets.", match_score: 84, job_text: PRESETS.frontend.job, resume_text: PRESETS.frontend.resume, cover_letter: "" },
+        { id: "demo-app-halyk", created_at: new Date().toISOString(), updated_at: new Date().toISOString(), company: "Halyk Bank", role: "Frontend Developer (Homebank Web)", url: "https://hh.kz/vacancy/98004512", company_website: "https://halykbank.kz", status: "applied", follow_up: isoDayOffset(3), notes: "Отклик отправлен с адаптированным сопроводительным письмом и портфолио на GitHub.", match_score: 81, job_text: PRESETS.frontend.job, resume_text: PRESETS.frontend.resume, cover_letter: "" },
+        { id: "demo-app-choco", created_at: new Date().toISOString(), updated_at: new Date().toISOString(), company: "Chocofamily / Рядом", role: "Fullstack TypeScript Engineer", url: "https://hh.kz/vacancy/97988310", company_website: "https://chocofamily.kz", status: "saved", follow_up: isoDayOffset(5), notes: "Интересная продуктовая команда с высокой автономностью. Подготовить резюме с акцентом на Next.js.", match_score: 86, job_text: PRESETS.frontend.job, resume_text: PRESETS.frontend.resume, cover_letter: "" }
+      ];
+      try { localStorage.setItem(scopedStorageKey(STORAGE_KEYS.applications), JSON.stringify(applications)); } catch {}
+    }
+
+    if (!offers.length) {
+      offers = [
+        {
+          id: "starter-offer-kaspi",
+          company: "Kaspi.kz",
+          role: "Middle / Senior Frontend Developer",
+          salary: 950000,
+          schedule: "5/2 · Гибрид (Алматы)",
+          duties: "Разработка веб-модулей супераппа на React 18 и TypeScript, единая дизайн-система, оптимизация Web Vitals.",
+          conditions: "Годовой бонус до 3 окладов, расширенный ДМС со стоматологией, MacBook Pro M3, корпоративное питание.",
+          schedule_rating: 4,
+          duties_rating: 5,
+          conditions_rating: 5,
+          created_at: new Date().toISOString()
+        },
+        {
+          id: "starter-offer-freedom",
+          company: "Freedom Holding",
+          role: "Senior React Developer (Brokerage)",
+          salary: 1050000,
+          schedule: "5/2 · Офис (Есентай Тауэрс)",
+          duties: "Торговый веб-терминал реального времени, потоковые котировки по WebSockets и личный кабинет инвестора.",
+          conditions: "Высокий фиксированный оклад, квартальные премии за релизы, медицинская страховка.",
+          schedule_rating: 3,
+          duties_rating: 4,
+          conditions_rating: 4,
+          created_at: new Date().toISOString()
+        },
+        {
+          id: "starter-offer-kolesa",
+          company: "Kolesa Group",
+          role: "Frontend Engineer (Product Team)",
+          salary: 880000,
+          schedule: "Гибкий гибрид / удалёнка",
+          duties: "Развитие клиентских сервисов Kolesa.kz, микрофронтенды, A/B-эксперименты и высокая культура автотестов.",
+          conditions: "Оплата международных конференций, ДМС, сильное менторство, компенсация спорта и обучения.",
+          schedule_rating: 5,
+          duties_rating: 5,
+          conditions_rating: 4,
+          created_at: new Date().toISOString()
+        }
+      ];
+      if (!offerPriorities.salaryTarget) {
+        offerPriorities.salaryTarget = 850000;
+        const targetInput = $("#offerSalaryTarget");
+        if (targetInput) targetInput.value = "850000";
+        try { localStorage.setItem(scopedStorageKey(STORAGE_KEYS.offerPriorities), JSON.stringify(offerPriorities)); } catch {}
+      }
+      try { localStorage.setItem(scopedStorageKey(STORAGE_KEYS.offers), JSON.stringify(offers)); } catch {}
+    }
+
+    const showcaseResult = buildStarterShowcaseResult();
+    if (!history.length) {
+      const e1 = makeHistoryEntry(showcaseResult, { resumeText: PRESETS.frontend.resume, jobText: PRESETS.frontend.job, language: "ru", strictness: "standard", githubProfile: "aliyasadykova" }, "Kaspi.kz · Frontend-резюме.pdf", true);
+      e1.title = "Kaspi.kz · Middle / Senior Frontend Developer";
+      const analystResult = { ...showcaseResult, match_score: 82, resume_text: PRESETS.analyst.resume, summary: "Уверенное совпадение по бизнес- и системному анализу (82%): SQL, Power BI, нотации BPMN 2.0 и UML, проектирование интеграций REST API." };
+      const e2 = makeHistoryEntry(analystResult, { resumeText: PRESETS.analyst.resume, jobText: PRESETS.analyst.job, language: "ru", strictness: "standard", githubProfile: "" }, "Kolesa_Analyst_CV.pdf", true);
+      e2.title = "Kolesa Group · Бизнес- и Системный аналитик";
+      const devopsResult = { ...showcaseResult, match_score: 91, resume_text: PRESETS.sysadmin.resume, summary: "Высокое соответствие требованиям инфраструктурной команды (91%): администрирование Linux, Docker, Ansible, Nginx, PostgreSQL и мониторинг." };
+      const e3 = makeHistoryEntry(devopsResult, { resumeText: PRESETS.sysadmin.resume, jobText: PRESETS.sysadmin.job, language: "ru", strictness: "standard", githubProfile: "" }, "Freedom_DevOps_CV.pdf", true);
+      e3.title = "Freedom Holding · DevOps & Linux Engineer";
+      history = [e1, e2, e3];
+      currentHistoryEntryId = e1.id;
+      persistHistory();
+    }
+
+    if (!els.resumeText.value.trim()) {
+      els.resumeText.value = PRESETS.frontend.resume;
+    }
+    if (!els.jobText.value.trim()) {
+      els.jobText.value = PRESETS.frontend.job;
+    }
+    if (!els.githubProfile.value.trim()) {
+      els.githubProfile.value = "aliyasadykova";
+    }
+    currentContext = {
+      ...currentContext,
+      resumeText: els.resumeText.value,
+      jobText: els.jobText.value,
+      githubProfile: els.githubProfile.value
+    };
+  }
+
+  function populateStarterInterviewDemo() {
+    if (!currentResult) return;
+    const firstQ = currentResult.interview_questions?.[0]?.question;
+    if (!firstQ || els.chatMessages.children.length > 0) return;
+    activeQuestion = firstQ;
+    els.selectedQuestionText.textContent = firstQ;
+    els.chatAnswer.disabled = false;
+    els.sendAnswerButton.disabled = false;
+    els.voiceAnswerButton.disabled = false;
+    setChatLiveStatus("Готов к тренировке", "waiting");
+    const sampleAnswer10 = "В BrightLab у команды из 6 фронтенд-разработчиков дублировались кнопки, модальные окна и поля форм в 4 разных модулях, из-за чего вёрстка разъезжалась, а на code review уходило много времени. Я взяла на себя инициативу унифицировать UI: согласовала с дизайнерами токены в Figma, подняла Storybook и разработала 32 переиспользуемых компонента на React и TypeScript со строгой типизацией пропсов и поддержкой доступности (a11y). В результате скорость сборки новых продуктовых экранов выросла на 28%, а количество визуальных багов в продакшене сократилось почти вдвое.";
+    const encodedSample = encodeURIComponent(sampleAnswer10);
+    els.chatMessages.innerHTML = `
+      <article class="chat-message user-message">
+        <div class="message-meta"><span>Вы · Пример ответа кандидата</span></div>
+        <p>Мы перевели общие кнопки, таблицы и модальные окна в единый Storybook на React и TypeScript для команды из 6 разработчиков. Это помогло быстрее собирать новые страницы и избавиться от дублирования стилей.</p>
+      </article>
+      <article class="chat-message coach-message">
+        <div class="message-meta"><span>DocuMentor AI · Разбор ответа</span><strong class="coach-score">8 / 10</strong></div>
+        <p>Хороший, структурированный ответ с понятным контекстом команды! Чтобы превратить его в ответ уровня Senior на 10/10, добавьте исходную боль бизнеса и измеримый результат в процентах.</p>
+        <div class="coach-metrics"><span class="coach-metric-pill">Ясность: 9/10</span><span class="coach-metric-pill">Конкретика: 7/10</span><span class="coach-metric-pill">Уверенность: 8/10</span></div>
+        <div class="coach-sample-star">
+          <div class="coach-sample-head">
+            <strong>✦ Эталонный ответ на 10/10 по методу STAR</strong>
+            <button type="button" class="secondary-button coach-speak-sample" data-speak-sample="${escapeHTML(encodedSample)}" style="min-height:28px;padding:0 10px;font-size:11.5px">🔊 Прослушать эталон</button>
+          </div>
+          <p>${escapeHTML(sampleAnswer10)}</p>
+        </div>
+      </article>`;
+  }
+
   function init() {
     initTheme();
     initMotion();
@@ -2924,6 +3153,7 @@
     els.language.value = workspace.language;
     els.strictness.value = workspace.strictness;
     currentContext = { ...currentContext, jobText: workspace.jobText, githubProfile: workspace.githubProfile, language: workspace.language, strictness: workspace.strictness };
+    ensureRichStarterWorkspace();
     updateCounters();
     updateResumeCompleteness();
     renderApplications();
@@ -2932,6 +3162,16 @@
     renderHistory();
     renderAccountChrome();
     initEvents();
+    const initialEntry = history[0];
+    if (initialEntry?.result) {
+      currentHistoryEntryId = initialEntry.id;
+      renderResult(initialEntry.result, { baselineMatchScore: initialEntry.baselineMatchScore, keepScroll: true });
+      populateStarterInterviewDemo();
+    } else {
+      const showcase = buildStarterShowcaseResult();
+      renderResult(showcase, { baselineMatchScore: 88, keepScroll: true });
+      populateStarterInterviewDemo();
+    }
     checkServer();
     restoreAccountSession();
   }

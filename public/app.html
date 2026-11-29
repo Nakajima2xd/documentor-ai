@@ -3280,8 +3280,114 @@
         }
       });
 
+      // Seed rich initial mobile showcase data so the app never looks empty
+      function seedMobileStarterWorkspace() {
+        const jobs = readJobs();
+        if (!jobs.length) {
+          writeJobs([
+            { id: "m-kaspi", company: "Kaspi.kz", role: "Middle / Senior Frontend Developer", status: "interview", match_score: 88 },
+            { id: "m-kolesa", company: "Kolesa Group", role: "Frontend Engineer (Product Team)", status: "offer", match_score: 91 },
+            { id: "m-freedom", company: "Freedom Holding", role: "Senior React / TypeScript Developer", status: "screening", match_score: 84 },
+            { id: "m-halyk", company: "Halyk Bank", role: "Frontend Developer (Homebank)", status: "applied", match_score: 81 }
+          ]);
+        }
+
+        const localProf = readLocalProfile();
+        if (!localProf.name) {
+          writeLocalProfile({
+            name: "Алия Садыкова",
+            email: "aliya.sadykova@dev.kz",
+            target_role: "Middle / Senior Frontend Developer",
+            location: "Алматы · Гибрид",
+            desired_level: "Middle",
+            salary_expectation_kzt: "950000",
+            skills: "React 18, TypeScript, Next.js, Redux Toolkit, Tailwind CSS, REST API, GraphQL, Storybook, Jest, Docker, Git",
+            master_resume: PRESETS.frontend.resume
+          });
+        }
+
+        const savedResumes = readSavedResumes();
+        if (!savedResumes.length) {
+          writeSavedResumes([
+            { title: "Алия Садыкова · Frontend Developer (Kaspi.kz)", text: PRESETS.frontend.resume, words: countWords(PRESETS.frontend.resume), score: 88, date: "Сегодня, 12:40" },
+            { title: "Данияр Ахметов · Бизнес- и Системный аналитик", text: PRESETS.analyst.resume, words: countWords(PRESETS.analyst.resume), score: 82, date: "Вчера, 18:15" },
+            { title: "Тимур Касымов · Linux / DevOps Engineer", text: PRESETS.sysadmin.resume, words: countWords(PRESETS.sysadmin.resume), score: 91, date: "27 нояб., 14:20" }
+          ]);
+        }
+
+        if (!mResume.value.trim()) mResume.value = PRESETS.frontend.resume;
+        if (!mJob.value.trim()) mJob.value = PRESETS.frontend.job;
+        updateCounts();
+
+        // Populate initial analysis result on Scan screen & Home stats
+        updateRingScore(88);
+        document.getElementById("mVerdict").textContent = "Высокое совпадение";
+        document.getElementById("mLevelBadge").textContent = "Middle+ / Senior";
+        document.getElementById("mSalary").textContent = "850 000 – 1 250 000 ₸";
+        const matched = ["React 18", "TypeScript", "Next.js", "Redux Toolkit", "REST API", "Storybook", "Web Vitals", "Jest", "CI/CD", "Git"];
+        const missing = ["GraphQL", "Docker", "Kubernetes", "Cypress E2E"];
+        document.getElementById("mMiniMatched").textContent = String(matched.length);
+        document.getElementById("mMiniMissing").textContent = String(missing.length);
+        document.getElementById("mMiniQuestions").textContent = "5";
+        document.getElementById("mSummaryList").innerHTML = [
+          "Сильное совпадение по ключевому стеку React 18, TypeScript и Next.js (88%).",
+          "Подтверждённый опыт ускорения LCP на 38% и внедрения дизайн-системы из 35+ компонентов в Storybook.",
+          "Для выхода на 95%+ рекомендуется добавить примеры запросов GraphQL и контейнеризации Docker."
+        ].map((s) => `<li>${s}</li>`).join("");
+        document.getElementById("mMatchedTags").innerHTML = matched.map((k) => `<span class="skill-pill match">${k}</span>`).join("");
+        document.getElementById("mMissingTags").innerHTML = missing.map((k) => `<button type="button" class="skill-pill miss" data-m-insert-skill="${k}" style="cursor:pointer" title="Нажмите, чтобы вставить в резюме и пересчитать балл">+ ${k}</button>`).join("");
+        const coverEl = document.getElementById("mCoverText");
+        if (coverEl && !coverEl.value.trim()) {
+          coverEl.value = "Здравствуйте, команда Kaspi.kz!\n\nОткликаюсь на позицию Middle / Senior Frontend-разработчика. За последние 4 года я специализируюсь на создании высоконагруженных финтех- и e-commerce интерфейсов на React 18, TypeScript и Next.js.\n\nВ Qadam Digital я спроектировала библиотеку из 35+ UI-компонентов в Storybook и ускорила загрузку ключевых страниц (LCP) на 38% для аудитории 65 000+ пользователей. Буду рада применить этот опыт в вашей продуктовой команде!\n\nС уважением,\nАлия Садыкова";
+        }
+        document.getElementById("mResultBox").hidden = false;
+
+        // Populate starter Company Brief on Jobs screen
+        const briefInput = document.getElementById("mBriefCompany");
+        const briefBox = document.getElementById("mBriefResult");
+        if (briefInput && !briefInput.value) briefInput.value = "Kaspi.kz";
+        if (briefBox && briefBox.hidden) {
+          briefBox.hidden = false;
+          briefBox.innerHTML = `<strong style="color:var(--gold)">Kaspi.kz · Разведка перед интервью</strong><p style="margin:4px 0 6px;color:var(--muted)">Ведущая финтех-экосистема и суперапп Казахстана. На технических интервью особое внимание уделяют скорости загрузки на мобильных устройствах (Web Vitals), надёжности релизов, строгой типизации TypeScript и продуктовому мышлению.</p><strong>Что спросить у интервьюера:</strong><ul style="margin:4px 0 0;padding-left:18px;color:var(--muted)"><li>Как устроена архитектура дизайн-системы и переиспользование компонентов между веб-модулями супераппа?</li><li>Какие метрики производительности и качества кода являются ключевыми для вашей команды?</li></ul>`;
+        }
+
+        // Populate starter AI Interview Coach feedback card
+        const hist = document.getElementById("mFeedbackHistory");
+        if (hist && !hist.children.length) {
+          const sample10 = "На прошлом проекте в Qadam Digital страница каталога загружалась 4.1 секунды на мобильных сетях (LCP). Я провела аудит бандла в Vite, вынесла тяжёлые модальные окна и графики в динамический lazy-импорт, внедрила виртуализацию длинных списков и оптимизацию изображений в WebP. В итоге LCP снизился на 38% (до 2.4 с), а конверсия в целевое действие выросла на 14%.";
+          const bubble = document.createElement("div");
+          bubble.className = "chat-bubble";
+          bubble.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+              <strong style="color:var(--gold)">Оценка ИИ: 8 / 10 · Пример разбора</strong>
+              <span class="skill-pill match">Хороший ответ</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;text-align:center">
+              <div style="background:rgba(255,255,255,0.03);padding:5px;border-radius:8px;border:1px solid var(--border)"><small style="color:var(--muted);font-size:10px;display:block">Ясность</small><strong style="color:var(--gold);font-size:12.5px">9/10</strong></div>
+              <div style="background:rgba(255,255,255,0.03);padding:5px;border-radius:8px;border:1px solid var(--border)"><small style="color:var(--muted);font-size:10px;display:block">Конкретика</small><strong style="color:var(--gold);font-size:12.5px">8/10</strong></div>
+              <div style="background:rgba(255,255,255,0.03);padding:5px;border-radius:8px;border:1px solid var(--border)"><small style="color:var(--muted);font-size:10px;display:block">Уверенность</small><strong style="color:var(--gold);font-size:12.5px">8/10</strong></div>
+            </div>
+            <p style="margin:0 0 8px;color:var(--ink)">Отличное перечисление инженерных практик (code-splitting, мемоизация, Vite). Чтобы ответ звучал на 10 из 10, назовите исходную цифру LCP в секундах до оптимизации и влияние на бизнес-метрику.</p>
+            <div style="margin-top:8px;padding:10px;border-radius:12px;background:rgba(226,184,135,0.09);border:1px solid var(--border-accent)">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px">
+                <strong style="color:var(--gold);font-size:11.5px;letter-spacing:.3px">ЭТАЛОННЫЙ ОТВЕТ НА 10/10 (STAR)</strong>
+                <button type="button" class="pill-btn m-speak-sample-btn" style="height:26px;padding:0 9px;font-size:11px">
+                  <svg class="ico" style="width:12px;height:12px"><use href="#ic-volume"/></svg>
+                  <span>Озвучить эталон</span>
+                </button>
+              </div>
+              <p style="margin:0;color:var(--ink);font-size:12.5px;line-height:1.5">${sample10}</p>
+            </div>
+          `;
+          const speakBtn = bubble.querySelector(".m-speak-sample-btn");
+          speakBtn?.addEventListener("click", () => speakWithServerTts(sample10, speakBtn));
+          hist.appendChild(bubble);
+        }
+      }
+
       // Restore session from server if token exists
       (async () => {
+        seedMobileStarterWorkspace();
         renderProfileUI();
         if (!mAuthToken) return;
         try {
