@@ -1,0 +1,72 @@
+name: Build Native Android APK & iOS Xcode Project
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android-and-ios:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Setup Java 21 for Android Gradle
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies & sync Capacitor
+        run: |
+          npm ci
+          npx cap sync
+
+      - name: Build Android APK via Gradle
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../DocuMentor-AI.apk
+
+      - name: Package iOS Xcode workspace
+        run: |
+          zip -r DocuMentor-iOS-Xcode.zip ios capacitor.config.json
+
+      - name: Upload APK & iOS Xcode Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: DocuMentor-Mobile-Builds
+          path: |
+            DocuMentor-AI.apk
+            DocuMentor-iOS-Xcode.zip
+
+      - name: Publish APK to GitHub Releases (latest)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0-mobile
+          name: "DocuMentor AI — Mobile App (Android APK & iOS Xcode)"
+          body: |
+            Официальная сборка мобильного приложения **DocuMentor AI** для Android (`.apk`) и проект Xcode для iOS (`DocuMentor-iOS-Xcode.zip`).
+            - **Android APK:** скачайте `DocuMentor-AI.apk` и установите на смартфон.
+            - **iOS Xcode:** откройте `ios/App/App.xcodeproj` в Xcode на macOS.
+          files: |
+            DocuMentor-AI.apk
+            DocuMentor-iOS-Xcode.zip
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

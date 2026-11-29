@@ -5,3 +5,6 @@ data/*
 reports/*
 npm-debug.log*
 .DS_Store
+android
+ios
+.github
