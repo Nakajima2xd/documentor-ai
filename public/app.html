@@ -561,31 +561,137 @@
     }
     .tool-btn .ico { width: 15px; height: 15px; }
 
-    /* Score Ring & Results */
+    /* Score Ring & Executive Results Card */
+    .score-card-exec {
+      background:
+        radial-gradient(circle at 12% 18%, rgba(226, 184, 135, 0.16), transparent 48%),
+        radial-gradient(circle at 92% 85%, rgba(99, 102, 241, 0.14), transparent 50%),
+        var(--surface);
+      border-color: rgba(226, 184, 135, 0.26);
+    }
     .score-hero { display: flex; align-items: center; gap: 16px; }
     .ring-box {
       position: relative;
-      width: 86px;
-      height: 86px;
+      width: 96px;
+      height: 96px;
       flex: 0 0 auto;
-      border-radius: 50%;
-      background: conic-gradient(var(--gold) var(--pct, 0%), rgba(255,255,255,0.08) 0);
       display: grid;
       place-items: center;
-      box-shadow: 0 0 24px rgba(226, 184, 135, 0.2);
+    }
+    .ring-svg {
+      width: 96px;
+      height: 96px;
+      transform: rotate(-90deg);
+      filter: drop-shadow(0 0 12px rgba(226, 184, 135, 0.25));
+    }
+    .ring-track-circle {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 8;
+    }
+    .ring-val-circle {
+      fill: none;
+      stroke: url(#goldRingGrad);
+      stroke-width: 8;
+      stroke-linecap: round;
+      stroke-dasharray: 251.3;
+      stroke-dashoffset: 251.3;
+      transition: stroke-dashoffset .85s cubic-bezier(.2, .85, .25, 1);
     }
     .ring-inner {
-      width: 70px;
-      height: 70px;
-      border-radius: 50%;
-      background: var(--surface-solid);
+      position: absolute;
+      inset: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
     }
-    .ring-inner strong { font: 800 22px/1 "Plus Jakarta Sans", sans-serif; color: var(--gold); }
-    .ring-inner small { color: var(--muted); font-size: 10px; }
+    .ring-inner strong { font: 800 25px/1 "Plus Jakarta Sans", sans-serif; color: var(--gold); letter-spacing: -0.8px; }
+    .ring-inner small { margin-top: 2px; color: var(--muted); font-size: 10px; font-weight: 600; }
+    .score-head-copy { flex: 1; min-width: 0; }
+    .score-kicker-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .score-grade-pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(226, 184, 135, 0.14);
+      border: 1px solid rgba(226, 184, 135, 0.3);
+      color: var(--gold);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .score-salary-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      border: 1px solid rgba(16, 185, 129, 0.24);
+      background: rgba(16, 185, 129, 0.09);
+    }
+    .score-salary-banner small { color: var(--muted); font-size: 11px; font-weight: 600; }
+    .score-salary-banner strong { color: #34D399; font: 800 13.5px "Plus Jakarta Sans", sans-serif; }
+    .score-mini-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .score-mini-cell {
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      text-align: center;
+    }
+    .score-mini-cell strong { display: block; font: 800 14px "Plus Jakarta Sans", sans-serif; color: var(--ink); }
+    .score-mini-cell small { color: var(--muted); font-size: 10px; }
+    .score-highlights-list {
+      margin: 12px 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 7px;
+    }
+    .score-highlights-list li {
+      position: relative;
+      padding: 9px 11px 9px 26px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-size: 12.4px;
+      line-height: 1.45;
+    }
+    .score-highlights-list li::before {
+      content: "✦";
+      position: absolute;
+      left: 10px;
+      top: 9px;
+      color: var(--gold);
+      font-size: 11px;
+    }
+    .score-export-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .a4-modal-sheet {
+      background: #FFFFFF;
+      color: #18181B;
+      border-radius: 10px;
+      padding: 20px 18px;
+      font: 12.5px/1.55 "Inter", sans-serif;
+      max-height: 62vh;
+      overflow-y: auto;
+      box-shadow: 0 12px 30px rgba(0,0,0,.35);
+    }
+    .a4-modal-sheet h4 { margin: 0 0 3px; font: 800 17px "Plus Jakarta Sans", sans-serif; color: #111; }
+    .a4-modal-sheet .a4-sub { margin: 0 0 10px; padding-bottom: 8px; border-bottom: 2px solid #C85A32; color: #C85A32; font-weight: 700; font-size: 12px; }
+    .a4-modal-sheet h5 { margin: 12px 0 4px; padding-bottom: 2px; border-bottom: 1px solid #E4E4E7; font: 700 11px "Plus Jakarta Sans", sans-serif; letter-spacing: .6px; text-transform: uppercase; color: #27272A; }
+    .a4-modal-sheet p { margin: 4px 0; color: #27272A; }
     .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .skill-pill {
       padding: 5px 10px;
@@ -865,25 +971,67 @@
         </article>
 
         <div id="mResultBox" hidden style="display:flex;flex-direction:column;gap:12px">
-          <article class="glass-card">
+          <article class="glass-card score-card-exec">
             <div class="score-hero">
-              <div class="ring-box" id="mRingBox" style="--pct:78%">
+              <div class="ring-box" id="mRingBox">
+                <svg class="ring-svg" viewBox="0 0 96 96" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="goldRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#F3D7B0"/>
+                      <stop offset="55%" stop-color="#E2B887"/>
+                      <stop offset="100%" stop-color="#B87D44"/>
+                    </linearGradient>
+                  </defs>
+                  <circle class="ring-track-circle" cx="48" cy="48" r="40"/>
+                  <circle class="ring-val-circle" id="mRingCircle" cx="48" cy="48" r="40"/>
+                </svg>
                 <div class="ring-inner">
                   <strong id="mScoreVal">78</strong>
                   <small>из 100</small>
                 </div>
               </div>
-              <div>
-                <span style="color:var(--gold);font-size:10.5px;font-weight:700;letter-spacing:.4px">СОВПАДЕНИЕ С ВАКАНСИЕЙ</span>
-                <h3 id="mVerdict" style="margin:3px 0 4px;font-size:16px">Хороший потенциал</h3>
-                <p id="mSalary" style="margin:0;color:var(--emerald);font-size:12.5px;font-weight:700"></p>
+              <div class="score-head-copy">
+                <div class="score-kicker-row">
+                  <span style="color:var(--gold);font-size:10.5px;font-weight:700;letter-spacing:.4px">СОВПАДЕНИЕ ATS</span>
+                  <span class="score-grade-pill" id="mLevelBadge">Middle</span>
+                </div>
+                <h3 id="mVerdict" style="margin:4px 0 3px;font-size:17px">Хороший потенциал</h3>
+                <small id="mScoreHint" style="color:var(--muted);font-size:11.5px;display:block">Нажимайте на навыки со знаком «+» ниже, чтобы усилить резюме</small>
               </div>
             </div>
-            <p id="mSummary" style="margin:12px 0 12px;color:var(--muted);font-size:13px"></p>
-            <button class="pill-btn" id="mDownloadDocxBtn" type="button" style="width:100%;justify-content:center;height:38px">
-              <svg class="ico"><use href="#ic-download"/></svg>
-              <span>Скачать резюме в Word (DOCX)</span>
-            </button>
+
+            <div class="score-salary-banner">
+              <small>Рыночная вилка (Казахстан)</small>
+              <strong id="mSalary">650 000 – 1 100 000 ₸</strong>
+            </div>
+
+            <div class="score-mini-metrics">
+              <div class="score-mini-cell">
+                <strong id="mMiniMatched">0</strong>
+                <small>Совпало</small>
+              </div>
+              <div class="score-mini-cell">
+                <strong id="mMiniMissing">0</strong>
+                <small>Добавить</small>
+              </div>
+              <div class="score-mini-cell">
+                <strong id="mMiniQuestions">5</strong>
+                <small>Вопросов</small>
+              </div>
+            </div>
+
+            <ul class="score-highlights-list" id="mSummaryList"></ul>
+
+            <div class="score-export-grid">
+              <button class="pill-btn" id="mPreviewA4Btn" type="button" style="width:100%;justify-content:center;height:40px">
+                <svg class="ico"><use href="#ic-scan"/></svg>
+                <span>Лист А4</span>
+              </button>
+              <button class="btn-gradient" id="mDownloadDocxBtn" type="button" style="min-height:40px;font-size:12.5px">
+                <svg class="ico"><use href="#ic-download"/></svg>
+                <span>Скачать Word</span>
+              </button>
+            </div>
           </article>
 
           <article class="glass-card">
@@ -1082,20 +1230,29 @@
     </div>
   </dialog>
 
+  <!-- Resume A4 Preview Modal -->
+  <dialog class="install-sheet" id="a4PreviewDialog" style="max-width:430px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <strong style="font-size:14.5px">Предпросмотр резюме (Лист А4)</strong>
+      <button class="pill-btn" id="closeA4DialogBtn" type="button" style="height:30px;padding:0 10px">Закрыть</button>
+    </div>
+    <div class="a4-modal-sheet" id="mA4SheetContent"></div>
+  </dialog>
+
   <script>
     (() => {
       const PRESETS = {
         frontend: {
-          resume: "Алия Садыкова — Frontend-разработчик (3+ года опыта, Алматы).\nНавыки: React, TypeScript, Next.js, Redux Toolkit, Tailwind CSS, REST API, Git, Jest, Webpack, Vite.\nОпыт работы:\nQadam Digital (2023–н.в.): Разработала клиентский портал на React и TypeScript для 45 000 активных пользователей. Ускорила загрузку страниц (LCP) на 38% за счёт code-splitting и мемоизации. Внедрила дизайн-систему из 30+ компонентов.\nОбразование: Satbayev University, Информационные системы.",
-          job: "Ищем Middle Frontend-разработчика.\nТребования: уверенное знание React, TypeScript, опыт работы с REST API и GraphQL, оптимизация Web Vitals, написание unit-тестов (Jest / React Testing Library), работа с CI/CD и Docker."
+          resume: "Алия Садыкова\nMiddle / Senior Frontend-разработчик (React, TypeScript)\nАлматы · aliya.sadykova@dev.kz · github.com/aliyasadykova · +7 (701) 555-42-18\n\nПРОФЕССИОНАЛЬНЫЙ ПРОФИЛЬ\nFrontend-разработчик с 4 годами коммерческого опыта в создании высоконагруженных финтех- и e-commerce веб-приложений. Специализируюсь на архитектуре React/TypeScript, оптимизации Core Web Vitals и построении дизайн-систем.\n\nКЛЮЧЕВЫЕ НАВЫКИ\nReact 18, TypeScript, Next.js, Redux Toolkit, React Query, Tailwind CSS, REST API, GraphQL, Webpack, Vite, Jest, React Testing Library, CI/CD, Docker, Git.\n\nОПЫТ РАБОТЫ\nQadam Digital (Алматы) — Middle Frontend-разработчик (2023 – настоящее время)\n• Разработала клиентский веб-портал на React 18 и TypeScript с аудиторией 65 000+ активных пользователей в месяц.\n• Ускорила загрузку ключевых страниц (LCP) на 38% за счёт code-splitting, мемоизации и оптимизации бандла в Vite.\n• Спроектировала и внедрила единую библиотеку из 35+ UI-компонентов в Storybook, ускорив выпуск новых фич на 25%.\n• Настроила автоматический прогон unit- и интеграционных тестов (Jest, RTL) в пайплайне GitLab CI.\n\nNomad Tech Studio — Frontend-разработчик (2021 – 2023)\n• Разработала личный кабинет B2B-платформы и интеграцию с платёжными шлюзами по REST API.\n• Перевела легаси-кодовую базу с JavaScript на строгий TypeScript, снизив количество ошибок в продакшене на 40%.\n\nОБРАЗОВАНИЕ\nSatbayev University (Алматы) — Бакалавр информационных систем и программной инженерии.",
+          job: "Ищем Middle / Senior Frontend-разработчика.\nТребования: уверенное знание React, TypeScript, опыт работы с REST API и GraphQL, оптимизация Web Vitals, написание unit-тестов (Jest / React Testing Library), работа с CI/CD и Docker."
         },
         analyst: {
-          resume: "Данияр Ахметов — Бизнес-аналитик (2.5 года опыта, Астана).\nНавыки: SQL (PostgreSQL), Power BI, BPMN 2.0, UML, Jira, Confluence, сбор функциональных требований, User Stories, REST API.\nОпыт: описал более 60 бизнес-процессов в BPMN, сократил время согласования ТЗ на 25%, построил дашборды продаж в Power BI.",
+          resume: "Данияр Ахметов\nБизнес- и Системный аналитик (FinTech & E-commerce)\nАстана / Алматы · daniyar.akhmetov@ba.kz · linkedin.com/in/daniyar-ba · +7 (707) 410-89-23\n\nПРОФЕССИОНАЛЬНЫЙ ПРОФИЛЬ\nБизнес- и системный аналитик с 3.5 годами опыта в продуктовых командах. Перевожу бизнес-цели в чёткие технические спецификации, проектирую REST API интеграции и строю аналитические дашборды на основе SQL и Power BI.\n\nКЛЮЧЕВЫЕ НАВЫКИ\nSQL (PostgreSQL, ClickHouse), Power BI, BPMN 2.0, UML, REST API, JSON Schema, Swagger/OpenAPI, Jira, Confluence, User Stories, Use Cases, A/B тестирование.\n\nОПЫТ РАБОТЫ\nNomad Retail Group — Системный и бизнес-аналитик (2023 – настоящее время)\n• Собрал и формализовал требования для более чем 40 продуктовых релизов мобильного приложения и веб-маркетплейса.\n• Описал 60+ сквозных бизнес-процессов в нотации BPMN 2.0 и диаграммах последовательности UML, сократив время согласования ТЗ на 30%.\n• Спроектировал контракты REST API (Swagger/OpenAPI) для интеграции биллинга, CRM и складского учёта.\n• Разработал витрины данных на SQL и дашборды в Power BI для ежедневного мониторинга конверсии воронки продаж.\n\nOrda FinTech — Младший бизнес-аналитик (2022 – 2023)\n• Проводил интервью со стейкхолдерами, формировал бэклог User Stories и критерии приёмки (Acceptance Criteria).\n• Участвовал в запуске скорингового модуля, сократившего время обработки заявки с 15 до 3 минут.\n\nОБРАЗОВАНИЕ\nКазахстанско-Британский технический университет (КБТУ) — Информационные системы в бизнесе.",
           job: "Требуется Бизнес-/Системный аналитик.\nЗадачи: сбор и формализация требований, моделирование процессов в BPMN и UML, написание SQL-запросов, проектирование интеграций по REST API, ведение документации в Confluence."
         },
         sysadmin: {
-          resume: "Тимур Касымов — Системный администратор / DevOps (4 года опыта).\nНавыки: Linux (Ubuntu, Debian), Docker, Nginx, Ansible, Zabbix, Prometheus, Bash, сети TCP/IP, VPN, резервное копирование PostgreSQL.\nОпыт: поддерживал парк из 80+ серверов с аптаймом 99.95%, автоматизировал деплой и бэкапы.",
-          job: "Ищем Системного администратора / Junior DevOps.\nТребования: администрирование Linux, контейнеризация Docker, настройка Nginx, мониторинг Zabbix/Grafana, автоматизация на Bash/Ansible, базовый Kubernetes."
+          resume: "Тимур Касымов\nСистемный администратор Linux / DevOps-инженер\nАлматы · timur.kassymov@infra.kz · github.com/timur-infra · +7 (702) 891-34-67\n\nПРОФЕССИОНАЛЬНЫЙ ПРОФИЛЬ\nСистемный администратор и DevOps-инженер с 4+ годами практического опыта построения отказоустойчивой Linux-инфраструктуры, контейнеризации сервисов и автоматизации CI/CD-пайплайнов.\n\nКЛЮЧЕВЫЕ НАВЫКИ\nLinux (Ubuntu, Debian, RHEL), Docker, Docker Compose, Nginx, Ansible, GitLab CI/CD, Zabbix, Prometheus, Grafana, Bash, Python, PostgreSQL, сети TCP/IP, WireGuard/OpenVPN.\n\nОПЫТ РАБОТЫ\nArman Cloud Systems — Ведущий системный администратор / DevOps (2023 – настоящее время)\n• Обеспечивал бесперебойную работу парка из 85+ продакшен-серверов Linux с подтверждённым аптаймом SLA 99.95%.\n• Контейнеризировал 25+ микросервисов в Docker и автоматизировал выкатку релизов через GitLab CI/CD, сократив время деплоя с 40 до 6 минут.\n• Внедрил централизованный мониторинг инфраструктуры и алертинг в связке Prometheus, Grafana и Zabbix, снизив среднее время реакции на инциденты (MTTR) на 45%.\n• Автоматизировал раскатку конфигураций и ежедневное резервное копирование кластеров PostgreSQL с помощью плейбуков Ansible и Bash-скриптов.\n\nSteppe Telecom — Системный администратор (2021 – 2023)\n• Администрировал веб-серверы Nginx, балансировщики нагрузки, почтовые шлюзы и корпоративные VPN-туннели.\n• Провёл миграцию внутренней инфраструктуры на виртуализацию без простоев в рабочее время.\n\nОБРАЗОВАНИЕ\nМеждународный университет информационных технологий (МУИТ, Алматы) — Вычислительная техника и сети.",
+          job: "Ищем Системного администратора / DevOps-инженера.\nТребования: администрирование Linux, контейнеризация Docker, настройка Nginx, мониторинг Zabbix/Grafana, автоматизация на Bash/Ansible, GitLab CI/CD и базовый Kubernetes."
         }
       };
 
@@ -1205,9 +1362,7 @@
           const data = await res.json();
           if (res.ok && Number.isFinite(Number(data.match_score))) {
             const score = Math.round(Number(data.match_score));
-            document.getElementById("mScoreVal").textContent = String(score);
-            document.getElementById("mStatScore").textContent = `${score}%`;
-            document.getElementById("mRingBox").style.setProperty("--pct", `${score}%`);
+            updateRingScore(score);
           }
         } catch {}
       });
@@ -1257,6 +1412,36 @@
         }
       });
 
+      function updateRingScore(score) {
+        const clamped = Math.max(0, Math.min(100, Math.round(Number(score) || 0)));
+        document.getElementById("mScoreVal").textContent = String(clamped);
+        document.getElementById("mStatScore").textContent = `${clamped}%`;
+        const circle = document.getElementById("mRingCircle");
+        if (circle) {
+          const circum = 251.3;
+          circle.style.strokeDashoffset = String(circum * (1 - clamped / 100));
+        }
+      }
+
+      // A4 preview modal in mobile app
+      const a4Dialog = document.getElementById("a4PreviewDialog");
+      document.getElementById("mPreviewA4Btn")?.addEventListener("click", () => {
+        const raw = mResume.value.trim();
+        const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        const name = lines[0] || "Кандидат";
+        const role = lines[1] || "Профессиональное резюме";
+        const rest = lines.slice(2);
+        const secRe = /^(профессиональный профиль|ключевые навыки|навыки|опыт работы|опыт|образование|проекты|дополнительные навыки)$/iu;
+        let html = `<h4>${name}</h4><div class="a4-sub">${role}</div>`;
+        for (const l of rest) {
+          if (secRe.test(l) || (l === l.toUpperCase() && l.length < 45)) html += `<h5>${l}</h5>`;
+          else html += `<p>${l}</p>`;
+        }
+        document.getElementById("mA4SheetContent").innerHTML = html;
+        a4Dialog?.showModal();
+      });
+      document.getElementById("closeA4DialogBtn")?.addEventListener("click", () => a4Dialog?.close());
+
       // Analyze Resume
       const analyzeBtn = document.getElementById("mAnalyzeBtn");
       const errNode = document.getElementById("mScanError");
@@ -1281,15 +1466,26 @@
           if (!res.ok) throw new Error(data.error || "Ошибка анализа");
 
           const score = Math.round(Number(data.match_score) || 0);
-          document.getElementById("mScoreVal").textContent = String(score);
-          document.getElementById("mStatScore").textContent = `${score}%`;
-          document.getElementById("mRingBox").style.setProperty("--pct", `${score}%`);
+          updateRingScore(score);
           document.getElementById("mVerdict").textContent = score >= 80 ? "Высокое совпадение" : score >= 60 ? "Хороший потенциал" : "Требуется адаптация";
-          document.getElementById("mSalary").textContent = data.salary_estimate?.range ? `Оценка рынка: ${data.salary_estimate.range}` : "";
-          document.getElementById("mSummary").textContent = data.summary || "";
+          document.getElementById("mLevelBadge").textContent = data.salary_estimate?.level || (score >= 80 ? "Senior / Middle+" : "Middle");
+          document.getElementById("mSalary").textContent = data.salary_estimate?.range_kzt || data.salary_estimate?.range || "650 000 – 1 150 000 ₸";
 
-          const matched = (data.matched_keywords || []).slice(0, 10);
-          const missing = (data.missing_keywords || []).slice(0, 10);
+          const matched = (data.matched_keywords || []).slice(0, 12);
+          const missing = (data.missing_keywords || []).slice(0, 12);
+          const qCount = Array.isArray(data.interview_questions) ? data.interview_questions.length : 5;
+          document.getElementById("mMiniMatched").textContent = String(matched.length);
+          document.getElementById("mMiniMissing").textContent = String(missing.length);
+          document.getElementById("mMiniQuestions").textContent = String(qCount);
+
+          const summarySentences = String(data.summary || "")
+            .split(/(?<=[.!?])\s+/)
+            .map((s) => s.trim())
+            .filter(Boolean)
+            .slice(0, 3);
+          const strengths = Array.isArray(data.strengths) ? data.strengths.slice(0, 2) : [];
+          const listItems = [...summarySentences, ...strengths].slice(0, 3);
+          document.getElementById("mSummaryList").innerHTML = listItems.map((item) => `<li>${item}</li>`).join("");
           document.getElementById("mMatchedTags").innerHTML = matched.map((k) => `<span class="skill-pill match">${k}</span>`).join("") || "<span>—</span>";
           document.getElementById("mMissingTags").innerHTML = missing.map((k) => `<button type="button" class="skill-pill miss" data-m-insert-skill="${k}" style="cursor:pointer" title="Нажмите, чтобы вставить в резюме и пересчитать балл">+ ${k}</button>`).join("") || "<span>Все ключевые навыки присутствуют</span>";
           document.getElementById("mCoverText").value = data.cover_letter || "";

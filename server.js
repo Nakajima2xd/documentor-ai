@@ -1165,15 +1165,40 @@ function escapeXml(value) {
 }
 
 function resumeDocumentXml(resumeText) {
-  const lines = resumeText.replace(/\r\n?/gu, "\n").split("\n");
-  const paragraphs = lines.map((line, index) => {
-    if (!line.trim()) return "<w:p/>";
-    const isHeading = index > 1 && line.trim().length <= 72 && line.trim() === line.trim().toLocaleUpperCase("ru-RU") && /[\p{L}]{3}/u.test(line);
-    const style = index === 0 ? "Title" : index === 1 ? "Subtitle" : isHeading ? "Heading1" : "Normal";
-    const keepNext = isHeading ? "<w:keepNext/>" : "";
-    return `<w:p><w:pPr><w:pStyle w:val="${style}"/>${keepNext}</w:pPr><w:r><w:t xml:space="preserve">${escapeXml(line)}</w:t></w:r></w:p>`;
-  }).join("");
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${paragraphs}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const rawLines = resumeText.replace(/\r\n?/gu, "\n").split("\n").map((l) => l.trim()).filter((l, i, a) => l !== "" || a[i - 1] !== "");
+  const sectionRe = /^(?:профессиональный профиль|о себе|ключевые навыки|навыки|опыт работы|опыт|образование|проекты|достижения|сертификаты|контакты|дополнительные навыки|summary|experience|skills|education|projects)(?:\s*:)?$/iu;
+  const paragraphs = [];
+  let nonEmptyIndex = 0;
+
+  for (let i = 0; i < rawLines.length; i += 1) {
+    const line = rawLines[i];
+    if (!line) continue;
+    const isAllCapsHeading = nonEmptyIndex > 1 && line.length <= 72 && line === line.toLocaleUpperCase("ru-RU") && /[\p{L}]{3}/u.test(line);
+    const isNamedSection = nonEmptyIndex > 0 && sectionRe.test(line);
+    const inlinePrefixedMatch = nonEmptyIndex > 0 && line.match(/^(Навыки|Ключевые навыки|Дополнительные навыки|Опыт работы|Опыт|Образование|О себе|Проекты|Контакты)\s*:\s*(.+)$/iu);
+
+    if (nonEmptyIndex === 0) {
+      paragraphs.push(`<w:p><w:pPr><w:pStyle w:val="Title"/><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="6" w:color="C85A32"/></w:pBdr></w:pPr><w:r><w:rPr><w:noProof/></w:rPr><w:t xml:space="preserve">${escapeXml(line)}</w:t></w:r></w:p>`);
+    } else if (nonEmptyIndex === 1 && !isNamedSection && !inlinePrefixedMatch && line.length <= 120) {
+      paragraphs.push(`<w:p><w:pPr><w:pStyle w:val="Subtitle"/></w:pPr><w:r><w:rPr><w:noProof/></w:rPr><w:t xml:space="preserve">${escapeXml(line)}</w:t></w:r></w:p>`);
+    } else if (inlinePrefixedMatch) {
+      const secTitle = inlinePrefixedMatch[1].toLocaleUpperCase("ru-RU");
+      const secBody = inlinePrefixedMatch[2].trim();
+      paragraphs.push(`<w:p><w:pPr><w:pStyle w:val="Heading1"/><w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="4" w:color="E6E4DD"/></w:pBdr></w:pPr><w:r><w:rPr><w:noProof/></w:rPr><w:t>${escapeXml(secTitle)}</w:t></w:r></w:p>`);
+      paragraphs.push(`<w:p><w:pPr><w:pStyle w:val="Normal"/></w:pPr><w:r><w:rPr><w:noProof/></w:rPr><w:t xml:space="preserve">${escapeXml(secBody)}</w:t></w:r></w:p>`);
+    } else if (isAllCapsHeading || isNamedSection) {
+      const cleanHeading = line.replace(/:$/, "").toLocaleUpperCase("ru-RU");
+      paragraphs.push(`<w:p><w:pPr><w:pStyle w:val="Heading1"/><w:keepNext/><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="4" w:color="E6E4DD"/></w:pBdr></w:pPr><w:r><w:rPr><w:noProof/></w:rPr><w:t xml:space="preserve">${escapeXml(cleanHeading)}</w:t></w:r></w:p>`);
+    } else if (/^[•\-*–]\s*/.test(line)) {
+      const bulletText = line.replace(/^[•\-*–]\s*/, "");
+      paragraphs.push(`<w:p><w:pPr><w:pStyle w:val="Normal"/><w:ind w:left="360" w:hanging="220"/><w:spacing w:after="80"/></w:pPr><w:r><w:rPr><w:b/><w:color w:val="C85A32"/><w:noProof/></w:rPr><w:t xml:space="preserve">•  </w:t></w:r><w:r><w:rPr><w:noProof/></w:rPr><w:t xml:space="preserve">${escapeXml(bulletText)}</w:t></w:r></w:p>`);
+    } else {
+      paragraphs.push(`<w:p><w:pPr><w:pStyle w:val="Normal"/></w:pPr><w:r><w:rPr><w:noProof/></w:rPr><w:t xml:space="preserve">${escapeXml(line)}</w:t></w:r></w:p>`);
+    }
+    nonEmptyIndex += 1;
+  }
+
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${paragraphs.join("")}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="980" w:right="1020" w:bottom="980" w:left="1020" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
 }
 
 function crc32(buffer) {
