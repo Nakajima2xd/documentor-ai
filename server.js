@@ -349,7 +349,8 @@ const SKILLS = [
 
 
 function cleanText(value, max = MAX_TEXT_LENGTH) {
-  return typeof value === "string" ? value.trim().slice(0, max) : "";
+  if (typeof value !== "string") return "";
+  return value.replace(/\\n/g, "\n").replace(/\\t/g, " ").trim().slice(0, max);
 }
 
 function norm(value) {

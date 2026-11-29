@@ -61,7 +61,26 @@
       --shadow-card: 0 14px 34px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.8);
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(226, 184, 135, 0.28) transparent;
+    }
+    *::-webkit-scrollbar { width: 4px; height: 4px; }
+    *::-webkit-scrollbar-track { background: transparent; }
+    *::-webkit-scrollbar-thumb {
+      background: rgba(226, 184, 135, 0.28);
+      border-radius: 999px;
+    }
+    *::-webkit-scrollbar-button,
+    *::-webkit-scrollbar-corner,
+    *::-webkit-resizer {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
+      background: transparent !important;
+    }
     body {
       margin: 0;
       min-height: 100dvh;
@@ -764,7 +783,8 @@
       outline: none;
       transition: border-color .2s ease, box-shadow .2s ease;
     }
-    .app-textarea { min-height: 112px; resize: vertical; }
+    .app-textarea { min-height: 112px; resize: none; }
+    #mCoverText { min-height: 220px; line-height: 1.6; }
     .app-textarea:focus, .app-input:focus, .app-select:focus {
       border-color: var(--gold);
       box-shadow: 0 0 0 3px rgba(226, 184, 135, 0.16);
@@ -2013,7 +2033,11 @@
           document.getElementById("mSummaryList").innerHTML = listItems.map((item) => `<li>${item}</li>`).join("");
           document.getElementById("mMatchedTags").innerHTML = matched.map((k) => `<span class="skill-pill match">${k}</span>`).join("") || "<span>—</span>";
           document.getElementById("mMissingTags").innerHTML = missing.map((k) => `<button type="button" class="skill-pill miss" data-m-insert-skill="${k}" style="cursor:pointer" title="Нажмите, чтобы вставить в резюме и пересчитать балл">+ ${k}</button>`).join("") || "<span>Все ключевые навыки присутствуют</span>";
-          document.getElementById("mCoverText").value = data.cover_letter || "";
+          const unescapeNl = (s) => String(s || "").replace(/\\n/g, "\n");
+          const coverEl = document.getElementById("mCoverText");
+          coverEl.value = unescapeNl(data.cover_letter);
+          coverEl.style.height = "auto";
+          coverEl.style.height = `${Math.max(220, coverEl.scrollHeight + 6)}px`;
 
           if (Array.isArray(data.interview_questions) && data.interview_questions.length) {
             CARDS.splice(0, CARDS.length, ...data.interview_questions.slice(0, 5).map((q) => ({ q: q.question, a: q.hint || "Ответьте по структуре STAR." })));
@@ -2131,7 +2155,12 @@
               body: JSON.stringify({ resume_text: mResume.value, job_text: mJob.value, tone: btn.dataset.coverTone, language: document.getElementById("mLang").value })
             });
             const data = await res.json();
-            if (data.cover_letter) document.getElementById("mCoverText").value = data.cover_letter;
+            if (data.cover_letter) {
+              const coverEl = document.getElementById("mCoverText");
+              coverEl.value = String(data.cover_letter).replace(/\\n/g, "\n");
+              coverEl.style.height = "auto";
+              coverEl.style.height = `${Math.max(220, coverEl.scrollHeight + 6)}px`;
+            }
           } catch {} finally {
             const labels = { corporate: "Деловой", confident: "Уверенный", startup: "Стартап" };
             btn.textContent = labels[btn.dataset.coverTone] || "Тон";

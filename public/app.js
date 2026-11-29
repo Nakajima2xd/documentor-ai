@@ -1393,7 +1393,7 @@
     saveResumeVersion(result.match_score, els.resumeEditor.value);
     els.rescoreStatus.textContent = "Скор обновится после пересчёта.";
     els.rescoreStatus.className = "rescore-status";
-    els.coverLetterEditor.value = result.cover_letter || "";
+    els.coverLetterEditor.value = String(result.cover_letter || "").replace(/\\n/g, "\n");
     $("#coverToneSelect").value = ["corporate", "confident", "startup", "elevator"].includes(result.cover_letter_tone) ? result.cover_letter_tone : "corporate";
     els.coverGeneratorStatus.textContent = result.cover_letter_mode === "fallback" ? "Черновик создан базовым генератором — проверьте формулировки." : result.cover_letter_mode === "ai" ? "Письмо подготовлено ИИ. Проверьте факты перед отправкой." : result.cover_letter_mode === "edited" ? "Ваши изменения сохранены в истории проверки." : "Это черновик письма из анализа. Выберите тон, чтобы сгенерировать новый вариант.";
     els.coverGeneratorStatus.className = `cover-generator-status${result.cover_letter_mode === "fallback" ? " is-fallback" : result.cover_letter_mode === "ai" || result.cover_letter_mode === "edited" ? " is-ready" : ""}`;

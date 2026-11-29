@@ -2721,3 +2721,17 @@ h1 span {
   border: 1px solid var(--line) !important;
   background: var(--surface-2) !important;
 }
+
+
+/* Clean slim scrollbars without Windows arrow buttons or white resize corners */
+*::-webkit-scrollbar-button,
+*::-webkit-scrollbar-corner,
+*::-webkit-resizer {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+textarea {
+  resize: none !important;
+}
