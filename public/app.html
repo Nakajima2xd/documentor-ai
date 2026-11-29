@@ -695,6 +695,9 @@
 
     /* Custom Luxury Glass Dropdowns (Zero Windows Native Select Boxes) */
     select.app-select { display: none !important; }
+    .glass-card:has(.lux-select.is-open) {
+      z-index: 50;
+    }
     .lux-select {
       position: relative;
       width: 100%;
