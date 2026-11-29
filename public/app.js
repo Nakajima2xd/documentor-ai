@@ -2008,6 +2008,7 @@
     els.voiceAnswerButton.setAttribute("aria-label", "Ответить голосом");
   }
 
+  let activeMediaStream = null;
   let activeWavCtx = null;
   let activeWavProcessor = null;
   let activeWavChunks = [];
@@ -3143,6 +3144,7 @@
 
   function init() {
     initTheme();
+    checkServer();
     initMotion();
     initSpotlightMotion();
     applications = readScopedList(STORAGE_KEYS.applications, 40);
@@ -3176,7 +3178,6 @@
       renderResult(showcase, { baselineMatchScore: 88, keepScroll: true });
       populateStarterInterviewDemo();
     }
-    checkServer();
     restoreAccountSession();
   }
 
