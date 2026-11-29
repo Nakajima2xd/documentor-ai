@@ -1871,21 +1871,58 @@
     els.voiceAnswerButton.setAttribute("aria-label", "Ответить голосом");
   }
 
-  let activeMediaRecorder = null;
-  let activeMediaStream = null;
+  let activeWavCtx = null;
+  let activeWavProcessor = null;
+  let activeWavChunks = [];
+  let activeWavRate = 16000;
+  let isWavRecording = false;
+
+  function buildWav16kBlob(float32Buffers, sourceRate) {
+    let totalLen = 0;
+    for (const b of float32Buffers) totalLen += b.length;
+    const merged = new Float32Array(totalLen);
+    let offset = 0;
+    for (const b of float32Buffers) { merged.set(b, offset); offset += b.length; }
+    const targetRate = 16000;
+    let samples = merged;
+    if (sourceRate > targetRate) {
+      const ratio = sourceRate / targetRate;
+      const newLen = Math.round(merged.length / ratio);
+      samples = new Float32Array(newLen);
+      for (let i = 0; i < newLen; i++) samples[i] = merged[Math.min(merged.length - 1, Math.floor(i * ratio))];
+    }
+    let maxAbs = 0;
+    for (let i = 0; i < samples.length; i++) if (Math.abs(samples[i]) > maxAbs) maxAbs = Math.abs(samples[i]);
+    const gain = maxAbs > 0.01 && maxAbs < 0.7 ? Math.min(4.5, 0.85 / maxAbs) : 1;
+    const buffer = new ArrayBuffer(44 + samples.length * 2);
+    const view = new DataView(buffer);
+    const writeStr = (pos, str) => { for (let i = 0; i < str.length; i++) view.setUint8(pos + i, str.charCodeAt(i)); };
+    const finalRate = sourceRate > targetRate ? targetRate : sourceRate;
+    writeStr(0, "RIFF");
+    view.setUint32(4, 36 + samples.length * 2, true);
+    writeStr(8, "WAVE");
+    writeStr(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, finalRate, true);
+    view.setUint32(28, finalRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, "data");
+    view.setUint32(40, samples.length * 2, true);
+    let p = 44;
+    for (let i = 0; i < samples.length; i++, p += 2) {
+      const s = Math.max(-1, Math.min(1, samples[i] * gain));
+      view.setInt16(p, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+    }
+    return new Blob([buffer], { type: "audio/wav" });
+  }
 
   function stopVoiceInput() {
-    const recognition = activeRecognition;
-    activeRecognition = null;
-    if (recognition) {
-      recognition.onend = null;
-      recognition.onerror = null;
-      recognition.onresult = null;
-      try { recognition.abort(); } catch {}
-    }
-    if (activeMediaRecorder && activeMediaRecorder.state === "recording") {
-      try { activeMediaRecorder.stop(); } catch {}
-    }
+    isWavRecording = false;
+    if (activeWavProcessor) { try { activeWavProcessor.disconnect(); } catch {} activeWavProcessor = null; }
+    if (activeWavCtx) { try { activeWavCtx.close(); } catch {} activeWavCtx = null; }
     if (activeMediaStream) {
       activeMediaStream.getTracks().forEach((t) => t.stop());
       activeMediaStream = null;
@@ -1908,63 +1945,69 @@
 
   function initVoiceInput() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { els.voiceAnswerButton.hidden = true; return; }
+      els.voiceAnswerButton.hidden = true;
+      return;
     }
     els.voiceAnswerButton.hidden = false;
     els.voiceAnswerButton.addEventListener("click", async () => {
-      if (activeMediaRecorder && activeMediaRecorder.state === "recording") {
-        activeMediaRecorder.stop();
+      if (isWavRecording) {
+        const chunksCopy = activeWavChunks.slice();
+        const rateCopy = activeWavRate;
+        stopVoiceInput();
+        if (!chunksCopy.length) return;
+        const wavBlob = buildWav16kBlob(chunksCopy, rateCopy);
+        els.voiceAnswerButton.querySelector("span").textContent = "Распознаём…";
+        els.voiceAnswerButton.disabled = true;
+        try {
+          const fd = new FormData();
+          fd.append("audio", wavBlob, "speech.wav");
+          fd.append("language", currentContext.language || "ru");
+          const res = await fetch("/api/transcribe", { method: "POST", body: fd });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || "Ошибка распознавания речи.");
+          if (data.text && data.text.trim().length > 1) {
+            const base = els.chatAnswer.value.trim();
+            els.chatAnswer.value = [base, data.text.trim()].filter(Boolean).join(" ");
+            els.chatAnswer.dispatchEvent(new Event("input", { bubbles: true }));
+            showToast("Речь распознана (WAV 16 kHz) ✓");
+          } else {
+            showToast("Речь не услышана. Скажите чуть громче.", "warning");
+          }
+        } catch (err) {
+          showToast(err.message || "Не удалось распознать голос.", "warning");
+        } finally {
+          els.voiceAnswerButton.disabled = false;
+          resetVoiceButton();
+        }
         return;
       }
-      if (!navigator.mediaDevices?.getUserMedia) {
-        showToast("Микрофон недоступен в этом браузере.", "warning");
-        return;
-      }
+
       try {
-        activeMediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "";
-        const recorder = mimeType ? new MediaRecorder(activeMediaStream, { mimeType }) : new MediaRecorder(activeMediaStream);
-        activeMediaRecorder = recorder;
-        const chunks = [];
+        activeMediaStream = await navigator.mediaDevices.getUserMedia({
+          audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        });
+        const AC = window.AudioContext || window.webkitAudioContext;
+        activeWavCtx = new AC();
+        activeWavRate = activeWavCtx.sampleRate || 48000;
+        const source = activeWavCtx.createMediaStreamSource(activeMediaStream);
+        activeWavProcessor = activeWavCtx.createScriptProcessor(4096, 1, 1);
+        activeWavChunks = [];
+        isWavRecording = true;
+        activeWavProcessor.onaudioprocess = (e) => {
+          if (!isWavRecording) return;
+          const inp = e.inputBuffer.getChannelData(0);
+          const copy = new Float32Array(inp.length);
+          copy.set(inp);
+          activeWavChunks.push(copy);
+        };
+        source.connect(activeWavProcessor);
+        activeWavProcessor.connect(activeWavCtx.destination);
         els.voiceAnswerButton.classList.add("recording");
         els.voiceAnswerButton.querySelector("span").textContent = "Стоп запись…";
         els.voiceAnswerButton.setAttribute("aria-label", "Остановить запись голоса");
-        recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
-        recorder.onstop = async () => {
-          activeMediaStream?.getTracks().forEach((t) => t.stop());
-          activeMediaStream = null;
-          activeMediaRecorder = null;
-          if (!chunks.length) { resetVoiceButton(); return; }
-          els.voiceAnswerButton.querySelector("span").textContent = "Распознаём…";
-          els.voiceAnswerButton.disabled = true;
-          try {
-            const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
-            const fd = new FormData();
-            fd.append("audio", blob, "speech.webm");
-            fd.append("language", currentContext.language || "ru");
-            const res = await fetch("/api/transcribe", { method: "POST", body: fd });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) throw new Error(data.error || "Ошибка распознавания речи.");
-            if (data.text && data.text.trim().length > 1) {
-              const base = els.chatAnswer.value.trim();
-              els.chatAnswer.value = [base, data.text.trim()].filter(Boolean).join(" ");
-              els.chatAnswer.dispatchEvent(new Event("input", { bubbles: true }));
-              showToast("Речь распознана нейросетью Whisper ✓");
-            } else {
-              showToast("Речь не услышана (микрофон передал тишину). Проверьте микрофон и скажите чуть громче.", "warning");
-            }
-          } catch (err) {
-            showToast(err.message || "Не удалось распознать голос.", "warning");
-          } finally {
-            els.voiceAnswerButton.disabled = false;
-            resetVoiceButton();
-          }
-        };
-        recorder.start(250);
       } catch {
-        resetVoiceButton();
-        showToast("Разрешите доступ к микрофону в настройках браузера (значок слева от адресной строки).", "warning");
+        stopVoiceInput();
+        showToast("Разрешите доступ к микрофону в настройках браузера.", "warning");
       }
     });
   }

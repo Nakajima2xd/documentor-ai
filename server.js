@@ -1781,21 +1781,34 @@ app.post("/api/transcribe", audioUpload.single("audio"), async (req, res) => {
   const lang = ALLOWED_LANGUAGES.has(req.body?.language) ? req.body.language : "ru";
   try {
     const form = new FormData();
-    const ext = file.mimetype?.includes("mp4") ? "m4a" : file.mimetype?.includes("ogg") ? "ogg" : file.mimetype?.includes("wav") ? "wav" : "webm";
-    const blob = new Blob([file.buffer], { type: file.mimetype || "audio/webm" });
+    const ext = file.mimetype?.includes("wav") ? "wav" : file.mimetype?.includes("mp4") ? "m4a" : file.mimetype?.includes("ogg") ? "ogg" : "webm";
+    const blob = new Blob([file.buffer], { type: file.mimetype || "audio/wav" });
     form.append("file", blob, `speech.${ext}`);
-    form.append("model", "whisper-large-v3-turbo");
+    form.append("model", "whisper-large-v3");
     form.append("language", lang);
-    form.append("response_format", "json");
+    form.append("temperature", "0");
+    form.append("prompt", lang === "en" ? "Job interview answer about software engineering, experience, projects, and results." : "Ответ кандидата на собеседовании о профессиональном опыте работы, проектах, технологиях и результатах.");
+    form.append("response_format", "verbose_json");
     const response = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
       method: "POST",
       headers: { Authorization: `Bearer ${groqKey}` },
       body: form,
-      signal: AbortSignal.timeout(15000)
+      signal: AbortSignal.timeout(18000)
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data?.error?.message || `HTTP ${response.status}`);
-    const rawText = cleanText(data.text, 6000);
+    // Deduplicate any repeated trailing words/phrases & filter high no_speech_prob segments
+    let rawText = "";
+    if (Array.isArray(data.segments) && data.segments.length) {
+      rawText = data.segments
+        .filter((seg) => (Number(seg.no_speech_prob) || 0) < 0.75)
+        .map((seg) => String(seg.text || "").trim())
+        .filter(Boolean)
+        .join(" ");
+    } else {
+      rawText = cleanText(data.text, 6000);
+    }
+    rawText = rawText.replace(/\b(\p{L}+)(?:[\s,]+\1\b){2,}/giu, "$1").trim();
     const silenceHallucinationRe = /^(?:субтитры\s+(?:сделал|создал|добавил|подготовил).*|редактор\s+субтитров.*|продолжение\s+следует.*|спасибо\s+за\s+просмотр.*|подписывайтесь.*|[.,!?\-…\s]+)$/iu;
     const transcript = silenceHallucinationRe.test(rawText) ? "" : rawText;
     return res.json({ text: transcript });
