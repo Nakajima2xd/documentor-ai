@@ -1294,11 +1294,85 @@
     .install-sheet::backdrop { background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(6px); }
     .step-list { padding-left: 18px; color: var(--muted); font-size: 13px; }
     .step-list li { margin-bottom: 8px; }
+
+    /* Personal Profile & Account Studio */
+    .m-profile-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 11px 0 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border-accent);
+      background: var(--gold-soft);
+      color: var(--ink);
+      font: 700 12px "Plus Jakarta Sans", sans-serif;
+      cursor: pointer;
+      transition: transform .18s ease, border-color .18s ease;
+    }
+    .m-profile-pill:active { transform: scale(.96); }
+    .m-avatar-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #F3D7B0, #C9935B);
+      color: #16110B;
+      display: grid;
+      place-items: center;
+      font: 800 11px "Plus Jakarta Sans", sans-serif;
+      flex-shrink: 0;
+    }
+    .m-avatar-lg {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #F3D7B0, #C9935B);
+      color: #16110B;
+      display: grid;
+      place-items: center;
+      font: 800 19px "Plus Jakarta Sans", sans-serif;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(226, 184, 135, 0.24);
+    }
+    .m-auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 13px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .m-auth-tab {
+      height: 34px;
+      border-radius: 9px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: 700 12.5px "Plus Jakarta Sans", sans-serif;
+      cursor: pointer;
+      transition: all .18s ease;
+    }
+    .m-auth-tab.active {
+      background: linear-gradient(135deg, #F0CFA0, #C9935B);
+      color: #16110B;
+    }
+    .m-saved-resume-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
   </style>
 </head>
 <body>
   <!-- Custom Luxury Vector Icon Set (No Emojis) -->
   <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="ic-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
     <symbol id="ic-spark" viewBox="0 0 24 24"><path d="m12 3 1.45 5.55L19 10l-5.55 1.45L12 17l-1.45-5.55L5 10l5.55-1.45L12 3Z"/><path d="m19 16 .6 2.1 2.1.6-2.1.6-.6 2.1-.6-2.1-2.1-.6 2.1-.6.6-2.1Z"/></symbol>
     <symbol id="ic-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5"/><path d="M10 21v-6h4v6"/></symbol>
     <symbol id="ic-scan" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></symbol>
@@ -1342,7 +1416,11 @@
         </div>
       </div>
       <div class="header-actions">
-        <a class="pill-btn" href="/" title="Перейти к веб-версии"><svg class="ico"><use href="#ic-desktop"/></svg><span>Веб-версия</span></a>
+        <button class="m-profile-pill" id="mHeaderProfileBtn" type="button" data-go-screen="profile" title="Мой профиль и резюме">
+          <span class="m-avatar-circle" id="mHeaderAvatar">В</span>
+          <span id="mHeaderUserName">Профиль</span>
+        </button>
+        <a class="pill-btn" href="/" title="Перейти к веб-версии"><svg class="ico"><use href="#ic-desktop"/></svg><span>Веб</span></a>
         <button class="icon-btn" id="appThemeBtn" type="button" aria-label="Сменить тему"><svg class="ico" id="appThemeIcon"><use href="#ic-sun"/></svg></button>
       </div>
     </header>
@@ -1388,6 +1466,22 @@
             <strong id="mStatCards">3</strong>
           </div>
         </div>
+
+        <!-- Personal Candidate Profile & Resume Banner -->
+        <article class="glass-card" id="mHomeProfileBanner" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px">
+          <div style="display:flex;align-items:center;gap:11px;min-width:0">
+            <span class="m-avatar-lg" id="mHomeAvatar" style="width:42px;height:42px;border-radius:13px;font-size:15px">В</span>
+            <div style="min-width:0">
+              <span style="color:var(--gold);font-size:10px;font-weight:700;letter-spacing:.4px;display:block" id="mHomeProfileKicker">ЛИЧНЫЙ КАБИНЕТ</span>
+              <strong style="font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="mHomeProfileTitle">Войти или создать профиль</strong>
+              <small style="color:var(--muted);font-size:11.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="mHomeProfileSub">Сохраните свои данные, зарплату и резюме</small>
+            </div>
+          </div>
+          <button class="pill-btn" type="button" data-go-screen="profile" style="height:34px;padding:0 11px;flex-shrink:0">
+            <svg class="ico"><use href="#ic-user"/></svg>
+            <span id="mHomeProfileBtnText">Профиль</span>
+          </button>
+        </article>
 
         <div class="section-title">
           <h2>Главное меню</h2>
@@ -1463,6 +1557,16 @@
             <button class="tool-btn" id="mOpenBuilderBtn" type="button">
               <svg class="ico"><use href="#ic-spark"/></svg>
               <span>Создать с нуля</span>
+            </button>
+          </div>
+          <div class="tool-row" style="margin-top:-2px">
+            <button class="tool-btn" id="mLoadProfileResumeBtn" type="button">
+              <svg class="ico"><use href="#ic-user"/></svg>
+              <span>Взять из профиля</span>
+            </button>
+            <button class="tool-btn" id="mSaveScanToProfileBtn" type="button">
+              <svg class="ico"><use href="#ic-check"/></svg>
+              <span>Сохранить в профиль</span>
             </button>
           </div>
 
@@ -1743,6 +1847,150 @@
             <svg class="ico"><use href="#ic-desktop"/></svg>
             <span>Открыть полную компьютерную версию</span>
           </a>
+        </article>
+      </section>
+
+      <!-- SCREEN 6: PROFILE, REGISTRATION & SAVED RESUMES -->
+      <section class="screen" id="screen-profile">
+        <!-- Auth Card (Shown when guest) -->
+        <article class="glass-card" id="mAuthCard">
+          <span style="color:var(--gold);font-size:10.5px;font-weight:700;letter-spacing:.4px"> АККАУНТ DOCU MENTOR AI</span>
+          <h3 style="margin:4px 0 6px;font-size:17px">Регистрация и вход</h3>
+          <p style="margin:0 0 12px;color:var(--muted);font-size:12.5px">Создайте личный профиль, чтобы синхронизировать резюме, желаемую зарплату и отклики между телефоном и компьютером.</p>
+
+          <div class="m-auth-tabs">
+            <button class="m-auth-tab active" id="mTabRegisterBtn" type="button">Регистрация</button>
+            <button class="m-auth-tab" id="mTabLoginBtn" type="button">Вход</button>
+          </div>
+
+          <!-- Register Form -->
+          <div id="mRegisterBox" style="display:grid;gap:8px">
+            <input class="app-input" id="mRegName" placeholder="Ваше имя и фамилия (напр. Алия Садыкова)">
+            <input class="app-input" id="mRegEmail" type="email" placeholder="Ваш Email (напр. aliya@dev.kz)">
+            <input class="app-input" id="mRegRole" placeholder="Желаемая должность (напр. Frontend Developer)">
+            <input class="app-input" id="mRegPass" type="password" placeholder="Придумайте пароль (мин. 8 символов)">
+            <button class="btn-gradient" id="mSubmitRegisterBtn" type="button" style="min-height:44px;margin-top:4px">
+              <svg class="ico"><use href="#ic-user"/></svg>
+              <span>Зарегистрироваться и создать профиль</span>
+            </button>
+          </div>
+
+          <!-- Login Form -->
+          <div id="mLoginBox" hidden style="display:grid;gap:8px">
+            <input class="app-input" id="mLoginEmail" placeholder="Email или логин">
+            <input class="app-input" id="mLoginPass" type="password" placeholder="Ваш пароль">
+            <button class="btn-gradient" id="mSubmitLoginBtn" type="button" style="min-height:44px;margin-top:4px">
+              <svg class="ico"><use href="#ic-check"/></svg>
+              <span>Войти в личный кабинет</span>
+            </button>
+          </div>
+
+          <p id="mAuthError" hidden style="margin:8px 0 0;color:var(--rose);font-size:12px;font-weight:600"></p>
+
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <small style="color:var(--muted);font-size:11.5px">Хотите протестировать за 1 сек?</small>
+            <button class="pill-btn" id="mDemoAuthBtn" type="button" style="height:34px;padding:0 12px">
+              <svg class="ico"><use href="#ic-spark"/></svg>
+              <span>Демо-аккаунт в 1 клик</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Personal Candidate Data Card -->
+        <article class="glass-card" id="mProfileInfoCard">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px">
+            <div style="display:flex;align-items:center;gap:12px;min-width:0">
+              <div class="m-avatar-lg" id="mProfAvatarLg">АС</div>
+              <div style="min-width:0">
+                <span style="color:var(--gold);font-size:10px;font-weight:700;letter-spacing:.4px;display:block" id="mProfStatusBadge">ЛИЧНЫЙ ПРОФИЛЬ КАНДИДАТА</span>
+                <strong style="font-size:16px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="mProfDisplayTitle">Ваш профиль</strong>
+                <small style="color:var(--muted);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="mProfDisplayEmail">Локальный и облачный профиль</small>
+              </div>
+            </div>
+            <button class="pill-btn" id="mLogoutBtn" type="button" hidden style="height:32px;padding:0 10px;color:var(--rose)">Выйти</button>
+          </div>
+
+          <div style="display:grid;gap:8px">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div>
+                <label class="field-label" for="mProfName" style="margin-bottom:4px"><span>Имя и фамилия</span></label>
+                <input class="app-input" id="mProfName" placeholder="Алия Садыкова">
+              </div>
+              <div>
+                <label class="field-label" for="mProfCity" style="margin-bottom:4px"><span>Город / Формат</span></label>
+                <input class="app-input" id="mProfCity" placeholder="Алматы · Гибрид">
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label" for="mProfRole" style="margin-bottom:4px"><span>Желаемая должность</span></label>
+              <input class="app-input" id="mProfRole" placeholder="Middle / Senior Frontend Developer">
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+              <div>
+                <label class="field-label" for="mProfLevel" style="margin-bottom:4px"><span>Уровень (Грейд)</span></label>
+                <select class="app-select" id="mProfLevel">
+                  <option value="Junior">Грейд: Junior</option>
+                  <option value="Middle" selected>Грейд: Middle</option>
+                  <option value="Senior">Грейд: Senior</option>
+                  <option value="Lead">Грейд: Lead / Head</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="mProfSalary" style="margin-bottom:4px"><span>Ожидание, ₸ / мес</span></label>
+                <input class="app-input" id="mProfSalary" type="number" step="50000" placeholder="850000">
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label" for="mProfSkills" style="margin-bottom:4px"><span>Мои ключевые навыки</span></label>
+              <input class="app-input" id="mProfSkills" placeholder="React, TypeScript, SQL, Docker, Git…">
+            </div>
+
+            <button class="btn-gradient" id="mSaveProfileDataBtn" type="button" style="min-height:42px;margin-top:4px">
+              <svg class="ico"><use href="#ic-check"/></svg>
+              <span>Сохранить мои данные</span>
+            </button>
+            <small id="mProfSaveStatus" style="color:var(--emerald);font-size:11.5px;text-align:center;display:none">Данные профиля успешно сохранены ✓</small>
+          </div>
+        </article>
+
+        <!-- Master Resume & Saved Resumes Vault -->
+        <article class="glass-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px">
+            <div>
+              <span style="color:var(--gold);font-size:10.5px;font-weight:700;letter-spacing:.4px">МОИ РЕЗЮМЕ В ПРОФИЛЕ</span>
+              <h3 style="margin:2px 0 0;font-size:15.5px">Личное резюме и версии</h3>
+            </div>
+            <button class="pill-btn" id="mFillProfileDemoResumeBtn" type="button" style="height:30px;padding:0 10px;font-size:11px">Заполнить примером</button>
+          </div>
+          <p style="margin:0 0 10px;color:var(--muted);font-size:12px">Храните здесь основное резюме, скачивайте его в Word (DOCX) или отправляйте на ИИ-проверку под любую вакансию в 1 клик.</p>
+
+          <textarea class="app-textarea" id="mProfResumeText" placeholder="Вставьте или напишите ваше резюме — оно сохранится в вашем личном профиле…" style="min-height:130px;margin-bottom:10px"></textarea>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+            <button class="btn-gradient" id="mSaveMasterResumeBtn" type="button" style="min-height:40px;font-size:12.5px">
+              <svg class="ico"><use href="#ic-check"/></svg>
+              <span>Сохранить резюме</span>
+            </button>
+            <button class="pill-btn" id="mSendMasterToScanBtn" type="button" style="height:40px;justify-content:center;border-color:var(--border-accent);color:var(--gold)">
+              <svg class="ico"><use href="#ic-bolt"/></svg>
+              <span>Открыть в Разборе</span>
+            </button>
+          </div>
+          <button class="pill-btn" id="mDownloadProfileDocxBtn" type="button" style="width:100%;height:38px;justify-content:center">
+            <svg class="ico"><use href="#ic-download"/></svg>
+            <span>Скачать моё резюме в Word (.DOCX)</span>
+          </button>
+
+          <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+            <div class="field-label" style="margin-bottom:8px">
+              <span>Сохранённые версии резюме</span>
+              <span id="mSavedResumesCount">0 версий</span>
+            </div>
+            <div id="mSavedResumesList" style="display:grid;gap:8px"></div>
+          </div>
         </article>
       </section>
     </main>
@@ -2605,6 +2853,445 @@
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("/sw.js").catch(() => {});
       }
+
+      // =========================================================================
+      // Personal Profile, Registration, Login & Saved Resumes Vault
+      // =========================================================================
+      const AUTH_TOKEN_KEY = "documentor-auth-token-v1";
+      const LOCAL_PROFILE_KEY = "documentor-mobile-profile-v1";
+      const MASTER_RESUME_KEY = "documentor-resume-template-v1";
+      const SAVED_RESUMES_KEY = "documentor-mobile-saved-resumes-v1";
+      let mAuthToken = localStorage.getItem(AUTH_TOKEN_KEY) || "";
+      let mAuthUser = null;
+
+      function getInitials(name) {
+        const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+        if (!parts.length) return "В";
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[0][0] + parts[1][0]).toUpperCase();
+      }
+
+      function readLocalProfile() {
+        try { return JSON.parse(localStorage.getItem(LOCAL_PROFILE_KEY) || "{}") || {}; } catch { return {}; }
+      }
+      function writeLocalProfile(data) {
+        try { localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(data)); } catch {}
+      }
+
+      function readSavedResumes() {
+        try { return JSON.parse(localStorage.getItem(SAVED_RESUMES_KEY) || "[]") || []; } catch { return []; }
+      }
+      function writeSavedResumes(list) {
+        try { localStorage.setItem(SAVED_RESUMES_KEY, JSON.stringify(list.slice(0, 15))); } catch {}
+        renderSavedResumesList();
+      }
+
+      function renderProfileUI() {
+        const local = readLocalProfile();
+        const name = (mAuthUser && mAuthUser.name) || local.name || "";
+        const email = (mAuthUser && mAuthUser.email) || local.email || "";
+        const role = (mAuthUser && mAuthUser.target_role) || local.target_role || "";
+        const city = (mAuthUser && mAuthUser.location) || local.location || "";
+        const level = (mAuthUser && mAuthUser.desired_level) || local.desired_level || "Middle";
+        const salary = (mAuthUser && mAuthUser.salary_expectation_kzt) || local.salary_expectation_kzt || "";
+        const skills = local.skills || "";
+
+        const initials = getInitials(name || "Профиль");
+        const firstName = name ? name.split(/\s+/)[0] : "Профиль";
+
+        document.getElementById("mHeaderAvatar").textContent = name ? initials : "В";
+        document.getElementById("mHeaderUserName").textContent = firstName;
+        document.getElementById("mHomeAvatar").textContent = name ? initials : "В";
+        document.getElementById("mProfAvatarLg").textContent = name ? initials : "К";
+
+        const isSigned = Boolean(mAuthUser || name);
+        document.getElementById("mAuthCard").hidden = Boolean(mAuthUser);
+        document.getElementById("mLogoutBtn").hidden = !isSigned;
+
+        if (isSigned) {
+          document.getElementById("mHomeProfileKicker").textContent = mAuthUser ? "АВТОРИЗОВАННЫЙ ПРОФИЛЬ · ОНЛАЙН" : "ЛИЧНЫЙ ПРОФИЛЬ КАНДИДАТА";
+          document.getElementById("mHomeProfileTitle").textContent = name || "Мой профиль";
+          const subParts = [role || "Кандидат", city, salary ? `${Number(salary).toLocaleString("ru-RU")} ₸` : ""].filter(Boolean);
+          document.getElementById("mHomeProfileSub").textContent = subParts.join(" · ") || "Данные и резюме сохранены";
+          document.getElementById("mHomeProfileBtnText").textContent = "Открыть";
+          document.getElementById("mProfDisplayTitle").textContent = name || "Кандидат";
+          document.getElementById("mProfDisplayEmail").textContent = email || (role ? `${role} · ${city || "Казахстан"}` : "Данные сохранены в приложении");
+          document.getElementById("mProfStatusBadge").textContent = mAuthUser ? "ОБЛАЧНЫЙ АККАУНТ СИНХРОНИЗИРОВАН" : "ЛИЧНАЯ АНКЕТА КАНДИДАТА";
+        } else {
+          document.getElementById("mHomeProfileKicker").textContent = "ЛИЧНЫЙ КАБИНЕТ";
+          document.getElementById("mHomeProfileTitle").textContent = "Войти или создать профиль";
+          document.getElementById("mHomeProfileSub").textContent = "Сохраните свои данные, зарплату и резюме";
+          document.getElementById("mHomeProfileBtnText").textContent = "Войти";
+          document.getElementById("mProfDisplayTitle").textContent = "Анкета кандидата";
+          document.getElementById("mProfDisplayEmail").textContent = "Заполните данные о себе и сохраните резюме";
+          document.getElementById("mProfStatusBadge").textContent = "ЛИЧНЫЙ ПРОФИЛЬ";
+        }
+
+        document.getElementById("mProfName").value = name;
+        document.getElementById("mProfRole").value = role;
+        document.getElementById("mProfCity").value = city;
+        document.getElementById("mProfLevel").value = ["Junior", "Middle", "Senior", "Lead"].includes(level) ? level : "Middle";
+        document.getElementById("mProfSalary").value = salary;
+        document.getElementById("mProfSkills").value = skills;
+
+        const savedMaster = localStorage.getItem(MASTER_RESUME_KEY) || local.master_resume || "";
+        const profResumeEl = document.getElementById("mProfResumeText");
+        if (profResumeEl && !profResumeEl.value && savedMaster) {
+          profResumeEl.value = savedMaster;
+        }
+        renderSavedResumesList();
+      }
+
+      function renderSavedResumesList() {
+        const list = readSavedResumes();
+        const countEl = document.getElementById("mSavedResumesCount");
+        const box = document.getElementById("mSavedResumesList");
+        if (countEl) countEl.textContent = `${list.length} ${list.length === 1 ? "версия" : list.length > 1 && list.length < 5 ? "версии" : "версий"}`;
+        if (!box) return;
+        if (!list.length) {
+          box.innerHTML = `<div class="chat-bubble" style="text-align:center;color:var(--muted)">У вас пока нет сохранённых версий резюме. Нажмите «Сохранить резюме» выше или «Сохранить в профиль» после разбора.</div>`;
+          return;
+        }
+        box.innerHTML = list.map((item, idx) => `
+          <div class="m-saved-resume-item">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+              <div style="min-width:0">
+                <strong style="font-size:13.5px;display:block;color:var(--ink)">${item.title || "Моё резюме"}</strong>
+                <small style="color:var(--muted);font-size:11px">${item.date || "Сохранено"} · ${item.words || 0} слов</small>
+              </div>
+              ${item.score ? `<span class="skill-pill match" style="flex-shrink:0">${item.score}%</span>` : ""}
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button class="pill-btn" type="button" data-load-saved-resume="${idx}" style="height:30px;padding:0 10px;font-size:11.5px;border-color:var(--border-accent);color:var(--gold)">Открыть в Разборе</button>
+              <button class="pill-btn" type="button" data-edit-saved-resume="${idx}" style="height:30px;padding:0 10px;font-size:11.5px">В редактор профиля</button>
+              <button class="pill-btn" type="button" data-del-saved-resume="${idx}" style="height:30px;padding:0 10px;font-size:11.5px;color:var(--rose)">Удалить</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      function saveResumeToVault(text, customTitle) {
+        const clean = String(text || "").trim();
+        if (!clean) return;
+        localStorage.setItem(MASTER_RESUME_KEY, clean);
+        const local = readLocalProfile();
+        local.master_resume = clean;
+        writeLocalProfile(local);
+        const firstLine = clean.split(/\r?\n/).map((l) => l.trim()).find(Boolean) || "Резюме кандидата";
+        const words = clean.split(/\s+/).filter(Boolean).length;
+        const list = readSavedResumes().filter((r) => r.text !== clean);
+        const scoreText = document.getElementById("mScoreNum")?.textContent || "";
+        const parsedScore = parseInt(scoreText, 10);
+        list.unshift({
+          title: customTitle || firstLine.slice(0, 48),
+          text: clean,
+          words,
+          score: Number.isFinite(parsedScore) && parsedScore > 0 ? parsedScore : null,
+          date: new Date().toLocaleDateString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
+        });
+        writeSavedResumes(list);
+      }
+
+      // Auth tabs toggle
+      const tabRegBtn = document.getElementById("mTabRegisterBtn");
+      const tabLogBtn = document.getElementById("mTabLoginBtn");
+      const regBox = document.getElementById("mRegisterBox");
+      const logBox = document.getElementById("mLoginBox");
+      const authErr = document.getElementById("mAuthError");
+
+      function showAuthError(msg) {
+        if (!authErr) return;
+        authErr.textContent = msg;
+        authErr.hidden = !msg;
+      }
+
+      tabRegBtn?.addEventListener("click", () => {
+        tabRegBtn.classList.add("active");
+        tabLogBtn.classList.remove("active");
+        regBox.hidden = false;
+        logBox.hidden = true;
+        showAuthError("");
+      });
+      tabLogBtn?.addEventListener("click", () => {
+        tabLogBtn.classList.add("active");
+        tabRegBtn.classList.remove("active");
+        logBox.hidden = false;
+        regBox.hidden = true;
+        showAuthError("");
+      });
+
+      // Register handler
+      document.getElementById("mSubmitRegisterBtn")?.addEventListener("click", async () => {
+        showAuthError("");
+        const name = document.getElementById("mRegName").value.trim();
+        const email = document.getElementById("mRegEmail").value.trim();
+        const target_role = document.getElementById("mRegRole").value.trim();
+        const password = document.getElementById("mRegPass").value;
+        if (!name || !email || !password) return showAuthError("Заполните имя, Email и пароль.");
+        if (password.length < 8) return showAuthError("Пароль должен содержать минимум 8 символов.");
+        const btn = document.getElementById("mSubmitRegisterBtn");
+        btn.disabled = true;
+        try {
+          const res = await fetch("/api/auth/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, email, target_role, password })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || "Ошибка регистрации.");
+          mAuthToken = data.token || "";
+          mAuthUser = data.user || { name, email, target_role };
+          localStorage.setItem(AUTH_TOKEN_KEY, mAuthToken);
+          writeLocalProfile({ ...readLocalProfile(), name, email, target_role });
+          renderProfileUI();
+        } catch (err) {
+          showAuthError(err.message || "Не удалось зарегистрироваться.");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // Login handler
+      document.getElementById("mSubmitLoginBtn")?.addEventListener("click", async () => {
+        showAuthError("");
+        const identifier = document.getElementById("mLoginEmail").value.trim();
+        const password = document.getElementById("mLoginPass").value;
+        if (!identifier || !password) return showAuthError("Введите Email и пароль.");
+        const btn = document.getElementById("mSubmitLoginBtn");
+        btn.disabled = true;
+        try {
+          const res = await fetch("/api/auth/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ identifier, password })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || "Неверный логин или пароль.");
+          mAuthToken = data.token || "";
+          mAuthUser = data.user;
+          localStorage.setItem(AUTH_TOKEN_KEY, mAuthToken);
+          writeLocalProfile({ ...readLocalProfile(), ...data.user });
+          renderProfileUI();
+        } catch (err) {
+          showAuthError(err.message || "Не удалось войти.");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // 1-click Demo Account
+      document.getElementById("mDemoAuthBtn")?.addEventListener("click", async () => {
+        showAuthError("");
+        try {
+          const res = await fetch("/api/auth/demo", { method: "POST" });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok && data.user) {
+            mAuthToken = data.token || "";
+            mAuthUser = data.user;
+            localStorage.setItem(AUTH_TOKEN_KEY, mAuthToken);
+          } else {
+            mAuthUser = { name: "Алия Садыкова", email: "aliya.sadykova@dev.kz", target_role: "Middle / Senior Frontend Developer", location: "Алматы · Гибрид", desired_level: "Middle", salary_expectation_kzt: "850000" };
+          }
+          writeLocalProfile({
+            name: mAuthUser.name || "Алия Садыкова",
+            email: mAuthUser.email || "aliya.sadykova@dev.kz",
+            target_role: mAuthUser.target_role || "Middle / Senior Frontend Developer",
+            location: mAuthUser.location || "Алматы · Гибрид",
+            desired_level: mAuthUser.desired_level || "Middle",
+            salary_expectation_kzt: mAuthUser.salary_expectation_kzt || "850000",
+            skills: "React 18, TypeScript, Next.js, Redux Toolkit, Tailwind CSS, REST API, GraphQL, Docker, Git"
+          });
+          document.getElementById("mProfResumeText").value = PRESETS.frontend.resume;
+          saveResumeToVault(PRESETS.frontend.resume, "Алия Садыкова · Frontend Developer");
+          renderProfileUI();
+        } catch {
+          mAuthUser = { name: "Алия Садыкова", email: "aliya.sadykova@dev.kz", target_role: "Frontend Developer" };
+          renderProfileUI();
+        }
+      });
+
+      // Logout handler
+      document.getElementById("mLogoutBtn")?.addEventListener("click", async () => {
+        if (mAuthToken) {
+          fetch("/api/auth/logout", { method: "POST", headers: { Authorization: `Bearer ${mAuthToken}` } }).catch(() => {});
+        }
+        mAuthToken = "";
+        mAuthUser = null;
+        localStorage.removeItem(AUTH_TOKEN_KEY);
+        writeLocalProfile({});
+        renderProfileUI();
+      });
+
+      // Save candidate profile data
+      document.getElementById("mSaveProfileDataBtn")?.addEventListener("click", async () => {
+        const name = document.getElementById("mProfName").value.trim() || "Кандидат";
+        const target_role = document.getElementById("mProfRole").value.trim();
+        const location = document.getElementById("mProfCity").value.trim();
+        const desired_level = document.getElementById("mProfLevel").value;
+        const salary_expectation_kzt = document.getElementById("mProfSalary").value.trim();
+        const skills = document.getElementById("mProfSkills").value.trim();
+        const local = {
+          ...readLocalProfile(),
+          name,
+          target_role,
+          location,
+          desired_level,
+          salary_expectation_kzt,
+          skills
+        };
+        writeLocalProfile(local);
+        if (mAuthUser) {
+          mAuthUser = { ...mAuthUser, name, target_role, location, desired_level, salary_expectation_kzt };
+        }
+        if (mAuthToken) {
+          try {
+            const res = await fetch("/api/auth/profile", {
+              method: "PUT",
+              headers: { "Content-Type": "application/json", Authorization: `Bearer ${mAuthToken}` },
+              body: JSON.stringify({
+                name,
+                email: (mAuthUser && mAuthUser.email) || local.email || "user@documentor.ai",
+                target_role,
+                location,
+                desired_level,
+                work_mode: "hybrid",
+                employment_type: "full-time",
+                salary_expectation_kzt
+              })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.user) mAuthUser = data.user;
+          } catch {}
+        }
+        renderProfileUI();
+        const st = document.getElementById("mProfSaveStatus");
+        if (st) {
+          st.style.display = "block";
+          setTimeout(() => { st.style.display = "none"; }, 2400);
+        }
+      });
+
+      // Master Resume Actions in Profile
+      document.getElementById("mFillProfileDemoResumeBtn")?.addEventListener("click", () => {
+        document.getElementById("mProfResumeText").value = PRESETS.frontend.resume;
+        saveResumeToVault(PRESETS.frontend.resume, "Алия Садыкова · Frontend (Шаблон)");
+      });
+
+      document.getElementById("mSaveMasterResumeBtn")?.addEventListener("click", (e) => {
+        const text = document.getElementById("mProfResumeText").value.trim();
+        if (!text) return;
+        saveResumeToVault(text);
+        const span = e.currentTarget.querySelector("span");
+        if (span) { span.textContent = "Сохранено в профиль ✓"; setTimeout(() => { span.textContent = "Сохранить резюме"; }, 1800); }
+      });
+
+      document.getElementById("mSendMasterToScanBtn")?.addEventListener("click", () => {
+        const text = document.getElementById("mProfResumeText").value.trim() || localStorage.getItem(MASTER_RESUME_KEY) || "";
+        if (!text) return;
+        mResume.value = text;
+        updateCounts();
+        showScreen("scan");
+      });
+
+      document.getElementById("mDownloadProfileDocxBtn")?.addEventListener("click", async (e) => {
+        const text = document.getElementById("mProfResumeText").value.trim() || localStorage.getItem(MASTER_RESUME_KEY) || PRESETS.frontend.resume;
+        const btn = e.currentTarget;
+        const span = btn.querySelector("span");
+        const orig = span.textContent;
+        btn.disabled = true;
+        span.textContent = "Готовим Word (.DOCX)…";
+        try {
+          const res = await fetch("/api/export/resume-docx", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ resume_text: text })
+          });
+          if (!res.ok) throw new Error();
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "DocuMentor-My-Resume.docx";
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          span.textContent = "Скачано ✓";
+        } catch {
+          span.textContent = "Ошибка скачивания";
+        } finally {
+          btn.disabled = false;
+          setTimeout(() => { span.textContent = orig; }, 1800);
+        }
+      });
+
+      // Scan screen buttons: "Взять из профиля" & "Сохранить в профиль"
+      document.getElementById("mLoadProfileResumeBtn")?.addEventListener("click", (e) => {
+        const saved = document.getElementById("mProfResumeText")?.value.trim() || localStorage.getItem(MASTER_RESUME_KEY) || readSavedResumes()[0]?.text || "";
+        const span = e.currentTarget.querySelector("span");
+        if (!saved) {
+          showScreen("profile");
+          return;
+        }
+        mResume.value = saved;
+        selectedFile = null;
+        updateCounts();
+        if (span) { span.textContent = "Загружено ✓"; setTimeout(() => { span.textContent = "Взять из профиля"; }, 1600); }
+      });
+
+      document.getElementById("mSaveScanToProfileBtn")?.addEventListener("click", (e) => {
+        const text = mResume.value.trim();
+        const span = e.currentTarget.querySelector("span");
+        if (!text) return;
+        document.getElementById("mProfResumeText").value = text;
+        saveResumeToVault(text);
+        if (span) { span.textContent = "В профиле ✓"; setTimeout(() => { span.textContent = "Сохранить в профиль"; }, 1800); }
+      });
+
+      // Saved resumes list delegation
+      document.getElementById("mSavedResumesList")?.addEventListener("click", (e) => {
+        const loadBtn = e.target.closest("[data-load-saved-resume]");
+        if (loadBtn) {
+          const item = readSavedResumes()[Number(loadBtn.dataset.loadSavedResume)];
+          if (item) {
+            mResume.value = item.text;
+            selectedFile = null;
+            updateCounts();
+            showScreen("scan");
+          }
+          return;
+        }
+        const editBtn = e.target.closest("[data-edit-saved-resume]");
+        if (editBtn) {
+          const item = readSavedResumes()[Number(editBtn.dataset.editSavedResume)];
+          if (item) {
+            document.getElementById("mProfResumeText").value = item.text;
+            document.getElementById("mProfResumeText").scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+          return;
+        }
+        const delBtn = e.target.closest("[data-del-saved-resume]");
+        if (delBtn) {
+          const idx = Number(delBtn.dataset.delSavedResume);
+          const list = readSavedResumes();
+          list.splice(idx, 1);
+          writeSavedResumes(list);
+        }
+      });
+
+      // Restore session from server if token exists
+      (async () => {
+        renderProfileUI();
+        if (!mAuthToken) return;
+        try {
+          const res = await fetch("/api/auth/me", { headers: { Authorization: `Bearer ${mAuthToken}` } });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.user) {
+              mAuthUser = data.user;
+              renderProfileUI();
+            }
+          }
+        } catch {}
+      })();
 
       // Upgrade all native <select class="app-select"> to bespoke Luxury Glass Dropdowns
       const DOT_COLORS = {
