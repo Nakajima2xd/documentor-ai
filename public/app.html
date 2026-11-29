@@ -133,16 +133,96 @@
       gap: 11px;
     }
     .app-logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: var(--grad-accent);
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background:
+        radial-gradient(circle at 28% 22%, rgba(243, 215, 176, 0.35), transparent 58%),
+        linear-gradient(145deg, #1E233A 0%, #0D101B 58%, #1A1528 100%);
+      border: 1px solid rgba(243, 215, 176, 0.55);
+      border-top-color: rgba(255, 255, 255, 0.78);
       display: grid;
       place-items: center;
-      color: #11131C;
-      box-shadow: 0 8px 20px rgba(212, 175, 122, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      overflow: hidden;
+      perspective: 260px;
+      transform-style: preserve-3d;
+      box-shadow:
+        0 8px 22px rgba(0, 0, 0, 0.58),
+        0 0 18px rgba(226, 184, 135, 0.32),
+        inset 0 1.5px 1.5px rgba(255, 255, 255, 0.45),
+        inset 0 -2px 5px rgba(0, 0, 0, 0.55);
+      animation: brandLogoFloat 4.2s ease-in-out infinite;
     }
-    .app-logo .ico { width: 19px; height: 19px; stroke-width: 2; }
+    /* Specular iOS lens curve at top of brand emblem */
+    .app-logo::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 5px;
+      right: 5px;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0));
+      pointer-events: none;
+      z-index: 3;
+    }
+    /* Diagonal light sweep across the emblem */
+    .app-logo::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      bottom: -50%;
+      left: -80%;
+      width: 48%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+      transform: skewX(-24deg);
+      pointer-events: none;
+      z-index: 4;
+      animation: brandLogoSheen 4.8s ease-in-out infinite;
+    }
+    .logo-orbit-ring {
+      position: absolute;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1.2px dashed rgba(243, 215, 176, 0.48);
+      animation: brandRingSpin 9s linear infinite;
+    }
+    .logo-orbit-ring::after {
+      content: "";
+      position: absolute;
+      top: -2.5px;
+      left: calc(50% - 2.5px);
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #FFF3DC;
+      box-shadow: 0 0 8px 2px #E2B887;
+    }
+    .logo-gem-svg {
+      position: relative;
+      z-index: 2;
+      width: 24px;
+      height: 24px;
+      filter: drop-shadow(0 0 6px rgba(243, 215, 176, 0.65));
+      animation: brandGemPulse 3.4s ease-in-out infinite;
+    }
+    @keyframes brandLogoFloat {
+      0%, 100% { transform: translateY(0) scale(1); box-shadow: 0 8px 22px rgba(0,0,0,.58), 0 0 16px rgba(226,184,135,.28), inset 0 1.5px 1.5px rgba(255,255,255,.45); }
+      50% { transform: translateY(-2px) scale(1.04); box-shadow: 0 10px 26px rgba(0,0,0,.68), 0 0 24px rgba(226,184,135,.52), inset 0 1.5px 1.5px rgba(255,255,255,.6); }
+    }
+    @keyframes brandLogoSheen {
+      0%, 55% { left: -85%; }
+      100% { left: 155%; }
+    }
+    @keyframes brandRingSpin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes brandGemPulse {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.1) rotate(6deg); }
+    }
     .app-title strong {
       display: block;
       font: 800 15px/1.15 "Plus Jakarta Sans", sans-serif;
@@ -1376,7 +1456,20 @@
   <div class="phone-frame">
     <header class="app-header">
       <div class="app-brand">
-        <div class="app-logo"><svg class="ico"><use href="#ic-spark"/></svg></div>
+        <div class="app-logo" aria-hidden="true">
+          <span class="logo-orbit-ring"></span>
+          <svg class="logo-gem-svg" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="dmCrownGold" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FFF5E1"/>
+                <stop offset="48%" stop-color="#E5C195"/>
+                <stop offset="100%" stop-color="#B87D44"/>
+              </linearGradient>
+            </defs>
+            <path d="M14 2.5L23.5 9.2L19.8 23.5H8.2L4.5 9.2L14 2.5Z" stroke="url(#dmCrownGold)" stroke-width="1.5" fill="rgba(226,184,135,0.12)" stroke-linejoin="round"/>
+            <path d="M14 5.5L15.45 11.35L21.3 12.8L15.45 14.25L14 20.1L12.55 14.25L6.7 12.8L12.55 11.35L14 5.5Z" fill="url(#dmCrownGold)"/>
+          </svg>
+        </div>
         <div class="app-title">
           <strong>DocuMentor</strong>
           <small><span class="online-dot"></span><span id="appAiState">Executive Mobile · AI</span></small>

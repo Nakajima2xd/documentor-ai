@@ -2632,3 +2632,72 @@ h1 span {
     box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 42%, transparent), inset 0 1.5px 1px rgba(255, 255, 255, .55) !important;
   }
 }
+
+
+/* ==========================================================================
+   Animated Luxury 3D Jewel Brand Emblem on Main Web Site (.brand-mark & .mobile-brand-mark)
+   ========================================================================== */
+.brand-mark,
+.mobile-brand-mark,
+.site-footer-mark {
+  position: relative;
+  overflow: hidden;
+  border-radius: 13px !important;
+  border: 1px solid rgba(243, 215, 176, .62) !important;
+  border-top-color: rgba(255, 255, 255, .85) !important;
+  background:
+    radial-gradient(circle at 28% 22%, rgba(243, 215, 176, .35), transparent 58%),
+    linear-gradient(145deg, #241E1C 0%, #141210 55%, #2C1D16 100%) !important;
+  color: #F3D7B0 !important;
+  box-shadow:
+    0 8px 20px rgba(200, 90, 50, .28),
+    0 0 16px rgba(226, 184, 135, .24),
+    inset 0 1.5px 1px rgba(255, 255, 255, .45),
+    inset 0 -2px 4px rgba(0, 0, 0, .5) !important;
+  animation: dmBrandJewelFloat 4.2s ease-in-out infinite !important;
+}
+.brand-mark::before,
+.mobile-brand-mark::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  border: 1px dashed rgba(243, 215, 176, .45);
+  animation: dmBrandOrbitSpin 9s linear infinite;
+  pointer-events: none;
+}
+.brand-mark::after,
+.mobile-brand-mark::after {
+  content: "";
+  position: absolute;
+  top: -50%;
+  bottom: -50%;
+  left: -85%;
+  width: 46%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .42), transparent);
+  transform: skewX(-22deg);
+  animation: dmBrandJewelSheen 4.6s ease-in-out infinite;
+  pointer-events: none;
+}
+.brand-mark .icon,
+.mobile-brand-mark .icon {
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 0 6px rgba(243, 215, 176, .7));
+  animation: dmBrandStarPulse 3.4s ease-in-out infinite;
+}
+@keyframes dmBrandJewelFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2px) scale(1.05); }
+}
+@keyframes dmBrandOrbitSpin {
+  to { transform: rotate(360deg); }
+}
+@keyframes dmBrandJewelSheen {
+  0%, 55% { left: -85%; }
+  100% { left: 155%; }
+}
+@keyframes dmBrandStarPulse {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.12) rotate(8deg); }
+}
