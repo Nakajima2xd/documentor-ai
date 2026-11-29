@@ -18,8 +18,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css">
-  <script src="/app.js" defer></script>
+  <link rel="stylesheet" href="/style.css?v=20261129b">
+  <script src="/app.js?v=20261129b" defer></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -335,17 +335,22 @@
             <div class="offer-priorities-studio">
               <div class="offer-priorities-header">
                 <div>
-                  <span class="panel-kicker">ВАШИ ПРИОРИТЕТЫ</span>
-                  <h4>Что для вас важнее при выборе компании?</h4>
+                  <span class="panel-kicker">МАТРИЦА ПРИОРИТЕТОВ</span>
+                  <h4>Распределите значимость критериев</h4>
+                  <div class="offer-strategy-pills" role="group" aria-label="Готовые профили приоритетов">
+                    <button type="button" class="offer-strategy-btn is-active" data-priority-profile="income">Фокус на доход</button>
+                    <button type="button" class="offer-strategy-btn" data-priority-profile="balance">Удалёнка и баланс</button>
+                    <button type="button" class="offer-strategy-btn" data-priority-profile="growth">Рост и технологии</button>
+                  </div>
                 </div>
                 <div class="offer-target-Quick">
                   <label class="offer-target-salary" for="offerSalaryTarget">
-                    <span>Желаемый минимум в месяц, ₸</span>
+                    <span>Целевой ориентир зарплаты в месяц, ₸</span>
                     <div class="offer-target-input-wrap">
-                      <input id="offerSalaryTarget" type="number" min="0" max="100000000" step="50000" placeholder="Например, 750 000">
+                      <input id="offerSalaryTarget" type="number" min="0" max="100000000" step="50000" placeholder="750 000">
                       <div class="offer-target-chips">
-                        <button type="button" data-salary-preset="500000">500к</button>
-                        <button type="button" data-salary-preset="800000">800к</button>
+                        <button type="button" data-salary-preset="600000">600к</button>
+                        <button type="button" data-salary-preset="850000">850к</button>
                         <button type="button" data-salary-preset="1200000">1.2М</button>
                       </div>
                     </div>
@@ -353,39 +358,78 @@
                 </div>
               </div>
 
-              <div class="offer-sliders-grid">
-                <label class="offer-slider-card">
-                  <div class="offer-slider-top">
-                    <span>Уровень зарплаты</span>
-                    <output id="prioritySalaryValue">5</output>
+              <div class="offer-weights-grid">
+                <div class="offer-weight-card" data-weight-card="salary">
+                  <div class="offer-weight-top">
+                    <div>
+                      <strong>Финансы и оклад</strong>
+                      <small>Фиксированная часть на руки</small>
+                    </div>
+                    <output id="prioritySalaryValue" class="offer-weight-badge">5 / 5</output>
                   </div>
-                  <input type="range" min="1" max="5" value="5" data-offer-priority="salary">
-                  <small>Вес финансовой части</small>
-                </label>
-                <label class="offer-slider-card">
-                  <div class="offer-slider-top">
-                    <span>График и удалёнка</span>
-                    <output id="priorityScheduleValue">3</output>
+                  <input type="hidden" value="5" data-offer-priority="salary">
+                  <div class="offer-step-segments" data-priority-target="salary">
+                    <button type="button" data-step-val="1">1</button>
+                    <button type="button" data-step-val="2">2</button>
+                    <button type="button" data-step-val="3">3</button>
+                    <button type="button" data-step-val="4">4</button>
+                    <button type="button" data-step-val="5">5</button>
                   </div>
-                  <input type="range" min="1" max="5" value="3" data-offer-priority="schedule">
-                  <small>Гибрид, офис или remote</small>
-                </label>
-                <label class="offer-slider-card">
-                  <div class="offer-slider-top">
-                    <span>Задачи и стек</span>
-                    <output id="priorityDutiesValue">4</output>
+                </div>
+
+                <div class="offer-weight-card" data-weight-card="schedule">
+                  <div class="offer-weight-top">
+                    <div>
+                      <strong>График и формат</strong>
+                      <small>Гибрид, удалёнка или офис</small>
+                    </div>
+                    <output id="priorityScheduleValue" class="offer-weight-badge">3 / 5</output>
                   </div>
-                  <input type="range" min="1" max="5" value="4" data-offer-priority="duties">
-                  <small>Рост и архитектура</small>
-                </label>
-                <label class="offer-slider-card">
-                  <div class="offer-slider-top">
-                    <span>Бонусы и условия</span>
-                    <output id="priorityConditionsValue">3</output>
+                  <input type="hidden" value="3" data-offer-priority="schedule">
+                  <div class="offer-step-segments" data-priority-target="schedule">
+                    <button type="button" data-step-val="1">1</button>
+                    <button type="button" data-step-val="2">2</button>
+                    <button type="button" data-step-val="3">3</button>
+                    <button type="button" data-step-val="4">4</button>
+                    <button type="button" data-step-val="5">5</button>
                   </div>
-                  <input type="range" min="1" max="5" value="3" data-offer-priority="conditions">
-                  <small>ДМС, премии, обучение</small>
-                </label>
+                </div>
+
+                <div class="offer-weight-card" data-weight-card="duties">
+                  <div class="offer-weight-top">
+                    <div>
+                      <strong>Задачи и стек</strong>
+                      <small>Масштаб продукта и команда</small>
+                    </div>
+                    <output id="priorityDutiesValue" class="offer-weight-badge">4 / 5</output>
+                  </div>
+                  <input type="hidden" value="4" data-offer-priority="duties">
+                  <div class="offer-step-segments" data-priority-target="duties">
+                    <button type="button" data-step-val="1">1</button>
+                    <button type="button" data-step-val="2">2</button>
+                    <button type="button" data-step-val="3">3</button>
+                    <button type="button" data-step-val="4">4</button>
+                    <button type="button" data-step-val="5">5</button>
+                  </div>
+                </div>
+
+                <div class="offer-weight-card" data-weight-card="conditions">
+                  <div class="offer-weight-top">
+                    <div>
+                      <strong>Бонусы и соцпакет</strong>
+                      <small>Премии, ДМС, обучение</small>
+                    </div>
+                    <output id="priorityConditionsValue" class="offer-weight-badge">3 / 5</output>
+                  </div>
+                  <input type="hidden" value="3" data-offer-priority="conditions">
+                  <div class="offer-step-segments" data-priority-target="conditions">
+                    <button type="button" data-step-val="1">1</button>
+                    <button type="button" data-step-val="2">2</button>
+                    <button type="button" data-step-val="3">3</button>
+                    <button type="button" data-step-val="4">4</button>
+                    <button type="button" data-step-val="5">5</button>
+                  </div>
+                </div>
               </div>
             </div>
 

@@ -238,14 +238,26 @@
     renderOffers();
   }
 
+  const PRIORITY_LABELS = { 1: "Мин · 1/5", 2: "Низко · 2/5", 3: "Важно · 3/5", 4: "Высоко · 4/5", 5: "Макс · 5/5" };
+
+  function syncPrioritySegmentsUI() {
+    $$("[data-offer-priority]").forEach((input) => {
+      const key = input.dataset.offerPriority;
+      const val = Math.max(1, Math.min(5, Number(offerPriorities[key]) || 3));
+      input.value = String(val);
+      const output = $(`#priority${key[0].toUpperCase()}${key.slice(1)}Value`);
+      if (output) output.textContent = PRIORITY_LABELS[val] || `${val} / 5`;
+      $$(`[data-priority-target="${key}"] button[data-step-val]`).forEach((btn) => {
+        const bVal = Number(btn.dataset.stepVal) || 1;
+        btn.classList.toggle("is-filled", bVal <= val);
+        btn.classList.toggle("is-current", bVal === val);
+      });
+    });
+  }
+
   function applyOfferPriorityControls() {
     offerPriorities = readOfferPriorities();
-    $$('[data-offer-priority]').forEach((input) => {
-      const key = input.dataset.offerPriority;
-      input.value = String(offerPriorities[key] || 1);
-      const output = $(`#priority${key[0].toUpperCase()}${key.slice(1)}Value`);
-      if (output) output.value = input.value;
-    });
+    syncPrioritySegmentsUI();
     $("#offerSalaryTarget").value = offerPriorities.salaryTarget || "";
   }
 
@@ -2775,8 +2787,38 @@
           offerPriorities.salaryTarget = val;
           saveOfferPriorities();
         }
+        return;
+      }
+      const stepBtn = e.target.closest("[data-step-val]");
+      if (stepBtn) {
+        const group = stepBtn.closest("[data-priority-target]");
+        const key = group?.dataset.priorityTarget;
+        const val = Number(stepBtn.dataset.stepVal) || 3;
+        if (key) {
+          offerPriorities[key] = val;
+          syncPrioritySegmentsUI();
+          saveOfferPriorities();
+        }
+        return;
+      }
+      const profileBtn = e.target.closest("[data-priority-profile]");
+      if (profileBtn) {
+        const prof = profileBtn.dataset.priorityProfile;
+        $$("[data-priority-profile]").forEach((b) => b.classList.toggle("is-active", b === profileBtn));
+        const presets = {
+          income: { salary: 5, schedule: 2, duties: 3, conditions: 5 },
+          balance: { salary: 4, schedule: 5, duties: 3, conditions: 4 },
+          growth: { salary: 3, schedule: 3, duties: 5, conditions: 3 }
+        };
+        const chosen = presets[prof];
+        if (chosen) {
+          Object.assign(offerPriorities, chosen);
+          syncPrioritySegmentsUI();
+          saveOfferPriorities();
+        }
       }
     });
+    syncPrioritySegmentsUI();
   }
 
   function initCustomLuxuryDropdowns() {
