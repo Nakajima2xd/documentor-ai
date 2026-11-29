@@ -3175,3 +3175,240 @@ input[type="number"] {
   background: color-mix(in srgb, var(--accent) 14%, var(--surface));
   color: var(--accent);
 }
+
+/* ==========================================================================
+   Above-the-Fold Hero Market Intelligence, Telemetry Strip & Sidebar Pulse
+   ========================================================================== */
+.intro-row {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.05fr) minmax(320px, .95fr) !important;
+  align-items: stretch !important;
+  gap: 20px !important;
+}
+.hero-market-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 15px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(165deg, color-mix(in srgb, var(--accent) 6%, var(--surface)), var(--surface-2));
+  box-shadow: var(--shadow);
+}
+.hero-market-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.hero-market-top strong {
+  display: block;
+  margin-top: 2px;
+  font: 700 13.5px "Plus Jakarta Sans", sans-serif;
+  color: var(--ink);
+}
+.hero-market-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--success);
+  font: 800 10.5px "Inter", sans-serif;
+  letter-spacing: .4px;
+  white-space: nowrap;
+}
+.hero-market-live i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--success);
+}
+.hero-market-list {
+  display: grid;
+  gap: 7px;
+}
+.hero-market-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--ink);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color .16s ease, background-color .16s ease;
+}
+.hero-market-row:hover {
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--line));
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+}
+.hero-market-row strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.hero-market-row small {
+  display: block;
+  margin-top: 2px;
+  color: var(--subtle);
+  font-size: 11px;
+}
+.hero-market-right {
+  text-align: right;
+  flex-shrink: 0;
+}
+.hero-market-right b {
+  display: block;
+  font: 800 12.5px "Plus Jakarta Sans", sans-serif;
+  color: var(--ink);
+}
+.hero-demand {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.hero-demand.high {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.hero-demand.top {
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface-2));
+  color: var(--accent);
+}
+
+.hero-telemetry-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 11px;
+  margin-top: 16px;
+}
+.hero-telemetry-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color .18s ease, background-color .18s ease;
+}
+.hero-telemetry-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: color-mix(in srgb, var(--accent) 4%, var(--surface));
+}
+.hero-telemetry-kicker {
+  color: var(--subtle);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .6px;
+  text-transform: uppercase;
+}
+.hero-telemetry-val {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.hero-telemetry-val strong {
+  font: 800 18px "Plus Jakarta Sans", sans-serif;
+  letter-spacing: -.4px;
+  color: var(--ink);
+}
+.hero-telemetry-tag {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 15%, var(--surface-2));
+  color: var(--accent);
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.hero-telemetry-tag.is-good {
+  background: var(--success-soft);
+  color: var(--success);
+}
+.hero-telemetry-card small {
+  color: var(--muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-pulse-card {
+  margin: 10px 8px 6px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.sidebar-pulse-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.sidebar-pulse-head .sidebar-label {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.sidebar-pulse-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--success);
+  font-size: 11px;
+  font-weight: 800;
+}
+.sidebar-pulse-rows {
+  display: grid;
+  gap: 6px;
+}
+.sidebar-pulse-rows > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+}
+.sidebar-pulse-rows span {
+  color: var(--muted);
+}
+.sidebar-pulse-rows strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+@media (max-width: 980px) {
+  .intro-row {
+    grid-template-columns: 1fr !important;
+  }
+  .hero-telemetry-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 680px) {
+  .sidebar-pulse-card {
+    display: none !important;
+  }
+  .hero-telemetry-strip {
+    grid-template-columns: 1fr;
+  }
+}

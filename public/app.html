@@ -3282,8 +3282,13 @@
 
       // Seed rich initial mobile showcase data so the app never looks empty
       function seedMobileStarterWorkspace() {
+        const M_SEED_KEY = "documentor-mobile-rich-seed-v3";
+        const forceSeed = localStorage.getItem(M_SEED_KEY) !== "1";
+        if (forceSeed) {
+          try { localStorage.setItem(M_SEED_KEY, "1"); } catch {}
+        }
         const jobs = readJobs();
-        if (!jobs.length) {
+        if (forceSeed || !jobs.length) {
           writeJobs([
             { id: "m-kaspi", company: "Kaspi.kz", role: "Middle / Senior Frontend Developer", status: "interview", match_score: 88 },
             { id: "m-kolesa", company: "Kolesa Group", role: "Frontend Engineer (Product Team)", status: "offer", match_score: 91 },

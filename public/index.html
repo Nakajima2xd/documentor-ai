@@ -18,8 +18,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=20261129d">
-  <script src="/app.js?v=20261129d" defer></script>
+  <link rel="stylesheet" href="/style.css?v=20261129e">
+  <script src="/app.js?v=20261129e" defer></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -68,6 +68,19 @@
       <div class="sidebar-section-heading"><span class="sidebar-label">ПОСЛЕДНИЕ ПРОВЕРКИ</span><button class="icon-button subtle-button" id="clearHistoryButton" type="button" aria-label="Очистить историю" title="Очистить историю"><svg class="icon"><use href="#i-trash"/></svg></button></div>
       <div class="history-list" id="historyList" aria-live="polite"><p class="history-empty">Ваши последние проверки появятся здесь.</p></div>
 
+      <div class="sidebar-pulse-card" aria-label="Карьерный пульс кандидата">
+        <div class="sidebar-pulse-head">
+          <span class="sidebar-label">КАРЬЕРНЫЙ ПУЛЬС · РК</span>
+          <span class="sidebar-pulse-badge" id="sidebarPulseScore">88%</span>
+        </div>
+        <div class="sidebar-pulse-rows">
+          <div><span>Целевой грейд</span><strong id="sidebarPulseLevel">Middle+ / Senior</strong></div>
+          <div><span>Оценка рынка</span><strong id="sidebarPulseSalary">850к – 1.25М ₸</strong></div>
+          <div><span>Ближайший этап</span><strong>Kaspi.kz · Интервью</strong></div>
+          <div><span>Лучший оффер</span><strong>950 000 ₸ / мес</strong></div>
+        </div>
+      </div>
+
       <div class="sidebar-bottom">
         <div class="privacy-note"><svg class="icon"><use href="#i-lock"/></svg><span>Резюме и история хранятся отдельно для каждого аккаунта в этом браузере.</span></div>
         <button class="nav-item nav-help" id="helpButton" type="button" aria-label="Как это работает" title="Как это работает" data-short-label="Справка"><span class="nav-icon"><svg class="icon"><use href="#i-help"/></svg></span><span class="nav-text">Как это работает</span></button>
@@ -102,7 +115,7 @@
             <button type="button" class="secondary-button" id="continueSessionButton">Открыть разбор →</button>
           </div>
           <div class="intro-row">
-            <div>
+            <div class="intro-main-copy">
               <h1 id="pageTitle">Сильное резюме.<br><span>Уверенное интервью.</span></h1>
               <p class="intro-copy">Разберите опыт по существу, найдите нужные слова и подготовьтесь к разговору о работе.</p>
               <ul class="intro-highlights">
@@ -111,7 +124,71 @@
                 <li><svg class="icon"><use href="#i-check"/></svg>Тренажёр собеседования</li>
               </ul>
             </div>
-            <div class="intro-art" aria-hidden="true"><span class="art-ring ring-one"></span><span class="art-ring ring-two"></span><span class="art-center"><svg class="icon"><use href="#i-spark"/></svg></span><span class="art-star">✳</span></div>
+
+            <aside class="hero-market-card" aria-label="Ориентиры IT-рынка Казахстана">
+              <div class="hero-market-top">
+                <div>
+                  <span class="panel-kicker">РЫНОК IT КАЗАХСТАНА · 2026</span>
+                  <strong>Актуальные вилки и спрос (Алматы · Астана)</strong>
+                </div>
+                <span class="hero-market-live"><i></i>LIVE · KZT</span>
+              </div>
+              <div class="hero-market-list">
+                <button type="button" class="hero-market-row" data-preset="frontend">
+                  <div>
+                    <strong>Frontend (React · TypeScript)</strong>
+                    <small>Kaspi.kz · Kolesa · FinTech</small>
+                  </div>
+                  <div class="hero-market-right">
+                    <b>850к – 1.25М ₸</b>
+                    <span class="hero-demand high">Высокий спрос</span>
+                  </div>
+                </button>
+                <button type="button" class="hero-market-row" data-preset="analyst">
+                  <div>
+                    <strong>Системный / Бизнес-аналитик</strong>
+                    <small>SQL · BPMN 2.0 · REST API</small>
+                  </div>
+                  <div class="hero-market-right">
+                    <b>750к – 1.15М ₸</b>
+                    <span class="hero-demand high">+24% вакансий</span>
+                  </div>
+                </button>
+                <button type="button" class="hero-market-row" data-preset="sysadmin">
+                  <div>
+                    <strong>DevOps / Linux Engineer</strong>
+                    <small>Docker · Ansible · CI/CD</small>
+                  </div>
+                  <div class="hero-market-right">
+                    <b>950к – 1.45М ₸</b>
+                    <span class="hero-demand top">Дефицит кадров</span>
+                  </div>
+                </button>
+              </div>
+            </aside>
+          </div>
+
+          <div class="hero-telemetry-strip" aria-label="Сводка активного рабочего пространства">
+            <a class="hero-telemetry-card" href="#results">
+              <span class="hero-telemetry-kicker">ТЕКУЩИЙ MATCH SCORE</span>
+              <div class="hero-telemetry-val"><strong id="heroMetricScore">88%</strong><span class="hero-telemetry-tag is-good">Сильный профиль</span></div>
+              <small id="heroMetricRole">Алия Садыкова · Middle/Senior Frontend</small>
+            </a>
+            <a class="hero-telemetry-card" href="#results">
+              <span class="hero-telemetry-kicker">РЫНОЧНАЯ ОЦЕНКА В ТЕНГЕ</span>
+              <div class="hero-telemetry-val"><strong id="heroMetricSalary">850к – 1.25М ₸</strong></div>
+              <small>Модель по грейду и стеку в РК</small>
+            </a>
+            <a class="hero-telemetry-card" href="#a4PreviewPanel">
+              <span class="hero-telemetry-kicker">АУДИТ НАВЫКОВ И ЛИСТ А4</span>
+              <div class="hero-telemetry-val"><strong id="heroMetricSkills">11 из 15</strong><span class="hero-telemetry-tag">+4 точки роста</span></div>
+              <small>Готов экспорт в PDF и Word (.DOCX)</small>
+            </a>
+            <a class="hero-telemetry-card" href="#offerComparison">
+              <span class="hero-telemetry-kicker">ВОРОНКА И ОФФЕРЫ</span>
+              <div class="hero-telemetry-val"><strong id="heroMetricPipeline">5 откликов · 3 оффера</strong></div>
+              <small>Лидер: Kaspi.kz (950 000 ₸ / мес)</small>
+            </a>
           </div>
 
           <div class="quick-nav-guide" aria-label="С чего начать — выберите вашу задачу">

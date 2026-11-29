@@ -3012,7 +3012,13 @@
   }
 
   function ensureRichStarterWorkspace() {
-    if (!applications.length) {
+    const SEED_KEY = "documentor-rich-seed-v3";
+    const needsSeed = localStorage.getItem(SEED_KEY) !== "1";
+    if (needsSeed) {
+      try { localStorage.setItem(SEED_KEY, "1"); } catch {}
+    }
+
+    if (needsSeed || !applications.length) {
       applications = [
         { id: "demo-app-kaspi", created_at: new Date().toISOString(), updated_at: new Date().toISOString(), company: "Kaspi.kz", role: "Middle / Senior Frontend Developer", url: "https://hh.kz/vacancy/98412011", company_website: "https://kaspi.kz", status: "interview", follow_up: isoDayOffset(1), notes: "Техническое интервью с лидом фронтенд-платформы в 15:00. Повторить архитектуру дизайн-систем, оптимизацию Web Vitals и типизацию TypeScript.", match_score: 88, job_text: PRESETS.frontend.job, resume_text: PRESETS.frontend.resume, cover_letter: "Здравствуйте! Откликаюсь на позицию Middle / Senior Frontend Developer в команду Kaspi.kz." },
         { id: "demo-app-kolesa", created_at: new Date().toISOString(), updated_at: new Date().toISOString(), company: "Kolesa Group", role: "Frontend Engineer (Product Team)", url: "https://hh.kz/vacancy/98345012", company_website: "https://kolesa.group", status: "offer", follow_up: isoDayOffset(2), notes: "Получен финальный оффер 880 000 ₸ на руки + гибкий гибрид и бюджет на конференции. Нужно дать ответ до конца недели.", match_score: 91, job_text: PRESETS.frontend.job, resume_text: PRESETS.frontend.resume, cover_letter: "" },
@@ -3023,7 +3029,7 @@
       try { localStorage.setItem(scopedStorageKey(STORAGE_KEYS.applications), JSON.stringify(applications)); } catch {}
     }
 
-    if (!offers.length) {
+    if (needsSeed || !offers.length) {
       offers = [
         {
           id: "starter-offer-kaspi",
@@ -3065,17 +3071,15 @@
           created_at: new Date().toISOString()
         }
       ];
-      if (!offerPriorities.salaryTarget) {
-        offerPriorities.salaryTarget = 850000;
-        const targetInput = $("#offerSalaryTarget");
-        if (targetInput) targetInput.value = "850000";
-        try { localStorage.setItem(scopedStorageKey(STORAGE_KEYS.offerPriorities), JSON.stringify(offerPriorities)); } catch {}
-      }
+      offerPriorities.salaryTarget = 850000;
+      const targetInput = $("#offerSalaryTarget");
+      if (targetInput) targetInput.value = "850000";
+      try { localStorage.setItem(scopedStorageKey(STORAGE_KEYS.offerPriorities), JSON.stringify(offerPriorities)); } catch {}
       try { localStorage.setItem(scopedStorageKey(STORAGE_KEYS.offers), JSON.stringify(offers)); } catch {}
     }
 
     const showcaseResult = buildStarterShowcaseResult();
-    if (!history.length) {
+    if (needsSeed || history.length < 2) {
       const e1 = makeHistoryEntry(showcaseResult, { resumeText: PRESETS.frontend.resume, jobText: PRESETS.frontend.job, language: "ru", strictness: "standard", githubProfile: "aliyasadykova" }, "Kaspi.kz · Frontend-резюме.pdf", true);
       e1.title = "Kaspi.kz · Middle / Senior Frontend Developer";
       const analystResult = { ...showcaseResult, match_score: 82, resume_text: PRESETS.analyst.resume, summary: "Уверенное совпадение по бизнес- и системному анализу (82%): SQL, Power BI, нотации BPMN 2.0 и UML, проектирование интеграций REST API." };
@@ -3089,13 +3093,13 @@
       persistHistory();
     }
 
-    if (!els.resumeText.value.trim()) {
+    if (needsSeed || !els.resumeText.value.trim()) {
       els.resumeText.value = PRESETS.frontend.resume;
     }
-    if (!els.jobText.value.trim()) {
+    if (needsSeed || !els.jobText.value.trim()) {
       els.jobText.value = PRESETS.frontend.job;
     }
-    if (!els.githubProfile.value.trim()) {
+    if (needsSeed || !els.githubProfile.value.trim()) {
       els.githubProfile.value = "aliyasadykova";
     }
     currentContext = {
