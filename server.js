@@ -1770,7 +1770,9 @@ app.post("/api/transcribe", audioUpload.single("audio"), async (req, res) => {
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data?.error?.message || `HTTP ${response.status}`);
-    const transcript = cleanText(data.text, 6000);
+    const rawText = cleanText(data.text, 6000);
+    const silenceHallucinationRe = /^(?:субтитры\s+(?:сделал|создал|добавил|подготовил).*|редактор\s+субтитров.*|продолжение\s+следует.*|спасибо\s+за\s+просмотр.*|подписывайтесь.*|[.,!?\-…\s]+)$/iu;
+    const transcript = silenceHallucinationRe.test(rawText) ? "" : rawText;
     return res.json({ text: transcript });
   } catch (error) {
     console.warn("Whisper transcription error:", error.message);

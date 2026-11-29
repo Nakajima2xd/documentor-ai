@@ -1946,13 +1946,13 @@
             const res = await fetch("/api/transcribe", { method: "POST", body: fd });
             const data = await res.json().catch(() => ({}));
             if (!res.ok) throw new Error(data.error || "Ошибка распознавания речи.");
-            if (data.text) {
+            if (data.text && data.text.trim().length > 1) {
               const base = els.chatAnswer.value.trim();
-              els.chatAnswer.value = [base, data.text].filter(Boolean).join(" ");
+              els.chatAnswer.value = [base, data.text.trim()].filter(Boolean).join(" ");
               els.chatAnswer.dispatchEvent(new Event("input", { bubbles: true }));
               showToast("Речь распознана нейросетью Whisper ✓");
             } else {
-              showToast("Речь не обнаружена. Попробуйте сказать чуть громче.", "warning");
+              showToast("Речь не услышана (микрофон передал тишину). Проверьте микрофон и скажите чуть громче.", "warning");
             }
           } catch (err) {
             showToast(err.message || "Не удалось распознать голос.", "warning");
@@ -1961,7 +1961,7 @@
             resetVoiceButton();
           }
         };
-        recorder.start();
+        recorder.start(250);
       } catch {
         resetVoiceButton();
         showToast("Разрешите доступ к микрофону в настройках браузера (значок слева от адресной строки).", "warning");
