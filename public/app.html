@@ -1712,12 +1712,22 @@
         </article>
 
         <article class="glass-card">
-          <span style="color:var(--gold);font-size:10.5px;font-weight:700;letter-spacing:.4px">НАТИВНАЯ СБОРКА CAPACITOR</span>
-          <h3 style="margin:4px 0 6px;font-size:16px">Android Studio (.apk) и Xcode (iOS)</h3>
-          <p style="margin:0 0 12px;color:var(--muted);font-size:12.5px">Проект укомплектован конфигурацией <code>capacitor.config.json</code> (ID: <code>ai.documentor.careerstudio</code>) с привязкой к облачному серверу.</p>
+          <span style="color:var(--gold);font-size:10.5px;font-weight:700;letter-spacing:.4px">ПОДЕЛИТЬСЯ ИЛИ ПЕРЕКЛЮЧИТЬ ВЕРСИЮ</span>
+          <h3 style="margin:4px 0 6px;font-size:16px">Удобно на телефоне и компьютере</h3>
+          <p style="margin:0 0 12px;color:var(--muted);font-size:12.5px">Отправьте ссылку на приложение себе в Telegram или WhatsApp, либо переключитесь на полную компьютерную версию сайта.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+            <button class="pill-btn" id="mCopyAppLinkBtn" type="button" style="width:100%;justify-content:center;height:40px">
+              <svg class="ico"><use href="#ic-copy"/></svg>
+              <span>Скопировать ссылку</span>
+            </button>
+            <button class="pill-btn" id="mShareAppLinkBtn" type="button" style="width:100%;justify-content:center;height:40px">
+              <svg class="ico"><use href="#ic-arrow-up-right"/></svg>
+              <span>Поделиться</span>
+            </button>
+          </div>
           <a class="pill-btn" href="/" style="width:100%;justify-content:center;height:40px">
             <svg class="ico"><use href="#ic-desktop"/></svg>
-            <span>Открыть классическую веб-версию</span>
+            <span>Открыть полную компьютерную версию</span>
           </a>
         </article>
       </section>
@@ -2567,6 +2577,16 @@
       document.getElementById("openInstallSheetBtn").addEventListener("click", triggerInstall);
       document.getElementById("mTriggerInstallBtn").addEventListener("click", triggerInstall);
       document.getElementById("closeInstallDialogBtn").addEventListener("click", () => dialog.close());
+      document.getElementById("mCopyAppLinkBtn")?.addEventListener("click", (e) => {
+        const btn = e.currentTarget.querySelector("span");
+        navigator.clipboard?.writeText("https://documentor-career-studio.onrender.com/app");
+        if (btn) { btn.textContent = "Скопировано ✓"; setTimeout(() => { btn.textContent = "Скопировать ссылку"; }, 1800); }
+      });
+      document.getElementById("mShareAppLinkBtn")?.addEventListener("click", async () => {
+        const shareData = { title: "DocuMentor AI", text: "Карьерный ИИ для резюме и подготовки к интервью:", url: "https://documentor-career-studio.onrender.com/app" };
+        if (navigator.share) { try { await navigator.share(shareData); } catch {} }
+        else { window.open(`https://t.me/share/url?url=${encodeURIComponent(shareData.url)}&text=${encodeURIComponent(shareData.text)}`, "_blank"); }
+      });
 
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("/sw.js").catch(() => {});
