@@ -2021,7 +2021,42 @@
     const improvementsHTML = improvements.length ? `<p><strong>Можно усилить:</strong></p><ul>${improvements.map((item) => `<li>${escapeHTML(item)}</li>`).join("")}</ul>` : "";
     const dimensionHTML = `<div class="feedback-dimensions"><span>Ясность <b>${escapeHTML(dimensions.clarity ?? feedback.score)}/10</b></span><span>Конкретика <b>${escapeHTML(dimensions.specificity ?? feedback.score)}/10</b></span><span>Уверенность <b>${escapeHTML(dimensions.confidence ?? feedback.score)}/10</b></span></div>`;
     setChatLiveStatus("Ответ оценён", "done");
-    card.innerHTML = `<div class="feedback-score"><span>${escapeHTML(feedback.score)}</span> из 10</div>${dimensionHTML}<p>${escapeHTML(feedback.summary)}</p>${strengthsHTML}${improvementsHTML}${feedback.sample_answer ? `<p class="sample-answer"><strong>Как усилить ответ:</strong><br>${escapeHTML(feedback.sample_answer)}</p>` : ""}${feedback.mode === "fallback" ? `<small class="feedback-mode">Базовая оценка · ИИ офлайн</small>` : ""}`;
+    const sampleText = feedback.sample_answer || "В проекте [название] возникла сложная задача [проблема]. Моей целью было [метрика]. Я спроектировал и внедрил [действия], благодаря чему удалось улучшить показатель на [X%] и выпустить релиз вовремя.";
+    const sampleBlock = `<div class="sample-answer"><strong>Эталонный ответ на 10/10 (STAR):</strong><br><span>${escapeHTML(sampleText)}</span><div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="secondary-button" data-speak-web-sample style="min-height:30px;padding:0 10px;font-size:11.5px">🔊 Прослушать эталон</button><button type="button" class="secondary-button" data-use-web-sample style="min-height:30px;padding:0 10px;font-size:11.5px">Взять за основу</button></div></div>`;
+    card.innerHTML = `<div class="feedback-score"><span>${escapeHTML(feedback.score)}</span> из 10</div>${dimensionHTML}<p>${escapeHTML(feedback.summary)}</p>${strengthsHTML}${improvementsHTML}${sampleBlock}${feedback.mode === "fallback" ? `<small class="feedback-mode">Базовая оценка · ИИ офлайн</small>` : ""}`;
+    card.querySelector("[data-use-web-sample]")?.addEventListener("click", () => {
+      els.chatAnswer.value = sampleText;
+      els.chatAnswer.focus();
+    });
+    card.querySelector("[data-speak-web-sample]")?.addEventListener("click", async (ev) => {
+      const btn = ev.currentTarget;
+      if (btn.dataset.playing === "1") {
+        btn._audio?.pause();
+        btn.dataset.playing = "0";
+        btn.textContent = "🔊 Прослушать эталон";
+        return;
+      }
+      btn.textContent = "Синтезируем голос…";
+      try {
+        const res = await fetch("/api/tts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: sampleText, language: currentContext.language || "ru", voice: "female" })
+        });
+        if (!res.ok) throw new Error();
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        btn._audio = audio;
+        btn.dataset.playing = "1";
+        btn.textContent = "⏹ Остановить озвучку";
+        audio.onended = () => { URL.revokeObjectURL(url); btn.dataset.playing = "0"; btn.textContent = "🔊 Прослушать эталон"; };
+        await audio.play();
+      } catch {
+        btn.dataset.playing = "0";
+        btn.textContent = "🔊 Прослушать эталон";
+      }
+    });
     els.chatMessages.append(card); card.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
@@ -2591,6 +2626,11 @@
     });
 
     initCustomLuxuryDropdowns();
+
+    const qrDialog = $("#qrMobileDialog");
+    $("#openQrModalButton")?.addEventListener("click", () => qrDialog?.showModal());
+    $("#closeQrDialogButton")?.addEventListener("click", () => qrDialog?.close());
+    qrDialog?.addEventListener("click", (e) => { if (e.target === qrDialog) qrDialog.close(); });
   }
 
   function initCustomLuxuryDropdowns() {

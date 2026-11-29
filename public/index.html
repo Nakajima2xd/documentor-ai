@@ -84,6 +84,7 @@
           <a class="topbar-menu-link" href="#results" data-nav-target="interview">Интервью</a>
           <a class="topbar-menu-link" href="#applications" data-nav-target="applications">Отклики</a>
           <a class="topbar-menu-link" href="#offerComparison" data-nav-target="offers">Офферы</a>
+          <button class="topbar-menu-link" type="button" id="openQrModalButton" title="Показать QR-код для открытия приложения на телефоне">QR на телефон</button>
           <a class="topbar-app-pill" href="/app" title="Открыть мобильное приложение с новым дизайном">📱 iOS / Android</a>
         </nav>
         <div class="topbar-actions">
@@ -388,6 +389,21 @@
       <label class="sr-only" for="resumeBuilderPreview">Черновик резюме</label><textarea class="resume-builder-preview" id="resumeBuilderPreview" maxlength="15000" rows="16" spellcheck="true"></textarea>
       <div class="resume-builder-result-actions"><button class="secondary-button" id="editResumeBuilderAnswers" type="button">Изменить ответы</button><button class="secondary-button" id="printGeneratedResumeButton" type="button">Скачать PDF</button><button class="secondary-button" id="downloadBuilderResumeDocxButton" type="button">Скачать DOCX</button><button class="primary-button" id="useGeneratedResumeButton" type="button">Добавить в моё резюме <svg class="icon"><use href="#i-arrow"/></svg></button></div>
     </section>
+  </dialog>
+
+  <dialog class="help-dialog" id="qrMobileDialog" aria-labelledby="qrDialogTitle">
+    <div class="dialog-top"><span class="dialog-mark"><svg class="icon"><use href="#i-spark"/></svg></span><button class="icon-button" id="closeQrDialogButton" type="button" aria-label="Закрыть"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <span class="panel-kicker">МОБИЛЬНОЕ ПРИЛОЖЕНИЕ · IOS & ANDROID</span>
+    <h2 id="qrDialogTitle">Откройте DocuMentor на смартфоне</h2>
+    <p>Наведите камеру iPhone или Android на QR-код, чтобы мгновенно открыть мобильное приложение <strong>DocuMentor App</strong> с голосовым тренажёром интервью.</p>
+    <div style="display:flex;align-items:center;gap:18px;margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)">
+      <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https%3A%2F%2Fdocumentor-career-studio.onrender.com%2Fapp" alt="QR-код DocuMentor App" width="132" height="132" style="border-radius:10px;background:#fff;padding:6px;flex:0 0 auto">
+      <div>
+        <strong style="display:block;font-size:14px;margin-bottom:4px">Работает в облаке 24/7</strong>
+        <small style="color:var(--muted);font-size:12.5px;line-height:1.5;display:block">Можно добавить иконку на экран «Домой» в iOS Safari и Android Chrome и пользоваться во весь экран без адресной строки.</small>
+        <a class="primary-button" href="/app" style="margin-top:10px;min-height:36px;padding:0 14px;font-size:12px">Открыть /app в браузере →</a>
+      </div>
+    </div>
   </dialog>
 </body>
 </html>

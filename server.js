@@ -1843,4 +1843,12 @@ app.listen(PORT, () => {
   console.log(`DocuMentor AI is running at http://localhost:${PORT}`);
   const provider = (process.env.AI_PROVIDER || (process.env.GROQ_API_KEY ? "groq" : "gemini")).toLowerCase();
   console.log(`AI provider: ${provider}; model: ${provider === "groq" ? GROQ_MODEL : GEMINI_MODEL}`);
+
+  // 24/7 Keep-Alive self-ping + cloud ping so Render free instance stays warm
+  const pingTarget = (process.env.RENDER_EXTERNAL_URL || "https://documentor-career-studio.onrender.com").replace(/\/$/, "") + "/api/config";
+  setInterval(async () => {
+    try {
+      await fetch(pingTarget, { headers: { "User-Agent": "DocuMentor-KeepAlive/1.0" }, signal: AbortSignal.timeout(8000) });
+    } catch {}
+  }, 9 * 60 * 1000).unref();
 });

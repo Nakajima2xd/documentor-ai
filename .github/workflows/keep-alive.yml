@@ -1,0 +1,14 @@
+name: Keep Render Cloud Server Warm 24/7
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping DocuMentor AI Cloud Health Endpoint
+        run: |
+          curl -fsSL --max-time 25 https://documentor-career-studio.onrender.com/api/config
