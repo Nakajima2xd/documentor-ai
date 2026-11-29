@@ -2701,3 +2701,23 @@ h1 span {
   0%, 100% { transform: scale(1) rotate(0deg); }
   50% { transform: scale(1.12) rotate(8deg); }
 }
+
+
+/* Clean modern matte icons on main site (remove glossy Vista top reflection) */
+.panel-icon::before,
+.requirements-icon::before,
+.salary-icon::before,
+.roadmap-icon::before,
+.sidebar .nav-icon::before {
+  display: none !important;
+}
+.panel-icon,
+.requirements-icon,
+.salary-icon,
+.roadmap-icon,
+.github-result-mark,
+.sidebar .nav-icon {
+  box-shadow: none !important;
+  border: 1px solid var(--line) !important;
+  background: var(--surface-2) !important;
+}
