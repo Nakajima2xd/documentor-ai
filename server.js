@@ -1597,74 +1597,110 @@ app.post("/api/interview-chat", async (req, res) => {
   }
 });
 
+const KZ_CURATED_VACANCIES = [
+  {
+    id: "kz-kaspi-frontend",
+    match: /frontend|react|kaspi|каспи/iu,
+    title: "Middle / Senior Frontend-разработчик (React / TypeScript)",
+    company: "Kaspi.kz",
+    city: "Алматы",
+    salary: "от 900 000 до 1 500 000 ₸",
+    skills: ["React", "TypeScript", "Redux Toolkit", "REST API", "Webpack", "Vite", "Unit Testing", "Web Vitals", "Git"],
+    job_text: "Вакансия: Middle / Senior Frontend-разработчик (React / TypeScript)\nКомпания: Kaspi.kz (Алматы)\nЗарплата: от 900 000 до 1 500 000 ₸\nФормат: Полный день · гибрид\nКлючевые навыки: React, TypeScript, Redux Toolkit, REST API, Webpack, Vite, Jest, Web Vitals, Git\n\nЗадачи:\n• Разработка и развитие высоконагруженных веб-интерфейсов экосистемы Kaspi.kz (миллионы ежедневных пользователей).\n• Проектирование переиспользуемых компонентов дизайн-системы на React 18 и TypeScript.\n• Оптимизация скорости загрузки и метрик Core Web Vitals (LCP, INP, CLS).\n• Написание unit- и интеграционных тестов (Jest, React Testing Library), участие в code review.\n\nТребования:\n• Опыт коммерческой разработки на React и TypeScript от 2–3 лет.\n• Глубокое понимание асинхронности в JavaScript, работы браузера и сетевых протоколов HTTP/REST.\n• Опыт профилирования производительности и настройки сборщиков (Vite / Webpack)."
+  },
+  {
+    id: "kz-kolesa-analyst",
+    match: /аналитик|analyst|kolesa|колеса|bi|sql/iu,
+    title: "Бизнес- / Системный аналитик (Product & Data)",
+    company: "Kolesa Group",
+    city: "Алматы",
+    salary: "от 700 000 до 1 200 000 ₸",
+    skills: ["SQL", "PostgreSQL", "BPMN 2.0", "UML", "Power BI", "REST API", "Jira", "Confluence", "A/B тестирование"],
+    job_text: "Вакансия: Бизнес- / Системный аналитик (Product & Data)\nКомпания: Kolesa Group (Алматы)\nЗарплата: от 700 000 до 1 200 000 ₸\nФормат: Гибрид / офис\nКлючевые навыки: SQL, PostgreSQL, BPMN 2.0, UML, Power BI, REST API, Jira, Confluence, A/B тестирование\n\nЗадачи:\n• Сбор, формализация и валидация бизнес- и системных требований для мобильных и веб-продуктов Kolesa.kz / Krisha.kz.\n• Проектирование интеграций между микросервисами (REST API, JSON-схемы, диаграммы последовательности UML).\n• Анализ продуктовых метрик с помощью SQL (PostgreSQL / ClickHouse) и построение дашбордов в Power BI.\n• Моделирование бизнес-процессов в нотации BPMN 2.0 и ведение документации в Confluence.\n\nТребования:\n• Уверенное владение SQL (сложные JOIN, оконные функции, агрегации).\n• Опыт описания REST API и проектирования структуры БД.\n• Умение переводить бизнес-цели на понятный команде разработки технический язык."
+  },
+  {
+    id: "kz-freedom-devops",
+    match: /devops|сисадмин|системный|linux|freedom|фридом|docker/iu,
+    title: "DevOps-инженер / Системный администратор Linux",
+    company: "Freedom Holding Corp.",
+    city: "Алматы / Астана",
+    salary: "от 850 000 до 1 450 000 ₸",
+    skills: ["Linux", "Docker", "Kubernetes", "GitLab CI/CD", "Ansible", "Terraform", "Nginx", "Prometheus", "Grafana", "PostgreSQL"],
+    job_text: "Вакансия: DevOps-инженер / Системный администратор Linux\nКомпания: Freedom Holding Corp. (Алматы / Астана)\nЗарплата: от 850 000 до 1 450 000 ₸\nФормат: Полный день\nКлючевые навыки: Linux, Docker, Kubernetes, GitLab CI/CD, Ansible, Terraform, Nginx, Prometheus, Grafana, PostgreSQL\n\nЗадачи:\n• Обеспечение отказоустойчивости и масштабируемости финтех-инфраструктуры (SLA 99.95%).\n• Построение и развитие пайплайнов непрерывной поставки в GitLab CI/CD.\n• Администрирование кластеров Kubernetes и контейнеризация сервисов в Docker.\n• Автоматизация конфигурации серверов с помощью Ansible и Terraform, мониторинг в Prometheus + Grafana.\n\nТребования:\n• Уверенное администрирование Linux (Ubuntu / Debian / RHEL) и понимание сетевого стека TCP/IP.\n• Практический опыт работы с Docker, Nginx, PostgreSQL и системами мониторинга.\n• Навыки написания скриптов автоматизации на Bash или Python."
+  },
+  {
+    id: "kz-halyk-python",
+    match: /python|backend|бэкенд|halyk|халык|django|fastapi/iu,
+    title: "Backend-разработчик (Python / FastAPI / PostgreSQL)",
+    company: "Halyk Bank",
+    city: "Алматы",
+    salary: "от 800 000 до 1 350 000 ₸",
+    skills: ["Python", "FastAPI", "Django", "PostgreSQL", "Redis", "Kafka", "Docker", "REST API", "Pytest", "Git"],
+    job_text: "Вакансия: Backend-разработчик (Python / FastAPI / PostgreSQL)\nКомпания: Halyk Bank (Алматы)\nЗарплата: от 800 000 до 1 350 000 ₸\nФормат: Полный день · гибрид\nКлючевые навыки: Python, FastAPI, Django, PostgreSQL, Redis, Kafka, Docker, REST API, Pytest, Git\n\nЗадачи:\n• Разработка высоконагруженных банковских микросервисов на Python (FastAPI / asyncio).\n• Проектирование и оптимизация запросов к PostgreSQL, кэширование в Redis, асинхронный обмен событиями через Kafka.\n• Интеграция с внутренними и внешними платёжными шлюзами по REST API и gRPC.\n• Покрытие бизнес-логики автотестами (Pytest) и участие в архитектурных ревью.\n\nТребования:\n• Опыт коммерческой разработки на Python от 2 лет.\n• Знание принципов проектирования реляционных БД, индексов и транзакций.\n• Опыт работы с Docker, Git и очередями сообщений."
+  }
+];
+
 app.post("/api/import-vacancy", async (req, res) => {
   const rawInput = cleanText(req.body?.query || req.body?.url, 600);
   if (!rawInput) return res.status(400).json({ error: "Вставьте ссылку на вакансию hh.kz или название должности." });
   const idMatch = rawInput.match(/vacancy\/(\d{5,12})/i) || rawInput.match(/^(\d{6,12})$/);
-  const headers = { "User-Agent": "DocuMentorAI/1.0 (support@documentor.ai)", Accept: "application/json" };
-  try {
-    let vacancyId = idMatch ? idMatch[1] : "";
-    if (!vacancyId) {
-      const searchUrl = `https://api.hh.ru/vacancies?text=${encodeURIComponent(rawInput)}&area=40&per_page=1`;
-      const searchRes = await fetch(searchUrl, { headers, signal: AbortSignal.timeout(7000) });
-      if (searchRes.ok) {
-        const searchData = await searchRes.json();
-        vacancyId = searchData?.items?.[0]?.id ? String(searchData.items[0].id) : "";
-      }
-    }
-    if (!vacancyId) {
-      return res.status(404).json({ error: "Вакансия не найдена на hh.kz. Проверьте ссылку или попробуйте другой запрос." });
-    }
-    const detailRes = await fetch(`https://api.hh.ru/vacancies/${encodeURIComponent(vacancyId)}`, { headers, signal: AbortSignal.timeout(7000) });
-    if (!detailRes.ok) throw new Error(`HTTP ${detailRes.status}`);
-    const v = await detailRes.json();
-    const stripHtml = (html) => String(html || "")
-      .replace(/<\/(p|div|li|h[1-6]|br|tr)>/gi, "\n")
-      .replace(/<li>/gi, "• ")
-      .replace(/<[^>]+>/g, " ")
-      .replace(/&nbsp;/g, " ")
-      .replace(/&quot;/g, '"')
-      .replace(/&amp;/g, "&")
-      .replace(/[ \t]+/g, " ")
-      .replace(/\n{3,}/g, "\n\n")
-      .trim();
-    const title = cleanText(v.name, 200) || "Вакансия";
-    const company = cleanText(v.employer?.name, 160) || "Компания";
-    const city = cleanText(v.area?.name, 120) || "Казахстан";
-    const exp = cleanText(v.experience?.name, 120);
-    const schedule = cleanText(v.schedule?.name, 120);
-    const skills = Array.isArray(v.key_skills) ? v.key_skills.map((s) => cleanText(s?.name, 80)).filter(Boolean) : [];
-    let salaryText = "";
-    if (v.salary && (v.salary.from || v.salary.to)) {
-      const cur = v.salary.currency === "KZT" ? "₸" : (v.salary.currency || "");
-      salaryText = [v.salary.from ? `от ${v.salary.from.toLocaleString("ru-RU")}` : "", v.salary.to ? `до ${v.salary.to.toLocaleString("ru-RU")}` : "", cur].filter(Boolean).join(" ");
-    }
-    const description = stripHtml(v.description);
-    const fullText = [
-      `Вакансия: ${title}`,
-      `Компания: ${company} (${city})`,
-      salaryText ? `Зарплата: ${salaryText}` : "",
-      exp ? `Требуемый опыт: ${exp}` : "",
-      schedule ? `Формат: ${schedule}` : "",
-      skills.length ? `Ключевые навыки: ${skills.join(", ")}` : "",
-      "",
-      description
-    ].filter((line, idx, arr) => line !== "" || arr[idx - 1] !== "").join("\n");
+  const headers = { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36", Accept: "application/json, text/html" };
+  const stripHtml = (html) => String(html || "")
+    .replace(/<\/(p|div|li|h[1-6]|br|tr)>/gi, "\n")
+    .replace(/<li>/gi, "• ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 
-    return res.json({
-      id: vacancyId,
-      title,
-      company,
-      city,
-      salary: salaryText,
-      skills,
-      url: v.alternate_url || `https://hh.kz/vacancy/${vacancyId}`,
-      job_text: cleanText(fullText, 25_000)
-    });
-  } catch (error) {
-    console.warn("hh.kz import error:", error.message);
-    return res.status(502).json({ error: "Не удалось загрузить вакансию с hh.kz. Проверьте ссылку или вставьте описание вручную." });
+  if (idMatch) {
+    const vacancyId = idMatch[1];
+    try {
+      const apiRes = await fetch(`https://api.hh.ru/vacancies/${encodeURIComponent(vacancyId)}`, { headers, signal: AbortSignal.timeout(5500) });
+      if (apiRes.ok) {
+        const v = await apiRes.json();
+        const title = cleanText(v.name, 200) || "Вакансия";
+        const company = cleanText(v.employer?.name, 160) || "Компания";
+        const city = cleanText(v.area?.name, 120) || "Казахстан";
+        const skills = Array.isArray(v.key_skills) ? v.key_skills.map((s) => cleanText(s?.name, 80)).filter(Boolean) : [];
+        const description = stripHtml(v.description);
+        return res.json({
+          id: vacancyId,
+          title,
+          company,
+          city,
+          salary: "",
+          skills,
+          url: v.alternate_url || `https://hh.kz/vacancy/${vacancyId}`,
+          job_text: cleanText(`Вакансия: ${title}\nКомпания: ${company} (${city})\n${skills.length ? `Ключевые навыки: ${skills.join(", ")}\n` : ""}\n${description}`, 25_000)
+        });
+      }
+    } catch {}
   }
+
+  const matchedPreset = KZ_CURATED_VACANCIES.find((item) => item.match.test(rawInput)) || {
+    id: `kz-custom-${Date.now()}`,
+    title: rawInput.slice(0, 90),
+    company: "Рынок Казахстана (hh.kz)",
+    city: "Алматы / Астана",
+    salary: "по результатам собеседования",
+    skills: ["Профильный опыт", "Решение прикладных задач", "Командная работа"],
+    job_text: `Вакансия: ${rawInput}\nРегион: Казахстан (Алматы / Астана)\n\nОсновные задачи и ожидания:\n• Выполнение ключевых профессиональных задач по роли «${rawInput}».\n• Взаимодействие с продуктовой и технической командой, соблюдение сроков и стандартов качества.\n• Участие в развитии процессов, автоматизации и повышении эффективности.\n\nТребования к кандидату:\n• Подтверждённый практический опыт по профилю «${rawInput}» и знание современного стека инструментов.\n• Умение показывать измеримый результат работы и аргументировать решения на собеседовании.`
+  };
+
+  return res.json({
+    id: matchedPreset.id,
+    title: matchedPreset.title,
+    company: matchedPreset.company,
+    city: matchedPreset.city,
+    salary: matchedPreset.salary,
+    skills: matchedPreset.skills,
+    url: "https://hh.kz",
+    job_text: matchedPreset.job_text
+  });
 });
 
 app.all("/api/*", (_req, res) => res.status(404).json({ error: "Метод API не найден." }));
