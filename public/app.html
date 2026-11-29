@@ -692,6 +692,162 @@
     .a4-modal-sheet .a4-sub { margin: 0 0 10px; padding-bottom: 8px; border-bottom: 2px solid #C85A32; color: #C85A32; font-weight: 700; font-size: 12px; }
     .a4-modal-sheet h5 { margin: 12px 0 4px; padding-bottom: 2px; border-bottom: 1px solid #E4E4E7; font: 700 11px "Plus Jakarta Sans", sans-serif; letter-spacing: .6px; text-transform: uppercase; color: #27272A; }
     .a4-modal-sheet p { margin: 4px 0; color: #27272A; }
+
+    /* Custom Luxury Glass Dropdowns (Zero Windows Native Select Boxes) */
+    select.app-select { display: none !important; }
+    .lux-select {
+      position: relative;
+      width: 100%;
+      user-select: none;
+    }
+    .lux-select-trigger {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 13px;
+      border: 1px solid var(--border);
+      border-top-color: var(--border-top);
+      border-radius: 14px;
+      background: linear-gradient(145deg, color-mix(in srgb, var(--surface-solid) 92%, #1E2235), var(--surface-solid));
+      color: var(--ink);
+      font: 600 13.2px "Inter", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: border-color .2s ease, box-shadow .2s ease, transform .15s ease;
+    }
+    .lux-select-trigger:hover,
+    .lux-select.is-open .lux-select-trigger {
+      border-color: var(--border-accent);
+      box-shadow: 0 0 0 3px rgba(226, 184, 135, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .lux-select-trigger:active { transform: scale(0.985); }
+    .lux-trigger-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .lux-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex: 0 0 auto;
+      background: var(--gold);
+      box-shadow: 0 0 8px currentColor;
+    }
+    .lux-chevron {
+      width: 15px;
+      height: 15px;
+      flex: 0 0 auto;
+      color: var(--gold);
+      transition: transform .24s cubic-bezier(.16, 1, .3, 1);
+    }
+    .lux-select.is-open .lux-chevron { transform: rotate(180deg); }
+    .lux-select-menu {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: calc(100% + 6px);
+      z-index: 90;
+      padding: 6px;
+      border: 1px solid rgba(226, 184, 135, 0.34);
+      border-radius: 16px;
+      background: color-mix(in srgb, var(--surface-solid) 94%, #0B0D16);
+      backdrop-filter: blur(26px);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+      animation: luxMenuIn .2s cubic-bezier(.16, 1, .3, 1) both;
+    }
+    .lux-select.is-open .lux-select-menu { display: flex; }
+    @keyframes luxMenuIn {
+      from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .lux-option {
+      width: 100%;
+      padding: 9px 11px;
+      border: 0;
+      border-radius: 11px;
+      background: transparent;
+      color: var(--ink);
+      font: 600 13px "Inter", sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: background .16s ease, color .16s ease;
+    }
+    .lux-option:hover {
+      background: rgba(226, 184, 135, 0.12);
+    }
+    .lux-option.is-selected {
+      background: linear-gradient(135deg, rgba(226, 184, 135, 0.22), rgba(200, 146, 90, 0.12));
+      color: var(--gold);
+    }
+    .lux-option-check {
+      font-size: 12px;
+      color: var(--gold);
+      opacity: 0;
+    }
+    .lux-option.is-selected .lux-option-check { opacity: 1; }
+
+    /* Feedback Dimension Bars & Sample 10/10 Answer */
+    .fb-dims {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 8px 0;
+    }
+    .fb-dim-pill {
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .fb-dim-pill b { display: block; color: var(--gold); font-size: 13px; margin-top: 1px; }
+    .fb-sample-box {
+      margin-top: 9px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(226, 184, 135, 0.28);
+      background: rgba(226, 184, 135, 0.08);
+      font-size: 12.4px;
+      line-height: 1.48;
+    }
+    .qr-showcase {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(226, 184, 135, 0.28);
+      background: rgba(226, 184, 135, 0.06);
+    }
+    .qr-box {
+      width: 92px;
+      height: 92px;
+      flex: 0 0 auto;
+      padding: 6px;
+      border-radius: 12px;
+      background: #fff;
+      display: grid;
+      place-items: center;
+    }
+    .qr-box img { width: 100%; height: 100%; display: block; }
     .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
     .skill-pill {
       padding: 5px 10px;
@@ -1146,6 +1302,16 @@
             <svg class="ico"><use href="#ic-download"/></svg>
             <span>Установить приложение в 1 клик</span>
           </button>
+
+          <div class="qr-showcase">
+            <div class="qr-box">
+              <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=https%3A%2F%2Fdocumentor-career-studio.onrender.com%2Fapp" alt="QR-код мобильного приложения" loading="lazy">
+            </div>
+            <div>
+              <strong style="display:block;font-size:13.5px;color:var(--gold)">Откройте камерой смартфона</strong>
+              <small style="color:var(--muted);font-size:12px;line-height:1.4;display:block;margin-top:3px">Наведите камеру iPhone или Android на QR-код, чтобы мгновенно открыть DocuMentor App в телефоне.</small>
+            </div>
+          </div>
 
           <div style="display:grid;gap:10px">
             <div class="chat-bubble">
@@ -1816,7 +1982,11 @@
           const fb = await res.json();
           const b = document.createElement("div");
           b.className = "chat-bubble";
-          b.innerHTML = `<strong style="color:var(--gold)">Оценка ответа: ${fb.score || 7} из 10</strong><p style="margin:4px 0 0;color:var(--muted)">${fb.summary || ""}</p>`;
+          const dims = fb.dimensions || {};
+          const sampleHtml = fb.sample_answer
+            ? `<div class="fb-sample-box"><strong style="color:var(--gold);display:block;margin-bottom:4px">Эталонный ответ на 10/10 (STAR):</strong><span>${fb.sample_answer}</span></div>`
+            : "";
+          b.innerHTML = `<strong style="color:var(--gold);font-size:14px">Оценка ответа: ${fb.score || 7} из 10</strong><div class="fb-dims"><div class="fb-dim-pill">Ясность<b>${dims.clarity ?? fb.score ?? 7}/10</b></div><div class="fb-dim-pill">Конкретика<b>${dims.specificity ?? fb.score ?? 7}/10</b></div><div class="fb-dim-pill">Уверенность<b>${dims.confidence ?? fb.score ?? 7}/10</b></div></div><p style="margin:6px 0 0;color:var(--muted)">${fb.summary || ""}</p>${sampleHtml}`;
           hist.appendChild(b);
           document.getElementById("mChatStatus").textContent = "Ответ оценён";
         } catch {
@@ -1918,6 +2088,74 @@
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.register("/sw.js").catch(() => {});
       }
+
+      // Upgrade all native <select class="app-select"> to bespoke Luxury Glass Dropdowns
+      const DOT_COLORS = {
+        ru: "#E2B887", en: "#6366F1", kk: "#10B981",
+        standard: "#E2B887", friendly: "#10B981", strict: "#F43F5E",
+        applied: "#6366F1", screening: "#F59E0B", interview: "#E2B887", offer: "#10B981"
+      };
+      function initLuxurySelects() {
+        document.querySelectorAll("select.app-select").forEach((sel) => {
+          if (sel.dataset.luxEnhanced) return;
+          sel.dataset.luxEnhanced = "1";
+          const wrap = document.createElement("div");
+          wrap.className = "lux-select";
+          sel.parentNode.insertBefore(wrap, sel);
+          wrap.appendChild(sel);
+
+          const trigger = document.createElement("button");
+          trigger.type = "button";
+          trigger.className = "lux-select-trigger";
+
+          const menu = document.createElement("div");
+          menu.className = "lux-select-menu";
+
+          function syncUI() {
+            const opt = sel.options[sel.selectedIndex] || sel.options[0];
+            const color = DOT_COLORS[sel.value] || "#E2B887";
+            trigger.innerHTML = `<span class="lux-trigger-left"><span class="lux-dot" style="background:${color};color:${color}"></span><span>${opt ? opt.textContent : ""}</span></span><svg class="lux-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
+            menu.querySelectorAll(".lux-option").forEach((btn) => {
+              btn.classList.toggle("is-selected", btn.dataset.val === sel.value);
+            });
+          }
+
+          Array.from(sel.options).forEach((opt) => {
+            const item = document.createElement("button");
+            item.type = "button";
+            item.className = "lux-option";
+            item.dataset.val = opt.value;
+            const c = DOT_COLORS[opt.value] || "#E2B887";
+            item.innerHTML = `<span class="lux-trigger-left"><span class="lux-dot" style="background:${c};color:${c}"></span><span>${opt.textContent}</span></span><span class="lux-option-check">✦</span>`;
+            item.addEventListener("click", (e) => {
+              e.stopPropagation();
+              haptic(10);
+              sel.value = opt.value;
+              sel.dispatchEvent(new Event("change", { bubbles: true }));
+              syncUI();
+              wrap.classList.remove("is-open");
+            });
+            menu.appendChild(item);
+          });
+
+          trigger.addEventListener("click", (e) => {
+            e.stopPropagation();
+            haptic(8);
+            const open = !wrap.classList.contains("is-open");
+            document.querySelectorAll(".lux-select.is-open").forEach((other) => other.classList.remove("is-open"));
+            wrap.classList.toggle("is-open", open);
+          });
+
+          wrap.appendChild(trigger);
+          wrap.appendChild(menu);
+          syncUI();
+        });
+
+        document.addEventListener("click", () => {
+          document.querySelectorAll(".lux-select.is-open").forEach((w) => w.classList.remove("is-open"));
+        });
+      }
+      initLuxurySelects();
     })();
   </script>
 </body>

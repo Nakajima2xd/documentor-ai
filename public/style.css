@@ -2258,3 +2258,164 @@ select option { background: var(--surface); color: var(--ink); }
   .hh-import-bar { flex-direction: column; }
   .a4-sheet { padding: 20px 18px; }
 }
+
+
+/* ==========================================================================
+   Luxury Custom Dropdowns (Replaces All Ugly Native Windows <select> Boxes)
+   & High-End Editorial Atmosphere on Main Site
+   ========================================================================== */
+body {
+  background-image:
+    radial-gradient(circle at 14% 6%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 36%),
+    radial-gradient(circle at 88% 14%, color-mix(in srgb, #758955 7%, transparent), transparent 40%),
+    radial-gradient(circle at 50% 94%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 45%);
+  background-attachment: fixed;
+}
+
+.panel {
+  border-top-color: color-mix(in srgb, #ffffff 35%, var(--line));
+  box-shadow: var(--shadow), inset 0 1px 0 color-mix(in srgb, #ffffff 22%, transparent);
+}
+html[data-theme="dark"] .panel {
+  border-top-color: color-mix(in srgb, #ffffff 12%, var(--line));
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, .05);
+}
+
+.dm-custom-select {
+  position: relative;
+  display: inline-flex;
+  min-width: 170px;
+  width: 100%;
+  user-select: none;
+}
+.setting-group .dm-custom-select {
+  width: auto;
+  min-width: 184px;
+  max-width: 240px;
+}
+.dm-custom-select > select {
+  display: none !important;
+}
+.dm-select-trigger {
+  width: 100%;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-top-color: color-mix(in srgb, #ffffff 28%, var(--line));
+  border-radius: 10px;
+  background: linear-gradient(160deg, var(--surface), var(--surface-2));
+  color: var(--ink);
+  font: 600 13px "Inter", sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .03), inset 0 1px 0 color-mix(in srgb, #ffffff 16%, transparent);
+  transition: border-color .18s ease, box-shadow .18s ease, transform .15s ease;
+}
+.dm-select-trigger:hover,
+.dm-custom-select.is-open .dm-select-trigger {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.dm-select-trigger:active {
+  transform: scale(.985);
+}
+.dm-opt-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+}
+.dm-opt-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: var(--accent);
+}
+.dm-opt-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dm-select-chevron {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+  color: var(--muted);
+  transition: transform .22s cubic-bezier(.16, 1, .3, 1), color .18s ease;
+}
+.dm-custom-select.is-open .dm-select-chevron {
+  transform: rotate(180deg);
+  color: var(--accent);
+}
+.dm-select-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  min-width: 210px;
+  top: calc(100% + 6px);
+  z-index: 120;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line));
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
+  backdrop-filter: blur(22px);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, .22), inset 0 1px 0 color-mix(in srgb, #ffffff 18%, transparent);
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  animation: dmMenuPop .18s cubic-bezier(.16, 1, .3, 1) both;
+}
+.dm-custom-select.is-open .dm-select-menu {
+  display: flex;
+}
+@keyframes dmMenuPop {
+  from { opacity: 0; transform: translateY(-6px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.dm-select-option {
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink);
+  font: 550 12.8px "Inter", sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color .15s ease, color .15s ease;
+}
+.dm-select-option:hover {
+  background: var(--surface-3);
+}
+.dm-select-option.is-selected {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+.dm-opt-check {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 800;
+  opacity: 0;
+}
+.dm-select-option.is-selected .dm-opt-check {
+  opacity: 1;
+}
+
+@media (max-width: 680px) {
+  .setting-group .dm-custom-select {
+    width: 100%;
+    max-width: none;
+  }
+}

@@ -2589,6 +2589,86 @@
         if (sheet) sheet.dataset.template = btn.dataset.a4Template;
       });
     });
+
+    initCustomLuxuryDropdowns();
+  }
+
+  function initCustomLuxuryDropdowns() {
+    const STAGE_DOTS = {
+      ru: "#C85A32", en: "#63869A", kk: "#758955",
+      friendly: "#2E7D32", standard: "#C85A32", strict: "#D32F2F",
+      corporate: "#C85A32", confident: "#2E7D32", startup: "#63869A", elevator: "#ED6C02",
+      all: "#96928A", saved: "#63869A", applied: "#C85A32", screening: "#ED6C02", interview: "#8B5CF6", offer: "#2E7D32", rejected: "#D32F2F"
+    };
+
+    function enhanceSelect(sel) {
+      if (!sel || sel.dataset.dmSelectEnhanced) return;
+      sel.dataset.dmSelectEnhanced = "1";
+      const wrap = document.createElement("div");
+      wrap.className = "dm-custom-select";
+      sel.parentNode.insertBefore(wrap, sel);
+      wrap.appendChild(sel);
+
+      const trigger = document.createElement("button");
+      trigger.type = "button";
+      trigger.className = "dm-select-trigger";
+
+      const menu = document.createElement("div");
+      menu.className = "dm-select-menu";
+
+      function buildOptions() {
+        menu.innerHTML = "";
+        Array.from(sel.options).forEach((opt) => {
+          const item = document.createElement("button");
+          item.type = "button";
+          item.className = `dm-select-option${opt.value === sel.value ? " is-selected" : ""}`;
+          item.dataset.val = opt.value;
+          const dotColor = STAGE_DOTS[opt.value] || "var(--accent)";
+          item.innerHTML = `<span class="dm-opt-left"><span class="dm-opt-dot" style="background:${dotColor}"></span><span class="dm-opt-label">${escapeHTML(opt.textContent)}</span></span><span class="dm-opt-check">✓</span>`;
+          item.addEventListener("click", (e) => {
+            e.stopPropagation();
+            sel.value = opt.value;
+            sel.dispatchEvent(new Event("change", { bubbles: true }));
+            syncTrigger();
+            wrap.classList.remove("is-open");
+          });
+          menu.appendChild(item);
+        });
+      }
+
+      function syncTrigger() {
+        buildOptions();
+        const activeOpt = sel.options[sel.selectedIndex] || sel.options[0];
+        const dotColor = STAGE_DOTS[sel.value] || "var(--accent)";
+        trigger.innerHTML = `<span class="dm-opt-left"><span class="dm-opt-dot" style="background:${dotColor}"></span><span class="dm-opt-label">${escapeHTML(activeOpt ? activeOpt.textContent : "Выбрать")}</span></span><svg class="dm-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
+      }
+
+      trigger.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const willOpen = !wrap.classList.contains("is-open");
+        $$(".dm-custom-select.is-open").forEach((other) => other.classList.remove("is-open"));
+        if (willOpen) {
+          syncTrigger();
+          wrap.classList.add("is-open");
+        }
+      });
+
+      sel.addEventListener("change", syncTrigger);
+      const mo = new MutationObserver(syncTrigger);
+      mo.observe(sel, { childList: true, subtree: true, attributes: true });
+
+      wrap.appendChild(trigger);
+      wrap.appendChild(menu);
+      syncTrigger();
+    }
+
+    $$("select").forEach(enhanceSelect);
+    const bodyObserver = new MutationObserver(() => { $$("select:not([data-dm-select-enhanced])").forEach(enhanceSelect); });
+    bodyObserver.observe(document.body, { childList: true, subtree: true });
+
+    document.addEventListener("click", () => {
+      $$(".dm-custom-select.is-open").forEach((w) => w.classList.remove("is-open"));
+    });
   }
 
   function init() {
