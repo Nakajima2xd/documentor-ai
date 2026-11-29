@@ -2426,3 +2426,67 @@ html[data-theme="dark"] .panel {
     max-width: none;
   }
 }
+
+
+/* ==========================================================================
+   Hypnotic 3D Comet Orbit & Ambient Aurora on Main Web Site (/)
+   ========================================================================== */
+.intro-art {
+  position: relative;
+  isolation: isolate;
+}
+.intro-art::before {
+  content: "";
+  position: absolute;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 32%, transparent), transparent 72%);
+  filter: blur(8px);
+  z-index: -1;
+  animation: dmHaloPulse 3.4s ease-in-out infinite;
+}
+@keyframes dmHaloPulse {
+  0%, 100% { transform: scale(0.9); opacity: 0.65; }
+  50% { transform: scale(1.24); opacity: 1; }
+}
+.ring-one, .ring-two {
+  border-width: 1.3px;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+.ring-one::after, .ring-two::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px 2px var(--accent), 0 0 18px 4px color-mix(in srgb, var(--accent) 70%, transparent);
+  animation: dmCometOrbit 3.8s linear infinite;
+}
+.ring-two::after {
+  background: #758955;
+  box-shadow: 0 0 10px 2px #758955, 0 0 18px 4px rgba(117, 137, 85, .7);
+  animation: dmCometOrbit 4.6s linear infinite reverse;
+}
+@keyframes dmCometOrbit {
+  0% { top: -3.5px; left: 50%; }
+  25% { top: 50%; left: calc(100% - 3.5px); }
+  50% { top: calc(100% - 3.5px); left: 50%; }
+  75% { top: 50%; left: -3.5px; }
+  100% { top: -3.5px; left: 50%; }
+}
+.art-center {
+  animation: dmGemPulse 3.8s ease-in-out infinite;
+}
+@keyframes dmGemPulse {
+  0%, 100% { transform: rotate(-8deg) scale(1); box-shadow: var(--shadow), 0 0 14px color-mix(in srgb, var(--accent) 22%, transparent); }
+  50% { transform: rotate(4deg) scale(1.09); box-shadow: var(--shadow-lift), 0 0 26px color-mix(in srgb, var(--accent) 45%, transparent); }
+}
+.art-star {
+  animation: dmStarSpin 5s ease-in-out infinite;
+}
+@keyframes dmStarSpin {
+  0%, 100% { transform: rotate(0deg) scale(1); opacity: 0.85; }
+  50% { transform: rotate(90deg) scale(1.22); opacity: 1; }
+}
