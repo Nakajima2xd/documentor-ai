@@ -320,10 +320,100 @@
           <article class="panel applications-panel"><div class="applications-toolbar"><div><span class="panel-kicker">ПОИСК РАБОТЫ</span><p id="applicationsSummary">Сохранённые вакансии и следующие шаги по каждой компании.</p></div><label class="application-search-label" for="applicationSearch">Быстрый поиск<input id="applicationSearch" type="search" autocomplete="off" placeholder="Компания или должность"></label><label class="application-filter-label" for="applicationFilter">Этап<select id="applicationFilter"><option value="all">Все отклики</option><option value="saved">В избранном</option><option value="applied">Откликнулся</option><option value="screening">Скрининг</option><option value="interview">Интервью</option><option value="offer">Оффер</option><option value="rejected">Отказ</option></select></label></div><div class="application-insights" id="applicationInsights" aria-live="polite"></div><section class="application-reminders" aria-labelledby="applicationRemindersTitle"><div class="reminders-heading"><div><span class="panel-kicker">НАПОМИНАНИЯ</span><h3 id="applicationRemindersTitle">Следующие действия</h3></div><span class="reminders-count" id="remindersCount">0</span></div><div class="reminders-list" id="remindersList"><p class="reminders-empty">Ближайших контактов нет. Укажите дату напоминания при добавлении вакансии.</p></div></section><div class="application-list" id="applicationList" aria-live="polite"><p class="applications-empty">Пока нет сохранённых вакансий. Добавьте первую, чтобы вести этапы поиска здесь.</p></div></article>
         </section>
           <section class="panel offer-comparison-panel" id="offerComparison" aria-labelledby="offerComparisonHeading">
-            <div class="offer-section-heading"><div><span class="panel-kicker">ВЫБОР БЕЗ СОМНЕНИЙ</span><h3 id="offerComparisonHeading">Сравнение предложений</h3><p>Сопоставьте зарплату, график, обязанности и условия с тем, что важно именно вам.</p></div><span class="offer-count" id="offerCount">0 предложений</span></div>
-            <div class="offer-priorities"><div><span class="panel-kicker">ВАШИ ПРИОРИТЕТЫ</span><h4>Что для вас важнее?</h4><p>Оценка влияет на итоговый балл каждого предложения.</p></div><label>Зарплата <output id="prioritySalaryValue">5</output><input type="range" min="1" max="5" value="5" data-offer-priority="salary"></label><label>График <output id="priorityScheduleValue">3</output><input type="range" min="1" max="5" value="3" data-offer-priority="schedule"></label><label>Обязанности <output id="priorityDutiesValue">4</output><input type="range" min="1" max="5" value="4" data-offer-priority="duties"></label><label>Условия <output id="priorityConditionsValue">3</output><input type="range" min="1" max="5" value="3" data-offer-priority="conditions"></label><label class="offer-target-salary">Желаемый минимум в месяц, ₸ <input id="offerSalaryTarget" type="number" min="0" max="100000000" step="50000" placeholder="Например, 600 000"></label></div>
-            <details class="offer-add-details"><summary><span>＋ Добавить предложение</span><small>Заполните условия — сравнение пересчитается автоматически</small></summary><form class="offer-form" id="offerForm"><div class="offer-form-grid"><label>Компания<input name="company" maxlength="120" required placeholder="Например, Qadam Digital"></label><label>Должность<input name="role" maxlength="160" required placeholder="Например, Frontend-разработчик"></label><label>Зарплата в месяц, ₸<input name="salary" type="number" min="1" max="100000000" step="10000" required placeholder="600000"></label><label>График / формат<input name="schedule" maxlength="100" required placeholder="5/2 · гибрид"></label><label class="offer-wide">Основные обязанности<textarea name="duties" rows="3" maxlength="1000" required placeholder="Ключевые задачи и зона ответственности"></textarea></label><label class="offer-wide">Условия и преимущества<textarea name="conditions" rows="3" maxlength="1000" placeholder="Бонусы, отпуск, ДМС, обучение, техника…"></textarea></label></div><div class="offer-ratings"><label>Насколько подходит график<select name="schedule_rating"><option value="5">5 — полностью подходит</option><option value="4">4 — скорее подходит</option><option value="3" selected>3 — нейтрально</option><option value="2">2 — есть сомнения</option><option value="1">1 — не подходит</option></select></label><label>Насколько интересны обязанности<select name="duties_rating"><option value="5">5 — очень интересны</option><option value="4">4 — интересны</option><option value="3" selected>3 — нейтрально</option><option value="2">2 — мало интереса</option><option value="1">1 — не подходят</option></select></label><label>Насколько подходят условия<select name="conditions_rating"><option value="5">5 — отлично</option><option value="4">4 — хорошо</option><option value="3" selected>3 — приемлемо</option><option value="2">2 — ниже ожиданий</option><option value="1">1 — не подходят</option></select></label></div><button class="primary-button" type="submit">Сохранить предложение</button></form></details>
-            <div class="offer-list" id="offerList" aria-live="polite"><p class="offer-empty">Добавьте первое предложение, чтобы собрать личную таблицу сравнения.</p></div><p class="offer-score-note">Итоговый балл — ваша настраиваемая оценка для удобства выбора, а не автоматическая рекомендация принять оффер.</p>
+            <div class="offer-section-heading">
+              <div>
+                <span class="panel-kicker">ВЫБОР БЕЗ СОМНЕНИЙ</span>
+                <h3 id="offerComparisonHeading">Сравнение предложений (Офферов)</h3>
+                <p>Сопоставьте зарплату, график, инженерные задачи и бонусы разных компаний — алгоритм рассчитает персональный индекс выгоды.</p>
+              </div>
+              <div class="offer-heading-actions">
+                <button class="secondary-button" id="seedDemoOffersButton" type="button"><svg class="icon"><use href="#i-spark"/></svg>Пример: Kaspi vs Kolesa</button>
+                <span class="offer-count" id="offerCount">0 предложений</span>
+              </div>
+            </div>
+
+            <div class="offer-priorities-studio">
+              <div class="offer-priorities-header">
+                <div>
+                  <span class="panel-kicker">ВАШИ ПРИОРИТЕТЫ</span>
+                  <h4>Что для вас важнее при выборе компании?</h4>
+                </div>
+                <div class="offer-target-Quick">
+                  <label class="offer-target-salary" for="offerSalaryTarget">
+                    <span>Желаемый минимум в месяц, ₸</span>
+                    <div class="offer-target-input-wrap">
+                      <input id="offerSalaryTarget" type="number" min="0" max="100000000" step="50000" placeholder="Например, 750 000">
+                      <div class="offer-target-chips">
+                        <button type="button" data-salary-preset="500000">500к</button>
+                        <button type="button" data-salary-preset="800000">800к</button>
+                        <button type="button" data-salary-preset="1200000">1.2М</button>
+                      </div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <div class="offer-sliders-grid">
+                <label class="offer-slider-card">
+                  <div class="offer-slider-top">
+                    <span>Уровень зарплаты</span>
+                    <output id="prioritySalaryValue">5</output>
+                  </div>
+                  <input type="range" min="1" max="5" value="5" data-offer-priority="salary">
+                  <small>Вес финансовой части</small>
+                </label>
+                <label class="offer-slider-card">
+                  <div class="offer-slider-top">
+                    <span>График и удалёнка</span>
+                    <output id="priorityScheduleValue">3</output>
+                  </div>
+                  <input type="range" min="1" max="5" value="3" data-offer-priority="schedule">
+                  <small>Гибрид, офис или remote</small>
+                </label>
+                <label class="offer-slider-card">
+                  <div class="offer-slider-top">
+                    <span>Задачи и стек</span>
+                    <output id="priorityDutiesValue">4</output>
+                  </div>
+                  <input type="range" min="1" max="5" value="4" data-offer-priority="duties">
+                  <small>Рост и архитектура</small>
+                </label>
+                <label class="offer-slider-card">
+                  <div class="offer-slider-top">
+                    <span>Бонусы и условия</span>
+                    <output id="priorityConditionsValue">3</output>
+                  </div>
+                  <input type="range" min="1" max="5" value="3" data-offer-priority="conditions">
+                  <small>ДМС, премии, обучение</small>
+                </label>
+              </div>
+            </div>
+
+            <details class="offer-add-details" id="offerAddDetails">
+              <summary>
+                <span class="offer-add-trigger"><svg class="icon"><use href="#i-spark"/></svg>Добавить новое предложение</span>
+                <small>Заполните условия — рейтинг пересчитается мгновенно</small>
+              </summary>
+              <form class="offer-form" id="offerForm">
+                <div class="offer-form-grid">
+                  <label>Компания<input name="company" maxlength="120" required placeholder="Например, Kaspi.kz"></label>
+                  <label>Должность<input name="role" maxlength="160" required placeholder="Например, Middle Frontend Developer"></label>
+                  <label>Зарплата на руки в месяц, ₸<input name="salary" type="number" min="1" max="100000000" step="10000" required placeholder="850000"></label>
+                  <label>График / формат работы<input name="schedule" maxlength="100" required placeholder="5/2 · гибрид (2 дня из дома)"></label>
+                  <label class="offer-wide">Основные обязанности и стек<textarea name="duties" rows="2" maxlength="1000" required placeholder="Ключевые задачи, команда и технологии"></textarea></label>
+                  <label class="offer-wide">Условия, бонусы и соцпакет<textarea name="conditions" rows="2" maxlength="1000" placeholder="Годовой бонус, ДМС со стоматологией, MacBook Pro, обучение…"></textarea></label>
+                </div>
+                <div class="offer-ratings">
+                  <label>Оценка графика<select name="schedule_rating"><option value="5">5 — идеально подходит</option><option value="4">4 — комфортно</option><option value="3" selected>3 — нейтрально</option><option value="2">2 — есть сомнения</option><option value="1">1 — неудобно</option></select></label>
+                  <label>Интерес к задачам<select name="duties_rating"><option value="5">5 — проект мечты</option><option value="4">4 — сильный стек</option><option value="3" selected>3 — стандартно</option><option value="2">2 — много рутины</option><option value="1">1 — не подходит</option></select></label>
+                  <label>Соцпакет и бонусы<select name="conditions_rating"><option value="5">5 — топовый пакет</option><option value="4">4 — хорошие бонусы</option><option value="3" selected>3 — базовые условия</option><option value="2">2 — ниже рынка</option><option value="1">1 — нет бонусов</option></select></label>
+                </div>
+                <button class="primary-button" type="submit"><svg class="icon"><use href="#i-check"/></svg>Сохранить предложение в таблицу</button>
+              </form>
+            </details>
+
+            <div class="offer-list" id="offerList" aria-live="polite"></div>
+            <p class="offer-score-note">Итоговый балл рассчитывается автоматически на основе весов ваших приоритетов и целевой зарплаты.</p>
           </section>
         <footer class="page-footer site-footer">
           <div class="site-footer-brand"><span class="site-footer-mark"><svg class="icon"><use href="#i-spark"/></svg></span><div><strong>DocuMentor AI</strong><small>Карьерный ассистент для резюме и собеседований</small></div></div>

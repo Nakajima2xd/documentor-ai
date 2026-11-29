@@ -279,13 +279,131 @@
     const count = offers.length;
     $("#offerCount").textContent = `${count} ${count === 1 ? "предложение" : count > 1 && count < 5 ? "предложения" : "предложений"}`;
     if (!count) {
-      list.innerHTML = '<p class="offer-empty">Добавьте первое предложение, чтобы собрать личную таблицу сравнения.</p>';
+      list.innerHTML = `
+        <div class="offer-empty-showcase">
+          <div class="offer-empty-badge"><svg class="icon"><use href="#i-spark"/></svg></div>
+          <h4>Соберите наглядную матрицу сравнения офферов</h4>
+          <p>Добавьте предложения от компаний или загрузите готовый пример (Kaspi.kz, Kolesa Group, Freedom), чтобы увидеть автоматический расчёт лидера по вашим приоритетам.</p>
+          <div class="offer-empty-actions">
+            <button class="primary-button" type="button" data-seed-demo-offers><svg class="icon"><use href="#i-spark"/></svg>Загрузить 3 демо-оффера (Kaspi · Kolesa · Freedom)</button>
+            <button class="secondary-button" type="button" data-open-offer-form>＋ Добавить свой оффер</button>
+          </div>
+        </div>`;
       return;
     }
     const maxSalary = Math.max(...offers.map((offer) => Number(offer.salary) || 0), 1);
+    const targetSalary = Number(offerPriorities.salaryTarget) || 0;
     const scored = offers.map((offer) => ({ offer, ...offerScore(offer, maxSalary) })).sort((a, b) => b.score - a.score || Number(b.offer.salary) - Number(a.offer.salary));
     const bestId = scored[0]?.offer.id;
-    list.innerHTML = scored.map(({ offer, score, ratings }) => `<article class="offer-card${offer.id === bestId ? " is-best" : ""}" data-offer-id="${escapeHTML(offer.id)}"><div class="offer-card-heading"><div><span class="panel-kicker">${escapeHTML(offer.company)}</span><h4>${escapeHTML(offer.role)}</h4><p>${escapeHTML(offer.schedule)}</p></div><span class="offer-card-score" title="Взвешенная оценка по вашим приоритетам">${score}%</span></div><p class="offer-card-salary">${formatSalary(offer.salary)}<small> / месяц</small></p><table class="offer-comparison-table"><tbody><tr><th>Зарплата</th><td>${formatSalary(offer.salary)} · ${ratings.salary}% от желаемого минимума</td></tr><tr><th>График</th><td>${escapeHTML(offer.schedule)} · ваша оценка ${Math.round(ratings.schedule / 20)}/5</td></tr><tr><th>Обязанности</th><td>${escapeHTML(offer.duties)}<br><small>Интерес: ${Math.round(ratings.duties / 20)}/5</small></td></tr><tr><th>Условия</th><td>${escapeHTML(offer.conditions || "Дополнительные условия не указаны")}<br><small>Оценка: ${Math.round(ratings.conditions / 20)}/5</small></td></tr></tbody></table><div class="offer-card-footer"><span>${offer.id === bestId ? "Лучшее совпадение с вашими приоритетами" : "Личная оценка условий"}</span><button class="secondary-button" type="button" data-delete-offer="${escapeHTML(offer.id)}">Удалить</button></div></article>`).join("");
+    list.innerHTML = scored.map(({ offer, score, ratings }, idx) => {
+      const isBest = offer.id === bestId;
+      const salaryDelta = targetSalary > 0 ? Number(offer.salary) - targetSalary : 0;
+      const deltaBadge = targetSalary > 0
+        ? `<span class="offer-salary-delta ${salaryDelta >= 0 ? "is-pos" : "is-neg"}">${salaryDelta >= 0 ? "+" : ""}${Math.round(salaryDelta).toLocaleString("ru-RU")} ₸ к цели</span>`
+        : `<span class="offer-salary-delta is-neutral">#${idx + 1} в рейтинге</span>`;
+      return `
+        <article class="offer-card${isBest ? " is-best" : ""}" data-offer-id="${escapeHTML(offer.id)}">
+          ${isBest ? `<div class="offer-leader-ribbon"><svg class="icon"><use href="#i-spark"/></svg><span>Лидер по вашим приоритетам</span></div>` : ""}
+          <div class="offer-card-heading">
+            <div>
+              <span class="panel-kicker">${escapeHTML(offer.company)}</span>
+              <h4>${escapeHTML(offer.role)}</h4>
+              <p class="offer-schedule-pill">${escapeHTML(offer.schedule)}</p>
+            </div>
+            <div class="offer-card-score-box">
+              <span class="offer-card-score" title="Взвешенная оценка по вашим приоритетам">${score}%</span>
+              <small>Индекс</small>
+            </div>
+          </div>
+
+          <div class="offer-salary-block">
+            <p class="offer-card-salary">${formatSalary(offer.salary)}<small> / мес</small></p>
+            ${deltaBadge}
+          </div>
+
+          <div class="offer-meters">
+            <div class="offer-meter-row">
+              <div class="offer-meter-label"><span>Финансы</span><b>${ratings.salary}%</b></div>
+              <div class="offer-meter-track"><span style="width:${Math.min(100, ratings.salary)}%"></span></div>
+            </div>
+            <div class="offer-meter-row">
+              <div class="offer-meter-label"><span>График и формат</span><b>${Math.round(ratings.schedule / 20)} / 5</b></div>
+              <div class="offer-meter-track"><span style="width:${ratings.schedule}%"></span></div>
+            </div>
+            <div class="offer-meter-row">
+              <div class="offer-meter-label"><span>Интерес к задачам</span><b>${Math.round(ratings.duties / 20)} / 5</b></div>
+              <div class="offer-meter-track"><span style="width:${ratings.duties}%"></span></div>
+            </div>
+            <div class="offer-meter-row">
+              <div class="offer-meter-label"><span>Бонусы и соцпакет</span><b>${Math.round(ratings.conditions / 20)} / 5</b></div>
+              <div class="offer-meter-track"><span style="width:${ratings.conditions}%"></span></div>
+            </div>
+          </div>
+
+          <div class="offer-details-list">
+            <div><strong>Стек и задачи:</strong> ${escapeHTML(offer.duties)}</div>
+            <div><strong>Условия и бонусы:</strong> ${escapeHTML(offer.conditions || "Базовый соцпакет")}</div>
+          </div>
+
+          <div class="offer-card-footer">
+            <span>${isBest ? "Оптимальное соотношение зарплаты и условий" : "Взвешенная оценка по вашим весам"}</span>
+            <button class="secondary-button" type="button" data-delete-offer="${escapeHTML(offer.id)}">Удалить</button>
+          </div>
+        </article>`;
+    }).join("");
+  }
+
+  function seedDemoOffers() {
+    const demoItems = [
+      {
+        id: `offer-kaspi-${Date.now()}`,
+        company: "Kaspi.kz",
+        role: "Middle / Senior Frontend Developer",
+        salary: 950000,
+        schedule: "5/2 · Гибрид (Алматы)",
+        duties: "Разработка веб-модулей супераппа на React 18 и TypeScript, дизайн-система, оптимизация Web Vitals.",
+        conditions: "Годовой бонус до 3 окладов, расширенный ДМС со стоматологией, MacBook Pro M3, питание.",
+        schedule_rating: 4,
+        duties_rating: 5,
+        conditions_rating: 5,
+        created_at: new Date().toISOString()
+      },
+      {
+        id: `offer-kolesa-${Date.now() + 1}`,
+        company: "Kolesa Group",
+        role: "Frontend Engineer (Product Team)",
+        salary: 820000,
+        schedule: "Гибкий гибрид / удалёнка",
+        duties: "Развитие клиентских сервисов Kolesa.kz, микрофронтенды, A/B-эксперименты, покрытие тестами.",
+        conditions: "Оплата профильных конференций, ДМС, сильная инженерная культура и менторство, бюджет на спорт.",
+        schedule_rating: 5,
+        duties_rating: 5,
+        conditions_rating: 4,
+        created_at: new Date().toISOString()
+      },
+      {
+        id: `offer-freedom-${Date.now() + 2}`,
+        company: "Freedom Holding",
+        role: "Frontend Developer (Brokerage)",
+        salary: 1050000,
+        schedule: "5/2 · Офис (Есентай)",
+        duties: "Торговый веб-терминал реального времени, WebSockets, графики котировок и личный кабинет инвестора.",
+        conditions: "Высокий фиксированный оклад, квартальные премии, корпоративная страховка.",
+        schedule_rating: 3,
+        duties_rating: 4,
+        conditions_rating: 4,
+        created_at: new Date().toISOString()
+      }
+    ];
+    offers = demoItems;
+    if (!offerPriorities.salaryTarget) {
+      offerPriorities.salaryTarget = 800000;
+      const targetInput = $("#offerSalaryTarget");
+      if (targetInput) targetInput.value = "800000";
+      saveOfferPriorities();
+    }
+    persistOffers();
+    showToast("Добавлены 3 реальных демо-оффера (Kaspi.kz, Kolesa Group, Freedom) для сравнения!");
   }
 
   function saveOffer(event) {
@@ -2631,6 +2749,34 @@
     $("#openQrModalButton")?.addEventListener("click", () => qrDialog?.showModal());
     $("#closeQrDialogButton")?.addEventListener("click", () => qrDialog?.close());
     qrDialog?.addEventListener("click", (e) => { if (e.target === qrDialog) qrDialog.close(); });
+
+    $("#seedDemoOffersButton")?.addEventListener("click", seedDemoOffers);
+    $("#offerComparison")?.addEventListener("click", (e) => {
+      const seedBtn = e.target.closest("[data-seed-demo-offers]");
+      if (seedBtn) {
+        seedDemoOffers();
+        return;
+      }
+      const openFormBtn = e.target.closest("[data-open-offer-form]");
+      if (openFormBtn) {
+        const details = $("#offerAddDetails");
+        if (details) {
+          details.open = true;
+          details.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+        return;
+      }
+      const presetBtn = e.target.closest("[data-salary-preset]");
+      if (presetBtn) {
+        const val = Number(presetBtn.dataset.salaryPreset) || 0;
+        const input = $("#offerSalaryTarget");
+        if (input && val) {
+          input.value = String(val);
+          offerPriorities.salaryTarget = val;
+          saveOfferPriorities();
+        }
+      }
+    });
   }
 
   function initCustomLuxuryDropdowns() {
