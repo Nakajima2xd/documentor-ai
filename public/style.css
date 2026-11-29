@@ -2490,3 +2490,51 @@ html[data-theme="dark"] .panel {
   0%, 100% { transform: rotate(0deg) scale(1); opacity: 0.85; }
   50% { transform: rotate(90deg) scale(1.22); opacity: 1; }
 }
+
+
+/* ==========================================================================
+   True 3D Gyroscope Perspective (preserve-3d) on Main Site (.intro-art)
+   ========================================================================== */
+.intro-art {
+  perspective: 560px;
+  transform-style: preserve-3d;
+}
+.intro-art .ring-one {
+  width: 112px;
+  height: 112px;
+  border-width: 1.6px;
+  transform-style: preserve-3d;
+  animation: dm3DGyro1 6s linear infinite !important;
+}
+.intro-art .ring-two {
+  width: 102px;
+  height: 102px;
+  border-width: 1.6px;
+  transform-style: preserve-3d;
+  animation: dm3DGyro2 7.4s linear infinite reverse !important;
+}
+@keyframes dm3DGyro1 {
+  0% { transform: rotateX(66deg) rotateY(14deg) rotateZ(0deg); }
+  100% { transform: rotateX(66deg) rotateY(14deg) rotateZ(360deg); }
+}
+@keyframes dm3DGyro2 {
+  0% { transform: rotateX(24deg) rotateY(66deg) rotateZ(0deg); }
+  100% { transform: rotateX(24deg) rotateY(66deg) rotateZ(360deg); }
+}
+.intro-art .art-center {
+  position: relative;
+  transform-style: preserve-3d;
+  animation: dm3DPrismCore 4.5s ease-in-out infinite !important;
+}
+.intro-art .art-center::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--accent) 34%, var(--line));
+  transform: translateZ(-10px);
+}
+@keyframes dm3DPrismCore {
+  0%, 100% { transform: translateZ(8px) rotateX(14deg) rotateY(-16deg) rotateZ(-6deg); }
+  50% { transform: translateZ(16px) rotateX(-14deg) rotateY(18deg) rotateZ(6deg) scale(1.08); }
+}
