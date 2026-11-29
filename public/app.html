@@ -832,7 +832,16 @@
           <label class="field-label" for="mResume"><span>1. Ваше резюме</span><span id="mResumeCount">0 слов</span></label>
           <textarea class="app-textarea" id="mResume" placeholder="Вставьте резюме, загрузите PDF выше или выберите демо-профиль…"></textarea>
 
-          <label class="field-label" for="mJob" style="margin-top:12px"><span>2. Описание вакансии</span><span id="mJobCount">0 слов</span></label>
+          <label class="field-label" for="mJob" style="margin-top:12px"><span>2. Описание вакансии (или hh.kz)</span><span id="mJobCount">0 слов</span></label>
+          <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:7px">
+            <input class="app-input" id="mHhInput" placeholder="Ссылка hh.kz или запрос (Frontend Kaspi)" style="padding:9px 11px;font-size:13px">
+            <button class="pill-btn" id="mHhBtn" type="button" style="height:40px;padding:0 12px">hh.kz</button>
+          </div>
+          <div class="preset-grid" style="margin-bottom:8px">
+            <button class="demo-chip" type="button" data-m-hh="Frontend Kaspi">Kaspi · Frontend</button>
+            <button class="demo-chip" type="button" data-m-hh="Аналитик Kolesa">Kolesa · Аналитик</button>
+            <button class="demo-chip" type="button" data-m-hh="DevOps Freedom">Freedom · DevOps</button>
+          </div>
           <textarea class="app-textarea" id="mJob" placeholder="Вставьте требования и задачи из вакансии…"></textarea>
 
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0">
@@ -1143,7 +1152,66 @@
         updateCounts();
       });
 
-      // Demo presets
+      // Demo presets & hh.kz import + time-of-day greeting
+      const h = new Date().getHours();
+      const greetText = h < 6 ? "Доброй ночи" : h < 12 ? "Доброе утро" : h < 18 ? "Добрый день" : "Добрый вечер";
+      const stateNode = document.getElementById("appAiState");
+      if (stateNode) stateNode.textContent = `${greetText} · AI Онлайн`;
+
+      async function mobileImportHh(qText) {
+        const input = document.getElementById("mHhInput");
+        const btn = document.getElementById("mHhBtn");
+        const query = String(qText || input?.value || "").trim();
+        if (!query) return;
+        if (input) input.value = query;
+        if (btn) { btn.disabled = true; btn.textContent = "…"; }
+        try {
+          const res = await fetch("/api/import-vacancy", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ query })
+          });
+          const data = await res.json();
+          if (res.ok && data.job_text) {
+            mJob.value = data.job_text;
+            updateCounts();
+            haptic(15);
+          }
+        } catch {} finally {
+          if (btn) { btn.disabled = false; btn.textContent = "hh.kz"; }
+        }
+      }
+      document.getElementById("mHhBtn")?.addEventListener("click", () => mobileImportHh());
+      document.querySelectorAll("[data-m-hh]").forEach((b) => b.addEventListener("click", () => mobileImportHh(b.dataset.mHh)));
+
+      // 1-click skill insert + live rescore in mobile app
+      document.getElementById("mMissingTags")?.addEventListener("click", async (e) => {
+        const btn = e.target.closest("[data-m-insert-skill]");
+        if (!btn) return;
+        const skill = btn.dataset.mInsertSkill;
+        if (!skill) return;
+        haptic(15);
+        mResume.value = `${mResume.value.trim()}\nДополнительные навыки: ${skill}`;
+        updateCounts();
+        btn.className = "skill-pill match";
+        btn.textContent = `✓ ${skill}`;
+        document.getElementById("mMatchedTags")?.appendChild(btn);
+        try {
+          const res = await fetch("/api/rescore", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ resume_text: mResume.value, job_text: mJob.value, language: document.getElementById("mLang").value })
+          });
+          const data = await res.json();
+          if (res.ok && Number.isFinite(Number(data.match_score))) {
+            const score = Math.round(Number(data.match_score));
+            document.getElementById("mScoreVal").textContent = String(score);
+            document.getElementById("mStatScore").textContent = `${score}%`;
+            document.getElementById("mRingBox").style.setProperty("--pct", `${score}%`);
+          }
+        } catch {}
+      });
+
       document.querySelectorAll("[data-mobile-preset]").forEach((chip) => {
         chip.addEventListener("click", () => {
           const p = PRESETS[chip.dataset.mobilePreset];
@@ -1223,7 +1291,7 @@
           const matched = (data.matched_keywords || []).slice(0, 10);
           const missing = (data.missing_keywords || []).slice(0, 10);
           document.getElementById("mMatchedTags").innerHTML = matched.map((k) => `<span class="skill-pill match">${k}</span>`).join("") || "<span>—</span>";
-          document.getElementById("mMissingTags").innerHTML = missing.map((k) => `<span class="skill-pill miss">+ ${k}</span>`).join("") || "<span>Все ключевые навыки присутствуют</span>";
+          document.getElementById("mMissingTags").innerHTML = missing.map((k) => `<button type="button" class="skill-pill miss" data-m-insert-skill="${k}" style="cursor:pointer" title="Нажмите, чтобы вставить в резюме и пересчитать балл">+ ${k}</button>`).join("") || "<span>Все ключевые навыки присутствуют</span>";
           document.getElementById("mCoverText").value = data.cover_letter || "";
 
           if (Array.isArray(data.interview_questions) && data.interview_questions.length) {

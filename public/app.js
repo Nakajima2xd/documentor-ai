@@ -83,7 +83,31 @@
     els.resumeWordCount.textContent = wordCount(resume).toLocaleString("ru-RU");
     els.jobCharCount.textContent = job.length.toLocaleString("ru-RU");
     els.jobWordCount.textContent = wordCount(job).toLocaleString("ru-RU");
+    updateResumeQualitySignals(resume);
     updateAnalysisReadiness();
+  }
+
+  function updateResumeQualitySignals(text) {
+    const metricsNode = $("#resumeMetricsCount");
+    const verbNode = $("#resumeVerbHint");
+    if (!metricsNode || !verbNode) return;
+    const metrics = (String(text || "").match(/\b\d+(?:[.,]\d+)?\s*(?:%|₸|тг|млн|тыс|x|раза|лет|года|мес|дн|\+)/giu) || []).length;
+    const passive = (String(text || "").match(/\b(занимался|занималась|участвовал|участвовала|делал|делала|отвечал за|отвечала за)\b/giu) || []);
+    metricsNode.textContent = `Цифры и метрики: ${metrics}`;
+    metricsNode.classList.toggle("is-good", metrics >= 3);
+    if (!String(text || "").trim()) {
+      verbNode.textContent = "Добавьте конкретные результаты (%, ₸, сроки)";
+      verbNode.className = "";
+    } else if (passive.length) {
+      verbNode.textContent = `Слабые глаголы (${passive.slice(0, 2).join(", ")}) — замените на «разработал», «ускорил», «внедрил»`;
+      verbNode.className = "is-warn";
+    } else if (metrics >= 2) {
+      verbNode.textContent = "Сильные формулировки с измеримым результатом ✓";
+      verbNode.className = "is-good";
+    } else {
+      verbNode.textContent = "Добавьте 2–3 цифры достижений (%, время, объём) для усиления ATS";
+      verbNode.className = "";
+    }
   }
 
   function updateAnalysisReadiness() {
@@ -1077,7 +1101,15 @@
   function renderChips(node, values, type, emptyLabel) {
     const list = Array.isArray(values) ? values.filter((item) => typeof item === "string" && item.trim()) : [];
     $(type === "found" ? "#matchedCount" : "#missingCount").textContent = String(list.length);
-    node.innerHTML = list.length ? list.map((item) => `<span class="chip chip-${type}">${escapeHTML(item)}</span>`).join("") : `<span class="empty-chip">${escapeHTML(emptyLabel)}</span>`;
+    if (!list.length) {
+      node.innerHTML = `<span class="empty-chip">${escapeHTML(emptyLabel)}</span>`;
+      return;
+    }
+    if (type === "missing") {
+      node.innerHTML = list.map((item) => `<button type="button" class="chip chip-missing chip-actionable" data-insert-skill="${escapeHTML(item)}" title="Нажмите, чтобы добавить «${escapeHTML(item)}» в редактор резюме и пересчитать балл">+ ${escapeHTML(item)}</button>`).join("");
+    } else {
+      node.innerHTML = list.map((item) => `<span class="chip chip-${type}">${escapeHTML(item)}</span>`).join("");
+    }
   }
 
   function renderRequirementAnalysis(items, matchedKeywords = [], missingKeywords = []) {
@@ -1121,7 +1153,7 @@
 
   function renderRewrites(items) {
     const list = Array.isArray(items) ? items.filter((item) => item?.before && item?.after).slice(0, 6) : [];
-    $("#rewriteList").innerHTML = list.length ? list.map((item, index) => `<article class="rewrite-card"><div class="rewrite-side before"><div class="rewrite-side-label"><span class="label-dot"></span>СЕЙЧАС</div><p>${escapeHTML(item.before)}</p></div><div class="rewrite-side after"><div class="rewrite-side-label"><span class="label-dot"></span>ВАРИАНТ</div><p>${escapeHTML(item.after)}</p>${item.note ? `<small class="rewrite-note">${escapeHTML(item.note)}</small>` : ""}<button type="button" class="rewrite-copy" data-copy-index="${index}">${icon("i-copy")}Скопировать</button></div></article>`).join("") : '<p class="empty-chip">Нет примеров для переписывания.</p>';
+    $("#rewriteList").innerHTML = list.length ? list.map((item, index) => `<article class="rewrite-card"><div class="rewrite-side before"><div class="rewrite-side-label"><span class="label-dot"></span>СЕЙЧАС</div><p>${escapeHTML(item.before)}</p></div><div class="rewrite-side after"><div class="rewrite-side-label"><span class="label-dot"></span>ВАРИАНТ</div><p>${escapeHTML(item.after)}</p>${item.note ? `<small class="rewrite-note">${escapeHTML(item.note)}</small>` : ""}<div class="rewrite-actions-row"><button type="button" class="rewrite-copy rewrite-apply" data-apply-rewrite="${index}">+ Вставить в резюме</button><button type="button" class="rewrite-copy" data-copy-index="${index}">${icon("i-copy")}Скопировать</button></div></div></article>`).join("") : '<p class="empty-chip">Нет примеров для переписывания.</p>';
   }
 
   function renderQuestions(items) {
@@ -1356,6 +1388,7 @@
     els.results.hidden = false;
     els.loading.hidden = true;
     els.resumeEditor.value = currentContext.resumeText || result.resume_text || "";
+    renderA4Preview(els.resumeEditor.value);
     updateResumeCompleteness();
     saveResumeVersion(result.match_score, els.resumeEditor.value);
     els.rescoreStatus.textContent = "Скор обновится после пересчёта.";
@@ -1442,6 +1475,7 @@
     };
   }
 
+  let loadingStepTimer = null;
   function showLoading() {
     clearError();
     els.results.hidden = true;
@@ -1450,10 +1484,32 @@
     $("#quickAnalyzeButton").disabled = true;
     els.analyzeButton.dataset.originalLabel = $("#analyzeButton span").textContent;
     $("#analyzeButton span").textContent = "Анализируем…";
+    const steps = $$("#aiLiveSteps li");
+    const headline = $("#loadingStepHeadline");
+    const titles = [
+      "Извлекаем структуру и метрики резюме…",
+      "Сравниваем с требованиями вакансии…",
+      "Рассчитываем зарплатную вилку по РК…",
+      "Готовим письмо и вопросы интервью…"
+    ];
+    let idx = 0;
+    steps.forEach((li, i) => { li.classList.toggle("is-active", i === 0); li.classList.remove("is-done"); });
+    if (headline) headline.textContent = titles[0];
+    if (loadingStepTimer) clearInterval(loadingStepTimer);
+    loadingStepTimer = setInterval(() => {
+      if (idx < steps.length - 1) {
+        steps[idx]?.classList.remove("is-active");
+        steps[idx]?.classList.add("is-done");
+        idx += 1;
+        steps[idx]?.classList.add("is-active");
+        if (headline && titles[idx]) headline.textContent = titles[idx];
+      }
+    }, 1800);
     els.loading.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   function hideLoading() {
+    if (loadingStepTimer) { clearInterval(loadingStepTimer); loadingStepTimer = null; }
     els.loading.hidden = true;
     els.analyzeButton.disabled = false;
     $("#quickAnalyzeButton").disabled = false;
@@ -1558,6 +1614,7 @@
 
       currentContext = { ...currentContext, resumeText };
       currentResult = { ...currentResult, ...payload, resume_text: resumeText, flashcards_mode: "fallback" };
+      renderA4Preview(resumeText);
       updateResumeCompleteness(resumeText);
       saveResumeVersion(score, resumeText);
       animateScore(score);
@@ -2332,6 +2389,142 @@
       }
     });
     window.addEventListener("beforeunload", () => { saveResumeDraft(); saveWorkspaceState(); });
+    initNaturalProductFeatures();
+  }
+
+  function renderA4Preview(rawText) {
+    const sheet = $("#a4Sheet");
+    if (!sheet) return;
+    const text = String(rawText || els.resumeEditor?.value || els.resumeText?.value || "").trim();
+    if (!text) {
+      sheet.innerHTML = `<div class="a4-empty">Текст резюме появится здесь после ввода или анализа.</div>`;
+      return;
+    }
+    const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const nameLine = lines[0] || "Кандидат";
+    const subLine = lines[1] && lines[1].length < 110 ? lines[1] : "Профессиональное резюме";
+    const bodyLines = lines.slice(lines[1] && lines[1].length < 110 ? 2 : 1);
+    const sectionHeaderRe = /^(опыт|навыки|образование|проекты|достижения|о себе|контакты|skills|experience|education|projects|summary)/iu;
+    let html = `<header class="a4-doc-head"><h4>${escapeHTML(nameLine)}</h4><p>${escapeHTML(subLine)}</p></header><div class="a4-doc-body">`;
+    for (const line of bodyLines) {
+      if (sectionHeaderRe.test(line) || (line.length < 42 && line.endsWith(":"))) {
+        html += `<h5 class="a4-sec-title">${escapeHTML(line.replace(/:$/, ""))}</h5>`;
+      } else if (/^[•\-*–]/.test(line)) {
+        html += `<div class="a4-bullet">${escapeHTML(line.replace(/^[•\-*–]\s*/, ""))}</div>`;
+      } else {
+        html += `<p class="a4-par">${escapeHTML(line)}</p>`;
+      }
+    }
+    html += `</div>`;
+    sheet.innerHTML = html;
+  }
+
+  function updatePersonalGreetingAndContinue() {
+    const node = $("#personalGreeting");
+    if (node) {
+      const hour = new Date().getHours();
+      const greet = hour < 6 ? "ДОБРОЙ НОЧИ" : hour < 12 ? "ДОБРОЕ УТРО" : hour < 18 ? "ДОБРЫЙ ДЕНЬ" : "ДОБРЫЙ ВЕЧЕР";
+      const userPart = authUser?.name ? `, ${authUser.name.toUpperCase()}` : "";
+      node.textContent = `${greet}${userPart} · КАРЬЕРНЫЙ АССИСТЕНТ`;
+    }
+    const banner = $("#continueSessionBanner");
+    if (!banner) return;
+    const latest = history[0];
+    if (latest && latest.result && els.results.hidden) {
+      banner.hidden = false;
+      $("#continueSessionTitle").textContent = `Продолжить: ${latest.title || "Последний разбор"}`;
+      $("#continueSessionMeta").textContent = `Match Score ${Math.round(Number(latest.result.match_score) || 0)}% · Нажмите, чтобы открыть результаты и вопросы интервью`;
+    } else {
+      banner.hidden = true;
+    }
+  }
+
+  async function importVacancyFromHh(queryText) {
+    const input = $("#hhUrlInput");
+    const button = $("#hhImportButton");
+    const query = String(queryText || input?.value || "").trim();
+    if (!query) return showToast("Вставьте ссылку на вакансию hh.kz или название должности.", "warning");
+    if (input) input.value = query;
+    const orig = button ? button.textContent : "";
+    if (button) { button.disabled = true; button.textContent = "Загружаем…"; }
+    try {
+      const res = await fetch("/api/import-vacancy", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Не удалось загрузить вакансию с hh.kz.");
+      els.jobText.value = data.job_text || "";
+      updateCounters();
+      saveWorkspaceState();
+      showToast(`Загружена вакансия «${data.title}» (${data.company})`);
+    } catch (err) {
+      showToast(err.message || "Ошибка импорта с hh.kz", "warning");
+    } finally {
+      if (button) { button.disabled = false; button.textContent = orig || "Загрузить с hh.kz"; }
+    }
+  }
+
+  function initNaturalProductFeatures() {
+    updatePersonalGreetingAndContinue();
+    renderA4Preview();
+    els.resumeEditor?.addEventListener("input", () => renderA4Preview(els.resumeEditor.value));
+    els.resumeText?.addEventListener("input", () => { if (!currentResult) renderA4Preview(els.resumeText.value); });
+
+    $("#continueSessionButton")?.addEventListener("click", () => {
+      const latest = history[0];
+      if (!latest) return;
+      $("#continueSessionBanner").hidden = true;
+      renderResult(latest.result, { baselineMatchScore: latest.baselineMatchScore ?? latest.result.match_score });
+    });
+
+    $("#hhImportButton")?.addEventListener("click", () => importVacancyFromHh());
+    $("#hhUrlInput")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); importVacancyFromHh(); }
+    });
+    $$("[data-hh-query]").forEach((btn) => {
+      btn.addEventListener("click", () => importVacancyFromHh(btn.dataset.hhQuery));
+    });
+
+    // 1-click insert missing skill into resume editor + instant rescore
+    $("#missingKeywords")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-insert-skill]");
+      if (!btn || !els.resumeEditor) return;
+      const skill = btn.dataset.insertSkill;
+      if (!skill) return;
+      const cur = els.resumeEditor.value.trim();
+      els.resumeEditor.value = cur.includes("Ключевые навыки:") ? cur.replace(/Ключевые навыки:\s*/i, `Ключевые навыки: ${skill}, `) : `${cur}\n\nДополнительные навыки: ${skill}`;
+      renderA4Preview(els.resumeEditor.value);
+      showToast(`Навык «${skill}» добавлен в редактор резюме — пересчитываем балл…`);
+      rescoreResume();
+    });
+
+    // 1-click apply STAR rewrite suggestion into resume editor
+    $("#rewriteList")?.addEventListener("click", (e) => {
+      const applyBtn = e.target.closest("[data-apply-rewrite]");
+      if (!applyBtn || !els.resumeEditor) return;
+      const item = currentResult?.rewrite_suggestions?.[Number(applyBtn.dataset.applyRewrite)];
+      if (!item) return;
+      const cur = els.resumeEditor.value;
+      if (item.before && cur.includes(item.before)) {
+        els.resumeEditor.value = cur.replace(item.before, item.after);
+      } else {
+        els.resumeEditor.value = `${cur.trim()}\n• ${item.after}`;
+      }
+      renderA4Preview(els.resumeEditor.value);
+      showToast("Формулировка вставлена в ваше резюме — пересчитываем балл…");
+      rescoreResume();
+    });
+
+    // A4 template switcher
+    $$("[data-a4-template]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        $$("[data-a4-template]").forEach((b) => b.classList.toggle("active", b === btn));
+        const sheet = $("#a4Sheet");
+        if (sheet) sheet.dataset.template = btn.dataset.a4Template;
+      });
+    });
   }
 
   function init() {

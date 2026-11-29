@@ -1597,6 +1597,76 @@ app.post("/api/interview-chat", async (req, res) => {
   }
 });
 
+app.post("/api/import-vacancy", async (req, res) => {
+  const rawInput = cleanText(req.body?.query || req.body?.url, 600);
+  if (!rawInput) return res.status(400).json({ error: "Вставьте ссылку на вакансию hh.kz или название должности." });
+  const idMatch = rawInput.match(/vacancy\/(\d{5,12})/i) || rawInput.match(/^(\d{6,12})$/);
+  const headers = { "User-Agent": "DocuMentorAI/1.0 (support@documentor.ai)", Accept: "application/json" };
+  try {
+    let vacancyId = idMatch ? idMatch[1] : "";
+    if (!vacancyId) {
+      const searchUrl = `https://api.hh.ru/vacancies?text=${encodeURIComponent(rawInput)}&area=40&per_page=1`;
+      const searchRes = await fetch(searchUrl, { headers, signal: AbortSignal.timeout(7000) });
+      if (searchRes.ok) {
+        const searchData = await searchRes.json();
+        vacancyId = searchData?.items?.[0]?.id ? String(searchData.items[0].id) : "";
+      }
+    }
+    if (!vacancyId) {
+      return res.status(404).json({ error: "Вакансия не найдена на hh.kz. Проверьте ссылку или попробуйте другой запрос." });
+    }
+    const detailRes = await fetch(`https://api.hh.ru/vacancies/${encodeURIComponent(vacancyId)}`, { headers, signal: AbortSignal.timeout(7000) });
+    if (!detailRes.ok) throw new Error(`HTTP ${detailRes.status}`);
+    const v = await detailRes.json();
+    const stripHtml = (html) => String(html || "")
+      .replace(/<\/(p|div|li|h[1-6]|br|tr)>/gi, "\n")
+      .replace(/<li>/gi, "• ")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&nbsp;/g, " ")
+      .replace(/&quot;/g, '"')
+      .replace(/&amp;/g, "&")
+      .replace(/[ \t]+/g, " ")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+    const title = cleanText(v.name, 200) || "Вакансия";
+    const company = cleanText(v.employer?.name, 160) || "Компания";
+    const city = cleanText(v.area?.name, 120) || "Казахстан";
+    const exp = cleanText(v.experience?.name, 120);
+    const schedule = cleanText(v.schedule?.name, 120);
+    const skills = Array.isArray(v.key_skills) ? v.key_skills.map((s) => cleanText(s?.name, 80)).filter(Boolean) : [];
+    let salaryText = "";
+    if (v.salary && (v.salary.from || v.salary.to)) {
+      const cur = v.salary.currency === "KZT" ? "₸" : (v.salary.currency || "");
+      salaryText = [v.salary.from ? `от ${v.salary.from.toLocaleString("ru-RU")}` : "", v.salary.to ? `до ${v.salary.to.toLocaleString("ru-RU")}` : "", cur].filter(Boolean).join(" ");
+    }
+    const description = stripHtml(v.description);
+    const fullText = [
+      `Вакансия: ${title}`,
+      `Компания: ${company} (${city})`,
+      salaryText ? `Зарплата: ${salaryText}` : "",
+      exp ? `Требуемый опыт: ${exp}` : "",
+      schedule ? `Формат: ${schedule}` : "",
+      skills.length ? `Ключевые навыки: ${skills.join(", ")}` : "",
+      "",
+      description
+    ].filter((line, idx, arr) => line !== "" || arr[idx - 1] !== "").join("\n");
+
+    return res.json({
+      id: vacancyId,
+      title,
+      company,
+      city,
+      salary: salaryText,
+      skills,
+      url: v.alternate_url || `https://hh.kz/vacancy/${vacancyId}`,
+      job_text: cleanText(fullText, 25_000)
+    });
+  } catch (error) {
+    console.warn("hh.kz import error:", error.message);
+    return res.status(502).json({ error: "Не удалось загрузить вакансию с hh.kz. Проверьте ссылку или вставьте описание вручную." });
+  }
+});
+
 app.all("/api/*", (_req, res) => res.status(404).json({ error: "Метод API не найден." }));
 app.get(["/app", "/app/*"], (_req, res) => res.sendFile(path.join(__dirname, "public", "app.html")));
 app.get("*", (_req, res) => res.sendFile(path.join(__dirname, "public", "index.html")));

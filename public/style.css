@@ -1940,3 +1940,321 @@ select option { background: var(--surface); color: var(--ink); }
   .quick-nav-card small { font-size: 11px; }
   #navBuilderSidebar, .nav-mobile-app-link { display: none !important; }
 }
+
+
+/* ==========================================================================
+   Natural Product Features: hh.kz live import, resume quality signals,
+   1-click skill/STAR insertion, live AI steps, and A4 document preview
+   ========================================================================== */
+.resume-continue-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin: 12px 0 6px;
+  padding: 11px 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface));
+}
+.continue-copy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.continue-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.continue-copy strong { display: block; font-size: 13px; }
+.continue-copy small { color: var(--muted); font-size: 11.5px; }
+
+/* Resume quality bar (metrics & weak verbs) */
+.resume-quality-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.resume-quality-bar .is-good { color: var(--success); font-weight: 600; }
+.resume-quality-bar .is-warn { color: var(--warning); font-weight: 600; }
+
+/* hh.kz Vacancy Import Bar */
+.hh-import-bar {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 7px;
+}
+.hh-import-bar input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 36px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.hh-import-bar input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.hh-import-bar .secondary-button {
+  flex: 0 0 auto;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-color: color-mix(in srgb, var(--accent) 36%, var(--line));
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.hh-quick-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-bottom: 9px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+  color: var(--subtle);
+  font-size: 11px;
+}
+.hh-tag-btn {
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .18s ease, color .18s ease, background-color .18s ease;
+}
+.hh-tag-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* 1-click actionable missing skill chips & STAR rewrite apply */
+.chip-actionable {
+  cursor: pointer;
+  border: 1px dashed color-mix(in srgb, var(--accent) 45%, var(--line)) !important;
+  transition: transform .16s ease, background-color .18s ease, border-color .18s ease;
+}
+.chip-actionable:hover {
+  transform: translateY(-1px);
+  background: var(--accent) !important;
+  color: #fffaf6 !important;
+  border-style: solid !important;
+}
+.rewrite-actions-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.rewrite-apply {
+  padding: 5px 10px !important;
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--line)) !important;
+  border-radius: 7px;
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  font-weight: 700 !important;
+}
+.rewrite-apply:hover {
+  background: var(--accent) !important;
+  color: #fffaf6 !important;
+}
+
+/* Live AI step-by-step progress list */
+.ai-live-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+.ai-live-steps li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12.5px;
+  transition: border-color .25s ease, background-color .25s ease, color .25s ease;
+}
+.ai-live-steps li span {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+.ai-live-steps li.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-weight: 600;
+}
+.ai-live-steps li.is-active span {
+  background: var(--accent);
+  color: #fffaf6;
+}
+.ai-live-steps li.is-done {
+  border-color: color-mix(in srgb, var(--success) 35%, var(--line));
+  background: var(--success-soft);
+  color: var(--ink);
+}
+.ai-live-steps li.is-done span {
+  background: var(--success);
+  color: #fff;
+}
+
+/* Visual A4 Document Preview Sheet */
+.a4-preview-panel {
+  margin-top: 14px;
+  padding: 16px;
+}
+.a4-preview-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.a4-preview-toolbar h3 {
+  margin: 3px 0 0;
+  font: 700 15px "Plus Jakarta Sans", sans-serif;
+}
+.a4-template-switcher {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.a4-tpl-btn {
+  padding: 6px 11px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color .18s ease, color .18s ease;
+}
+.a4-tpl-btn.active {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: var(--shadow);
+}
+.a4-sheet-wrap {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-3);
+  overflow-x: auto;
+}
+.a4-sheet {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 34px 40px;
+  border-radius: 6px;
+  background: #FFFFFF;
+  color: #1A1A1A;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .12);
+  font: 13px/1.6 "Inter", Georgia, serif;
+}
+.a4-doc-head {
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 2px solid #1A1A1A;
+}
+.a4-doc-head h4 {
+  margin: 0 0 4px;
+  font: 800 20px/1.2 "Plus Jakarta Sans", sans-serif;
+  color: #111;
+}
+.a4-doc-head p {
+  margin: 0;
+  color: #555;
+  font-size: 12.5px;
+}
+.a4-sec-title {
+  margin: 14px 0 6px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid #E2E2E2;
+  font: 700 11.5px "Plus Jakarta Sans", sans-serif;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: #222;
+}
+.a4-bullet {
+  position: relative;
+  padding-left: 14px;
+  margin: 4px 0;
+  color: #2A2A2A;
+}
+.a4-bullet::before {
+  content: "•";
+  position: absolute;
+  left: 2px;
+  color: #C85A32;
+  font-weight: 700;
+}
+.a4-par { margin: 5px 0; color: #2D2D2D; }
+.a4-sheet[data-template="tech"] {
+  font-family: "Inter", sans-serif;
+  border-top: 6px solid #2563EB;
+}
+.a4-sheet[data-template="tech"] .a4-doc-head {
+  border-bottom-color: #DBEAFE;
+}
+.a4-sheet[data-template="tech"] .a4-sec-title {
+  color: #1D4ED8;
+  border-bottom-color: #DBEAFE;
+}
+.a4-sheet[data-template="tech"] .a4-bullet::before { color: #2563EB; }
+.a4-sheet[data-template="minimal"] {
+  padding: 38px 44px;
+  border-left: 4px solid #C85A32;
+}
+.a4-sheet[data-template="minimal"] .a4-doc-head {
+  border-bottom: 1px solid #EAEAEA;
+}
+
+@media (max-width: 680px) {
+  .ai-live-steps { grid-template-columns: 1fr; }
+  .hh-import-bar { flex-direction: column; }
+  .a4-sheet { padding: 20px 18px; }
+}

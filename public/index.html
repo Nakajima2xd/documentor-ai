@@ -95,7 +95,11 @@
 
       <div class="page-content">
         <section class="intro-section" id="analyzer" aria-labelledby="pageTitle">
-          <div class="eyebrow"><span class="eyebrow-line"></span> ИНТЕЛЛЕКТУАЛЬНЫЙ КАРЬЕРНЫЙ АССИСТЕНТ</div>
+          <div class="eyebrow"><span class="eyebrow-line"></span><span id="personalGreeting">ИНТЕЛЛЕКТУАЛЬНЫЙ КАРЬЕРНЫЙ АССИСТЕНТ</span></div>
+          <div class="resume-continue-banner" id="continueSessionBanner" hidden>
+            <div class="continue-copy"><span class="continue-dot"></span><div><strong id="continueSessionTitle">Продолжить прошлый разбор</strong><small id="continueSessionMeta">Нажмите, чтобы вернуться к результатам и вопросам интервью</small></div></div>
+            <button type="button" class="secondary-button" id="continueSessionButton">Открыть разбор →</button>
+          </div>
           <div class="intro-row">
             <div>
               <h1 id="pageTitle">Сильное резюме.<br><span>Уверенное интервью.</span></h1>
@@ -168,6 +172,7 @@
                 <label class="sr-only" for="resumeText">Текст резюме</label>
                 <textarea id="resumeText" maxlength="100000" placeholder="Вставьте резюме: опыт работы, достижения, навыки, образование…" spellcheck="true"></textarea>
                 <div class="field-meta"><span id="resumeSourceLabel">Текст резюме</span><span><b id="resumeCharCount">0</b> симв. <span class="meta-divider">·</span> <b id="resumeWordCount">0</b> слов</span></div>
+                <div class="resume-quality-bar" id="resumeQualityBar"><span id="resumeMetricsCount">Цифры и метрики: 0</span><span class="meta-divider">·</span><span id="resumeVerbHint">Добавьте конкретные результаты (%, ₸, сроки)</span></div>
                 <div class="resume-completeness" id="resumeCompleteness" hidden><div class="completeness-copy"><strong>Полнота структуры</strong><span id="resumeCompletenessValue">0 из 5 разделов</span></div><div class="completeness-track" role="progressbar" aria-label="Полнота структуры резюме" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0"><span id="resumeCompletenessBar"></span></div><small id="resumeCompletenessNote">Автоматическая проверка структуры, не оценка содержания.</small></div>
               </div>
               <div class="tab-panel file-panel" id="filePanel" role="tabpanel" aria-labelledby="fileTab" hidden>
@@ -184,7 +189,18 @@
             </section>
 
             <section class="panel input-panel job-panel" aria-labelledby="jobHeading">
-              <div class="panel-heading"><div class="panel-icon job-icon"><svg class="icon"><use href="#i-briefcase"/></svg></div><div><h3 id="jobHeading">Описание вакансии</h3><p>Текст, под который адаптируем отклик</p></div><span class="required-tag">ОБЯЗАТЕЛЬНО</span></div>
+              <div class="panel-heading"><div class="panel-icon job-icon"><svg class="icon"><use href="#i-briefcase"/></svg></div><div><h3 id="jobHeading">Описание вакансии</h3><p>Вставьте текст или загрузите с HeadHunter (hh.kz)</p></div><span class="required-tag">ОБЯЗАТЕЛЬНО</span></div>
+              <div class="hh-import-bar">
+                <input id="hhUrlInput" type="text" maxlength="400" placeholder="Ссылка hh.kz/vacancy/... или название (например, Frontend Kaspi)">
+                <button type="button" class="secondary-button" id="hhImportButton">Загрузить с hh.kz</button>
+              </div>
+              <div class="hh-quick-tags" aria-label="Быстрый поиск реальных вакансий Казахстана">
+                <span>Казахстан:</span>
+                <button type="button" class="hh-tag-btn" data-hh-query="Frontend Kaspi">Kaspi.kz · Frontend</button>
+                <button type="button" class="hh-tag-btn" data-hh-query="Аналитик Kolesa">Kolesa · Аналитик</button>
+                <button type="button" class="hh-tag-btn" data-hh-query="DevOps Freedom">Freedom · DevOps</button>
+                <button type="button" class="hh-tag-btn" data-hh-query="Python Halyk">Halyk · Python</button>
+              </div>
               <label class="sr-only" for="jobText">Текст вакансии</label>
               <textarea id="jobText" class="job-textarea" maxlength="100000" placeholder="Вставьте описание вакансии: задачи, требования и пожелания к кандидату…" spellcheck="true"></textarea>
               <div class="field-meta"><span>Текст вакансии</span><span><b id="jobCharCount">0</b> симв. <span class="meta-divider">·</span> <b id="jobWordCount">0</b> слов</span></div>
@@ -242,7 +258,24 @@
               <div class="versions-heading"><div><span class="panel-kicker">ВЕРСИИ РЕЗЮМЕ</span><h3 id="resumeVersionsHeading">Сравните изменения и Match Score</h3><p>Исходный анализ и каждый Re-score сохраняются отдельно для этой вакансии.</p></div><button class="secondary-button" id="saveResumeVersionButton" type="button">Сохранить текущую версию</button></div>
               <div class="versions-controls"><label>От версии<select id="resumeVersionFrom" aria-label="Сравнивать от версии"></select></label><span class="versions-arrow">→</span><label>К версии<select id="resumeVersionTo" aria-label="Сравнивать с версией"></select></label><button class="secondary-button" id="compareResumeVersionsButton" type="button">Сравнить</button></div>
               <p class="versions-status" id="resumeVersionsStatus" role="status" aria-live="polite"></p><div class="version-diff-output" id="resumeVersionDiffOutput"></div>
-            </article>            <article class="panel resume-editor-panel"><div class="resume-editor-heading"><div><span class="panel-kicker">ПРАКТИЧЕСКИЙ РЕДАКТОР</span><h3>Интерактивный редактор резюме</h3><p>Внесите только точные и подтверждаемые изменения, затем пересчитайте совпадение.</p></div><span class="editor-live-mark"><span></span>ГОТОВО К ПРАВКАМ</span></div><label class="sr-only" for="resumeEditor">Редактируемый текст резюме</label><textarea id="resumeEditor" maxlength="100000" rows="12" placeholder="Текст резюме появится после анализа…" spellcheck="true"></textarea><div class="resume-editor-footer"><span id="rescoreStatus" role="status" aria-live="polite">Скор обновится после пересчёта.</span><button class="primary-button rescore-button" id="rescoreButton" type="button"><svg class="icon"><use href="#i-spark"/></svg><span>Пересчитать соответствие (Re-score)</span></button></div></article>
+            </article>            <article class="panel resume-editor-panel"><div class="resume-editor-heading"><div><span class="panel-kicker">ПРАКТИЧЕСКИЙ РЕДАКТОР</span><h3>Интерактивный редактор резюме</h3><p>Нажимайте на навыки со знаком «+» или кнопки «Вставить в резюме» выше — либо правьте текст вручную и пересчитывайте балл.</p></div><span class="editor-live-mark"><span></span>ГОТОВО К ПРАВКАМ</span></div><label class="sr-only" for="resumeEditor">Редактируемый текст резюме</label><textarea id="resumeEditor" maxlength="100000" rows="12" placeholder="Текст резюме появится после анализа…" spellcheck="true"></textarea><div class="resume-editor-footer"><span id="rescoreStatus" role="status" aria-live="polite">Скор обновится после пересчёта.</span><button class="primary-button rescore-button" id="rescoreButton" type="button"><svg class="icon"><use href="#i-spark"/></svg><span>Пересчитать соответствие (Re-score)</span></button></div></article>
+
+            <article class="panel a4-preview-panel" id="a4PreviewPanel">
+              <div class="a4-preview-toolbar">
+                <div>
+                  <span class="panel-kicker">ВИЗУАЛЬНЫЙ ДОКУМЕНТ А4</span>
+                  <h3>Предпросмотр готового резюме</h3>
+                </div>
+                <div class="a4-template-switcher" role="group" aria-label="Шаблон оформления резюме">
+                  <button type="button" class="a4-tpl-btn active" data-a4-template="harvard">Harvard Classic</button>
+                  <button type="button" class="a4-tpl-btn" data-a4-template="tech">Modern Tech</button>
+                  <button type="button" class="a4-tpl-btn" data-a4-template="minimal">Minimal Executive</button>
+                </div>
+              </div>
+              <div class="a4-sheet-wrap">
+                <div class="a4-sheet" id="a4Sheet" data-template="harvard"></div>
+              </div>
+            </article>
           </div>
 
           <div class="result-panel" id="coverPanel" role="tabpanel" aria-labelledby="coverTab" hidden><article class="panel cover-panel"><div class="cover-heading"><div class="panel-icon cover-icon"><svg class="icon"><use href="#i-file"/></svg></div><div><span class="panel-kicker">ПЕРСОНАЛЬНЫЙ ОТКЛИК</span><h3>Генератор сопроводительного письма</h3><p>Подстройте тон под компанию, затем отредактируйте письмо перед отправкой.</p></div><button class="secondary-button copy-all-button" id="copyCoverButton" type="button"><svg class="icon"><use href="#i-copy"/></svg>Скопировать письмо</button></div><div class="cover-generator-controls"><label class="cover-tone-field" for="coverToneSelect"><span>Тон и стиль</span><select id="coverToneSelect"><option value="corporate">Строгий и профессиональный (Corporate)</option><option value="confident">Уверенный и результативный (Confident / Impact-driven)</option><option value="startup">Дружелюбный и стартаперский (Startup / Casual)</option><option value="elevator">Короткий и прямой (Elevator Pitch)</option></select></label><button class="primary-button generate-cover-button" id="generateCoverButton" type="button"><svg class="icon"><use href="#i-spark"/></svg><span>Сгенерировать сопроводительное письмо</span></button></div><p class="cover-generator-status" id="coverGeneratorStatus" role="status" aria-live="polite"></p><label class="sr-only" for="coverLetterEditor">Текст сопроводительного письма</label><textarea class="cover-letter-editor" id="coverLetterEditor" rows="14" maxlength="10000" spellcheck="true" placeholder="Ваше письмо появится после анализа резюме."></textarea><div class="cover-letter-print" id="coverLetterPrintText"></div><div class="cover-footer"><span><svg class="icon"><use href="#i-spark"/></svg>Используйте только достоверные факты</span><span>Проверьте детали перед отправкой</span></div></article></div>
@@ -270,7 +303,13 @@
         <article class="resume-print-sheet" id="resumePrintSheet" aria-hidden="true"><div class="resume-print-brand"><span class="resume-print-mark">D</span><span>DocuMentor AI</span></div><span class="resume-print-kicker">РЕЗЮМЕ</span><h1>Профессиональный профиль</h1><pre id="resumePrintText"></pre></article>
 
         <div class="skeleton-section" id="loadingState" aria-live="polite" hidden>
-          <div class="section-heading-row"><div><span class="step-label">АНАЛИЗ</span><h2>Внимательно изучаем ваш опыт</h2></div><span class="loading-label"><span class="spinner"></span>Обычно это занимает до минуты</span></div>
+          <div class="section-heading-row"><div><span class="step-label">АНАЛИЗ</span><h2>Внимательно изучаем ваш опыт</h2></div><span class="loading-label"><span class="spinner"></span><span id="loadingStepHeadline">Извлекаем структуру резюме…</span></span></div>
+          <ol class="ai-live-steps" id="aiLiveSteps">
+            <li class="is-active" data-ai-step="0"><span>1</span>Извлекаем опыт, ключевые навыки и метрики из резюме</li>
+            <li data-ai-step="1"><span>2</span>Сопоставляем с требованиями вакансии и ATS-фильтрами</li>
+            <li data-ai-step="2"><span>3</span>Рассчитываем рыночную вилку зарплаты по Казахстану</li>
+            <li data-ai-step="3"><span>4</span>Формируем сопроводительное письмо и вопросы интервью</li>
+          </ol>
           <div class="skeleton-grid"><div class="skeleton-card"><span class="skeleton-line short"></span><span class="skeleton-circle"></span><span class="skeleton-line medium"></span></div><div class="skeleton-card"><span class="skeleton-line short"></span><span class="skeleton-line wide"></span><span class="skeleton-chips"><i></i><i></i><i></i><i></i></span><span class="skeleton-chips"><i></i><i></i></span></div></div>
           <div class="skeleton-card skeleton-bottom"><span class="skeleton-line short"></span><span class="skeleton-line wide"></span><span class="skeleton-line wide"></span></div>
         </div>
