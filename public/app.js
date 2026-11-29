@@ -1871,6 +1871,9 @@
     els.voiceAnswerButton.setAttribute("aria-label", "Ответить голосом");
   }
 
+  let activeMediaRecorder = null;
+  let activeMediaStream = null;
+
   function stopVoiceInput() {
     const recognition = activeRecognition;
     activeRecognition = null;
@@ -1879,6 +1882,13 @@
       recognition.onerror = null;
       recognition.onresult = null;
       try { recognition.abort(); } catch {}
+    }
+    if (activeMediaRecorder && activeMediaRecorder.state === "recording") {
+      try { activeMediaRecorder.stop(); } catch {}
+    }
+    if (activeMediaStream) {
+      activeMediaStream.getTracks().forEach((t) => t.stop());
+      activeMediaStream = null;
     }
     resetVoiceButton();
   }
@@ -1897,53 +1907,64 @@
   }
 
   function initVoiceInput() {
-    const SpeechRecognitionConstructor = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognitionConstructor) { els.voiceAnswerButton.hidden = true; return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { els.voiceAnswerButton.hidden = true; return; }
+    }
     els.voiceAnswerButton.hidden = false;
-    els.voiceAnswerButton.addEventListener("click", () => {
-      if (activeRecognition) { stopVoiceInput(); return; }
-      let recognition;
-      try { recognition = new SpeechRecognitionConstructor(); }
-      catch { showToast("Не удалось запустить распознавание. Обновите страницу или попробуйте Chrome/Edge.", "warning"); return; }
-      activeRecognition = recognition;
-      recognition.lang = ({ ru: "ru-RU", en: "en-US", kk: "kk-KZ" })[currentContext.language] || "ru-RU";
-      recognition.continuous = false;
-      recognition.interimResults = true;
-      recognition.maxAlternatives = 1;
-      const base = els.chatAnswer.value.trim();
-      let finalTranscript = "";
-      recognition.onstart = () => {
+    els.voiceAnswerButton.addEventListener("click", async () => {
+      if (activeMediaRecorder && activeMediaRecorder.state === "recording") {
+        activeMediaRecorder.stop();
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia) {
+        showToast("Микрофон недоступен в этом браузере.", "warning");
+        return;
+      }
+      try {
+        activeMediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "";
+        const recorder = mimeType ? new MediaRecorder(activeMediaStream, { mimeType }) : new MediaRecorder(activeMediaStream);
+        activeMediaRecorder = recorder;
+        const chunks = [];
         els.voiceAnswerButton.classList.add("recording");
-        els.voiceAnswerButton.querySelector("span").textContent = "Слушаю…";
+        els.voiceAnswerButton.querySelector("span").textContent = "Стоп запись…";
         els.voiceAnswerButton.setAttribute("aria-label", "Остановить запись голоса");
-      };
-      recognition.onresult = (event) => {
-        let interim = "";
-        for (let index = event.resultIndex; index < event.results.length; index += 1) {
-          const fragment = event.results[index][0]?.transcript || "";
-          if (event.results[index].isFinal) finalTranscript += fragment;
-          else interim += fragment;
-        }
-        const spoken = `${finalTranscript}${interim}`.trim();
-        els.chatAnswer.value = [base, spoken].filter(Boolean).join(`${base ? " " : ""}`);
-        els.chatAnswer.dispatchEvent(new Event("input", { bubbles: true }));
-      };
-      recognition.onerror = (event) => {
-        if (activeRecognition !== recognition) return;
-        activeRecognition = null;
+        recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+        recorder.onstop = async () => {
+          activeMediaStream?.getTracks().forEach((t) => t.stop());
+          activeMediaStream = null;
+          activeMediaRecorder = null;
+          if (!chunks.length) { resetVoiceButton(); return; }
+          els.voiceAnswerButton.querySelector("span").textContent = "Распознаём…";
+          els.voiceAnswerButton.disabled = true;
+          try {
+            const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+            const fd = new FormData();
+            fd.append("audio", blob, "speech.webm");
+            fd.append("language", currentContext.language || "ru");
+            const res = await fetch("/api/transcribe", { method: "POST", body: fd });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || "Ошибка распознавания речи.");
+            if (data.text) {
+              const base = els.chatAnswer.value.trim();
+              els.chatAnswer.value = [base, data.text].filter(Boolean).join(" ");
+              els.chatAnswer.dispatchEvent(new Event("input", { bubbles: true }));
+              showToast("Речь распознана нейросетью Whisper ✓");
+            } else {
+              showToast("Речь не обнаружена. Попробуйте сказать чуть громче.", "warning");
+            }
+          } catch (err) {
+            showToast(err.message || "Не удалось распознать голос.", "warning");
+          } finally {
+            els.voiceAnswerButton.disabled = false;
+            resetVoiceButton();
+          }
+        };
+        recorder.start();
+      } catch {
         resetVoiceButton();
-        if (event.error !== "aborted") showToast(voiceRecognitionError(event.error), "warning");
-      };
-      recognition.onend = () => {
-        if (activeRecognition === recognition) activeRecognition = null;
-        resetVoiceButton();
-      };
-      try { recognition.start(); }
-      catch (error) {
-        activeRecognition = null;
-        resetVoiceButton();
-        const message = !window.isSecureContext ? "Голосовой ввод работает только на localhost или защищённом HTTPS-сайте." : error?.name === "InvalidStateError" ? "Распознавание уже запущено. Подождите пару секунд и попробуйте снова." : "Не удалось запустить микрофон. Проверьте разрешение браузера и выбранное устройство.";
-        showToast(message, "warning");
+        showToast("Разрешите доступ к микрофону в настройках браузера (значок слева от адресной строки).", "warning");
       }
     });
   }

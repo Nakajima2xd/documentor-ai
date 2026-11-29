@@ -13,6 +13,7 @@ import { promisify } from "node:util";
 import { deflateRawSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
+import { MsEdgeTTS, OUTPUT_FORMAT } from "msedge-tts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -1701,6 +1702,74 @@ app.post("/api/import-vacancy", async (req, res) => {
     url: "https://hh.kz",
     job_text: matchedPreset.job_text
   });
+});
+
+const audioUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 12 * 1024 * 1024, files: 1, fields: 4 }
+});
+
+app.post("/api/tts", async (req, res) => {
+  const text = cleanText(req.body?.text, 1200);
+  const voiceKey = String(req.body?.voice || "female").toLowerCase();
+  const lang = String(req.body?.language || "ru").toLowerCase();
+  if (!text) return res.status(400).json({ error: "Нет текста для озвучки." });
+  const voiceMap = {
+    ru: voiceKey === "male" ? "ru-RU-DmitryNeural" : "ru-RU-SvetlanaNeural",
+    en: voiceKey === "male" ? "en-US-AndrewMultilingualNeural" : "en-US-AvaMultilingualNeural",
+    kk: "kk-KZ-AigulNeural"
+  };
+  const voiceName = voiceMap[lang] || voiceMap.ru;
+  const tts = new MsEdgeTTS();
+  try {
+    await tts.setMetadata(voiceName, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+    const { audioStream } = tts.toStream(text);
+    const chunks = [];
+    for await (const chunk of audioStream) chunks.push(chunk);
+    const buffer = Buffer.concat(chunks);
+    try { tts.close(); } catch {}
+    if (!buffer.length) throw new Error("Empty audio buffer");
+    res.set({
+      "Content-Type": "audio/mpeg",
+      "Content-Length": String(buffer.length),
+      "Cache-Control": "public, max-age=3600"
+    });
+    return res.send(buffer);
+  } catch (error) {
+    try { tts.close(); } catch {}
+    console.warn("Neural TTS error:", error.message);
+    return res.status(502).json({ error: "Не удалось синтезировать голос." });
+  }
+});
+
+app.post("/api/transcribe", audioUpload.single("audio"), async (req, res) => {
+  const file = req.file;
+  if (!file || !file.buffer?.length) return res.status(400).json({ error: "Аудиозапись не получена." });
+  const groqKey = (process.env.GROQ_API_KEY || "").trim();
+  if (!groqKey) return res.status(503).json({ error: "Ключ распознавания речи не настроен." });
+  const lang = ALLOWED_LANGUAGES.has(req.body?.language) ? req.body.language : "ru";
+  try {
+    const form = new FormData();
+    const ext = file.mimetype?.includes("mp4") ? "m4a" : file.mimetype?.includes("ogg") ? "ogg" : file.mimetype?.includes("wav") ? "wav" : "webm";
+    const blob = new Blob([file.buffer], { type: file.mimetype || "audio/webm" });
+    form.append("file", blob, `speech.${ext}`);
+    form.append("model", "whisper-large-v3-turbo");
+    form.append("language", lang);
+    form.append("response_format", "json");
+    const response = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${groqKey}` },
+      body: form,
+      signal: AbortSignal.timeout(15000)
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data?.error?.message || `HTTP ${response.status}`);
+    const transcript = cleanText(data.text, 6000);
+    return res.json({ text: transcript });
+  } catch (error) {
+    console.warn("Whisper transcription error:", error.message);
+    return res.status(502).json({ error: "Не удалось распознать речь. Попробуйте сказать чуть громче." });
+  }
 });
 
 app.all("/api/*", (_req, res) => res.status(404).json({ error: "Метод API не найден." }));

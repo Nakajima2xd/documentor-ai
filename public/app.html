@@ -1363,7 +1363,20 @@
         setTimeout(() => { span.textContent = "Копировать"; }, 1800);
       });
 
-      // Flashcards & TTS voice reader
+      // Flashcards & Neural HD TTS voice reader + MediaRecorder Groq Whisper voice dictation
+      let currentAudio = null;
+      const speakBtn = document.getElementById("mSpeakQuestionBtn");
+      function stopNeuralAudio() {
+        if (currentAudio) {
+          try { currentAudio.pause(); } catch {}
+          currentAudio = null;
+        }
+        if (speakBtn) {
+          const span = speakBtn.querySelector("span");
+          if (span) span.textContent = "Озвучить";
+        }
+      }
+
       function renderCard() {
         const item = CARDS[activeCard] || CARDS[0];
         document.getElementById("mCardIndex").textContent = `${activeCard + 1} / ${CARDS.length}`;
@@ -1371,39 +1384,135 @@
         document.getElementById("mCardText").textContent = cardFlipped ? item.a : item.q;
       }
       document.getElementById("mFlashcard").addEventListener("click", () => { haptic(12); cardFlipped = !cardFlipped; renderCard(); });
-      document.getElementById("mPrevCard").addEventListener("click", () => { activeCard = (activeCard - 1 + CARDS.length) % CARDS.length; cardFlipped = false; renderCard(); document.getElementById("mActiveQuestion").textContent = CARDS[activeCard].q; });
-      document.getElementById("mNextCard").addEventListener("click", () => { activeCard = (activeCard + 1) % CARDS.length; cardFlipped = false; renderCard(); document.getElementById("mActiveQuestion").textContent = CARDS[activeCard].q; });
-      document.getElementById("mSpeakQuestionBtn").addEventListener("click", () => {
-        if (!("speechSynthesis" in window)) return;
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance((CARDS[activeCard] || CARDS[0]).q);
-        u.lang = "ru-RU";
-        window.speechSynthesis.speak(u);
+      document.getElementById("mPrevCard").addEventListener("click", () => { stopNeuralAudio(); activeCard = (activeCard - 1 + CARDS.length) % CARDS.length; cardFlipped = false; renderCard(); document.getElementById("mActiveQuestion").textContent = CARDS[activeCard].q; });
+      document.getElementById("mNextCard").addEventListener("click", () => { stopNeuralAudio(); activeCard = (activeCard + 1) % CARDS.length; cardFlipped = false; renderCard(); document.getElementById("mActiveQuestion").textContent = CARDS[activeCard].q; });
+
+      speakBtn.addEventListener("click", async () => {
+        if (currentAudio) { stopNeuralAudio(); return; }
+        const item = CARDS[activeCard] || CARDS[0];
+        const textToSpeak = cardFlipped ? item.a : item.q;
+        const span = speakBtn.querySelector("span");
+        if (span) span.textContent = "Голос ИИ…";
+        try {
+          const res = await fetch("/api/tts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: textToSpeak, language: document.getElementById("mLang")?.value || "ru", voice: "female" })
+          });
+          if (!res.ok) throw new Error("TTS unavailable");
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          const audio = new Audio(url);
+          currentAudio = audio;
+          if (span) span.textContent = "Стоп";
+          audio.onended = () => { URL.revokeObjectURL(url); stopNeuralAudio(); };
+          audio.onerror = () => { URL.revokeObjectURL(url); stopNeuralAudio(); };
+          await audio.play();
+        } catch {
+          stopNeuralAudio();
+          if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(textToSpeak);
+            u.lang = "ru-RU";
+            window.speechSynthesis.speak(u);
+          }
+        }
       });
 
-      // Voice dictation (Web Speech API)
+      // Voice dictation via MediaRecorder + Groq Whisper Large v3 (works in ALL browsers)
       const voiceBtn = document.getElementById("mVoiceInputBtn");
       const voiceLabel = document.getElementById("mVoiceLabel");
-      let recognition = null;
-      voiceBtn.addEventListener("click", () => {
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) {
-          document.getElementById("mChatStatus").textContent = "Голосовой ввод не поддерживается браузером";
+      const chatStatus = document.getElementById("mChatStatus");
+      let mediaRecorder = null;
+      let audioChunks = [];
+      let recordStream = null;
+      let recordTimer = null;
+      let recordSeconds = 0;
+
+      function stopRecordingUI() {
+        if (recordTimer) { clearInterval(recordTimer); recordTimer = null; }
+        voiceBtn.style.borderColor = "";
+        voiceBtn.style.background = "";
+        voiceLabel.textContent = "Голосом";
+      }
+
+      voiceBtn.addEventListener("click", async () => {
+        haptic(14);
+        if (mediaRecorder && mediaRecorder.state === "recording") {
+          mediaRecorder.stop();
           return;
         }
-        if (recognition) { recognition.stop(); recognition = null; voiceLabel.textContent = "Голосом"; return; }
-        recognition = new SR();
-        recognition.lang = "ru-RU";
-        recognition.interimResults = false;
-        voiceLabel.textContent = "Слушаю…";
-        recognition.onresult = (e) => {
-          const transcript = e.results?.[0]?.[0]?.transcript || "";
-          const box = document.getElementById("mAnswerInput");
-          box.value = box.value ? `${box.value} ${transcript}` : transcript;
-        };
-        recognition.onend = () => { recognition = null; voiceLabel.textContent = "Голосом"; };
-        recognition.onerror = () => { recognition = null; voiceLabel.textContent = "Голосом"; };
-        recognition.start();
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          chatStatus.style.color = "var(--rose)";
+          chatStatus.textContent = "Микрофон недоступен в этом браузере";
+          return;
+        }
+        try {
+          recordStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+            ? "audio/webm;codecs=opus"
+            : MediaRecorder.isTypeSupported("audio/mp4")
+              ? "audio/mp4"
+              : "";
+          mediaRecorder = mimeType ? new MediaRecorder(recordStream, { mimeType }) : new MediaRecorder(recordStream);
+          audioChunks = [];
+          recordSeconds = 0;
+          voiceBtn.style.borderColor = "var(--rose)";
+          voiceBtn.style.background = "rgba(244, 63, 94, 0.18)";
+          voiceLabel.textContent = "Стоп (0:00)";
+          chatStatus.style.color = "var(--gold)";
+          chatStatus.textContent = "Идёт запись голоса — говорите в микрофон…";
+          recordTimer = setInterval(() => {
+            recordSeconds += 1;
+            const s = String(recordSeconds % 60).padStart(2, "0");
+            voiceLabel.textContent = `Стоп (0:${s})`;
+            if (recordSeconds >= 90 && mediaRecorder?.state === "recording") mediaRecorder.stop();
+          }, 1000);
+
+          mediaRecorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) audioChunks.push(e.data);
+          };
+          mediaRecorder.onstop = async () => {
+            stopRecordingUI();
+            recordStream?.getTracks().forEach((t) => t.stop());
+            recordStream = null;
+            if (!audioChunks.length) return;
+            const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+            voiceBtn.disabled = true;
+            voiceLabel.textContent = "ИИ слушает…";
+            chatStatus.style.color = "var(--gold)";
+            chatStatus.textContent = "Нейросеть Whisper распознаёт вашу речь…";
+            try {
+              const fd = new FormData();
+              fd.append("audio", blob, "voice.webm");
+              fd.append("language", document.getElementById("mLang")?.value || "ru");
+              const res = await fetch("/api/transcribe", { method: "POST", body: fd });
+              const data = await res.json();
+              if (!res.ok) throw new Error(data.error || "Ошибка распознавания");
+              if (data.text) {
+                const box = document.getElementById("mAnswerInput");
+                box.value = box.value.trim() ? `${box.value.trim()} ${data.text}` : data.text;
+                box.focus();
+                chatStatus.style.color = "var(--emerald)";
+                chatStatus.textContent = "Речь успешно распознана ✓";
+              } else {
+                chatStatus.style.color = "var(--amber)";
+                chatStatus.textContent = "Речь не услышана — попробуйте чуть громче";
+              }
+            } catch (err) {
+              chatStatus.style.color = "var(--rose)";
+              chatStatus.textContent = err.message || "Не удалось распознать запись";
+            } finally {
+              voiceBtn.disabled = false;
+              voiceLabel.textContent = "Голосом";
+            }
+          };
+          mediaRecorder.start();
+        } catch (err) {
+          stopRecordingUI();
+          chatStatus.style.color = "var(--rose)";
+          chatStatus.textContent = "Разрешите доступ к микрофону в браузере (значок замка слева от адреса)";
+        }
       });
 
       // Interview Chat Evaluation
