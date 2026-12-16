@@ -34,6 +34,11 @@
       title: "Калькулятор и сравнение офферов по зарплате в тенге | DocuMentor AI",
       description: "Сопоставьте предложения о работе по зарплате в тенге, графику, задачам и бонусам с настраиваемой матрицей приоритетов."
     },
+    agents: {
+      path: "/agents",
+      title: "ИИ-агенты и автономный AI Command Center | DocuMentor AI",
+      description: "Автономный цифровой офис DocuMentor AI: 8 карьерных и 5 операционных агентов, центр подтверждений, лента событий в реальном времени и уведомления."
+    },
     mobile: {
       path: "/mobile",
       title: "Мобильное приложение и QR-доступ для iOS и Android | DocuMentor AI",
@@ -940,9 +945,10 @@
     const initialEntry = history[0];
     if (initialEntry?.result) {
       currentHistoryEntryId = initialEntry.id;
-      renderResult(initialEntry.result, { baselineMatchScore: initialEntry.baselineMatchScore, keepScroll: true });
+      renderResult(initialEntry.result, { baselineMatchScore: initialEntry.baselineMatchScore, keepScroll: true, keepView: true });
       populateStarterInterviewDemo();
     }
+    window.dispatchEvent(new CustomEvent("dm:auth-change", { detail: { user: authUser } }));
   }
 
   function setAccountAuthTab(tabName) {
@@ -2431,6 +2437,7 @@
     const hash = String(window.location.hash || "").toLowerCase();
     if (hash === "#applications") return "tracker";
     if (hash === "#offercomparison") return "offers";
+    if (hash === "#agents") return "agents";
     if (hash === "#analyzer" || hash === "#workspaceheading" || hash === "#results") return "analyze";
     if (hash === "#interviewpanel") return "interview";
     const path = String(window.location.pathname || "/").toLowerCase().replace(/\/+$/, "") || "/";
@@ -2512,6 +2519,7 @@
     if (scrollTop && routeChanged) {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
+    window.dispatchEvent(new CustomEvent("dm:route-change", { detail: { route: targetKey } }));
   }
 
   function updateBuilderLivePreview() {

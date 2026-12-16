@@ -15,6 +15,7 @@ import { deflateRawSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import { MsEdgeTTS, OUTPUT_FORMAT } from "msedge-tts";
+import { createAgentSystem } from "./src/agents/index.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -23,8 +24,8 @@ const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
 const MAX_TEXT_LENGTH = 100_000;
 const USERS_DIRECTORY = path.join(__dirname, "data");
-const USERS_FILE = path.join(USERS_DIRECTORY, "users.json");
-const DATABASE_FILE = path.join(USERS_DIRECTORY, "documentor.sqlite");
+const USERS_FILE = process.env.USERS_FILE ? path.resolve(process.env.USERS_FILE) : path.join(USERS_DIRECTORY, "users.json");
+const DATABASE_FILE = process.env.DATABASE_FILE ? path.resolve(process.env.DATABASE_FILE) : path.join(USERS_DIRECTORY, "documentor.sqlite");
 let database;
 const SESSION_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000;
 const RESET_CODE_TTL_MS = 15 * 60 * 1000;
@@ -73,6 +74,7 @@ app.use((req, res, next) => {
     "/interview.html": "/interview",
     "/tracker.html": "/tracker",
     "/offers.html": "/offers",
+    "/agents.html": "/agents",
     "/mobile.html": "/mobile",
     "/app/": "/app",
     "/app.html": "/app",
@@ -153,7 +155,8 @@ function apiError(status, message) {
 }
 
 async function ensureUsersFile() {
-  await mkdir(USERS_DIRECTORY, { recursive: true });
+  await mkdir(path.dirname(DATABASE_FILE), { recursive: true });
+  await mkdir(path.dirname(USERS_FILE), { recursive: true });
   if (!database) {
     database = new DatabaseSync(DATABASE_FILE);
     database.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE COLLATE NOCASE, data_json TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
@@ -184,16 +187,49 @@ async function ensureUsersFile() {
 
 async function readUsers() {
   await ensureUsersFile();
-  return { users: database.prepare("SELECT data_json FROM users ORDER BY created_at").all().map((row) => JSON.parse(row.data_json)) };
+  return {
+    users: database.prepare("SELECT data_json, role, timezone FROM users ORDER BY created_at").all().map((row) => {
+      const parsed = JSON.parse(row.data_json);
+      if (row.role === "admin" && parsed.role !== "admin") parsed.role = "admin";
+      if (row.timezone && !parsed.timezone) parsed.timezone = row.timezone;
+      return parsed;
+    })
+  };
+}
+
+function resolveAccountRole(user) {
+  const adminEmails = new Set(
+    String(process.env.ADMIN_EMAILS || "").split(",").map((e) => normalizeIdentifier(e)).filter(Boolean)
+  );
+  if (adminEmails.has(normalizeIdentifier(user?.email)) || user?.role === "admin") return "admin";
+  return "user";
 }
 
 async function writeUsers(data) {
   await ensureUsersFile();
-  const upsert = database.prepare("INSERT INTO users (id, email, data_json, created_at, updated_at) VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP) ON CONFLICT(id) DO UPDATE SET email=excluded.email, data_json=excluded.data_json, updated_at=CURRENT_TIMESTAMP");
+  const upsert = database.prepare(`
+    INSERT INTO users (id, email, data_json, role, timezone, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+    ON CONFLICT(id) DO UPDATE SET
+      email=excluded.email,
+      data_json=excluded.data_json,
+      role=excluded.role,
+      timezone=excluded.timezone,
+      updated_at=CURRENT_TIMESTAMP
+  `);
   const keep = new Set(data.users.map((user) => user.id));
   database.exec("BEGIN IMMEDIATE");
   try {
-    for (const user of data.users) upsert.run(user.id, user.email, JSON.stringify(user), user.created_at || new Date().toISOString());
+    for (const user of data.users) {
+      upsert.run(
+        user.id,
+        user.email,
+        JSON.stringify(user),
+        resolveAccountRole(user),
+        user.timezone || "Asia/Almaty",
+        user.created_at || new Date().toISOString()
+      );
+    }
     if (keep.size) database.prepare(`DELETE FROM users WHERE id NOT IN (${[...keep].map(() => "?").join(",")})`).run(...keep);
     else database.exec("DELETE FROM users");
     database.exec("COMMIT");
@@ -286,7 +322,8 @@ function profileChoice(value, allowed) {
 }
 function publicUser(user) {
   return {
-    id: user.id, name: user.name, email: user.email, target_role: user.target_role || "",
+    id: user.id, name: user.name, email: user.email, role: resolveAccountRole(user),
+    timezone: user.timezone || "Asia/Almaty", target_role: user.target_role || "",
     location: user.location || "", work_mode: user.work_mode || "", employment_type: user.employment_type || "",
     desired_level: user.desired_level || "", salary_expectation_kzt: user.salary_expectation_kzt || "",
     avatar_data: user.avatar_data || "", created_at: user.created_at, last_login_at: user.last_login_at || user.created_at
@@ -311,6 +348,15 @@ function bearerToken(req) {
   return match?.[1] || "";
 }
 
+async function authenticateToken(token) {
+  if (!token || typeof token !== "string") return null;
+  const data = await readUsers();
+  const tokenHash = hashSessionToken(token);
+  const user = data.users.find((candidate) => (candidate.sessions || []).some((session) => session.token_hash === tokenHash && Date.parse(session.expires_at) > Date.now()));
+  if (!user) return null;
+  return { ...user, role: resolveAccountRole(user), timezone: user.timezone || "Asia/Almaty" };
+}
+
 const requireAccount = asyncRoute(async (req, _res, next) => {
   const token = bearerToken(req);
   if (!token) throw apiError(401, "Войдите в аккаунт, чтобы продолжить.");
@@ -318,7 +364,7 @@ const requireAccount = asyncRoute(async (req, _res, next) => {
   const tokenHash = hashSessionToken(token);
   const user = data.users.find((candidate) => (candidate.sessions || []).some((session) => session.token_hash === tokenHash && Date.parse(session.expires_at) > Date.now()));
   if (!user) throw apiError(401, "Сессия завершена. Войдите снова.");
-  req.account = user;
+  req.account = { ...user, role: resolveAccountRole(user), timezone: user.timezone || "Asia/Almaty" };
   req.sessionHash = tokenHash;
   next();
 });
@@ -827,7 +873,7 @@ function normalizeAnalysis(value, { resumeText = "", jobText = "", language = "r
   return result;
 }
 
-async function callGemini(prompt) {
+async function callGeminiDetailed(prompt) {
   const provider = (process.env.AI_PROVIDER || (process.env.GROQ_API_KEY ? "groq" : "gemini")).toLowerCase();
   const isGroq = provider === "groq";
   if (!isGroq && provider !== "gemini") throw new Error(`Unsupported AI_PROVIDER: ${provider}`);
@@ -837,7 +883,7 @@ async function callGemini(prompt) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 35_000);
   try {
-      const url = isGroq ? "https://api.groq.com/openai/v1/chat/completions" : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const url = isGroq ? "https://api.groq.com/openai/v1/chat/completions" : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
     const response = await fetch(url, {
       method: "POST",
       headers: isGroq ? { "Content-Type": "application/json", Authorization: `Bearer ${key}` } : { "Content-Type": "application/json", "x-goog-api-key": key },
@@ -862,10 +908,29 @@ async function callGemini(prompt) {
     }
     const text = isGroq ? payload?.choices?.[0]?.message?.content : payload?.candidates?.[0]?.content?.parts?.map((part) => part.text || "").join("");
     if (!text) throw new Error(`${isGroq ? "Groq" : "Gemini"} returned an empty response`);
-    return text;
+    const promptTokens = isGroq ? Number(payload?.usage?.prompt_tokens || 0) : Number(payload?.usageMetadata?.promptTokenCount || 0);
+    const completionTokens = isGroq ? Number(payload?.usage?.completion_tokens || 0) : Number(payload?.usageMetadata?.candidatesTokenCount || 0);
+    const tokensMeasured = promptTokens > 0 || completionTokens > 0;
+    const costUsd = tokensMeasured ? Number(((promptTokens * 0.00000025) + (completionTokens * 0.0000008)).toFixed(6)) : 0;
+    return {
+      text,
+      model,
+      provider,
+      usage: {
+        prompt_tokens: promptTokens,
+        completion_tokens: completionTokens,
+        tokens_measured: tokensMeasured,
+        cost_usd: costUsd
+      }
+    };
   } finally {
     clearTimeout(timer);
   }
+}
+
+async function callGemini(prompt) {
+  const out = await callGeminiDetailed(prompt);
+  return out.text;
 }
 
 function normalizeCandidatePreferences(value) {
@@ -2005,6 +2070,11 @@ const SITE_PAGES = {
     title: "Калькулятор и сравнение офферов по зарплате в тенге | DocuMentor AI",
     description: "Сопоставьте предложения о работе по зарплате в тенге, графику, задачам и бонусам с настраиваемой матрицей приоритетов."
   },
+  "/agents": {
+    view: "agents",
+    title: "ИИ-агенты и автономный AI Command Center | DocuMentor AI",
+    description: "Автономный цифровой офис DocuMentor AI: 8 карьерных и 5 операционных агентов, центр подтверждений, лента событий в реальном времени и уведомления."
+  },
   "/mobile": {
     view: "mobile",
     title: "Мобильное приложение и QR-доступ для iOS и Android | DocuMentor AI",
@@ -2046,6 +2116,77 @@ function renderSitePage(routePath) {
   }
   return html;
 }
+
+const agentAiCache = new Map();
+const AGENT_AI_CACHE_TTL_MS = 10 * 60 * 1000;
+
+async function runAgentResumeAnalysis({ resumeText, rawResumeText, jobText, rawJobText, language = "ru", strictness = "standard" }) {
+  const rText = cleanText(rawResumeText || resumeText, 24_000);
+  const jText = cleanText(rawJobText || jobText, 24_000);
+  const cacheKey = createHash("sha256").update(`analyze:${language}:${strictness}:${rText}:${jText}`).digest("hex");
+  const cached = agentAiCache.get(cacheKey);
+  if (cached && Date.now() - cached.at < AGENT_AI_CACHE_TTL_MS) {
+    return cached.value;
+  }
+  const hasKey = Boolean(
+    ((process.env.GROQ_API_KEY || "").trim() && process.env.GROQ_API_KEY !== "your_key") ||
+    ((process.env.GEMINI_API_KEY || "").trim() && process.env.GEMINI_API_KEY !== "your_key")
+  );
+  if (hasKey) {
+    try {
+      const prompt = analysisPrompt({ resumeText: rText, jobText: jText, language, strictness, githubProfile: null });
+      const aiRes = await callGeminiDetailed(prompt);
+      const parsed = parseGeminiJson(aiRes.text);
+      const normalized = normalizeAnalysis(parsed, { resumeText: rText, jobText: jText, language, githubProfile: null });
+      const out = { mode: "ai", model: aiRes.model, provider: aiRes.provider, usage: aiRes.usage, result: normalized };
+      if (agentAiCache.size > 200) agentAiCache.clear();
+      agentAiCache.set(cacheKey, { at: Date.now(), value: out });
+      return out;
+    } catch (err) {
+      console.warn("Agent AI analyze fallback:", err?.message);
+    }
+  }
+  const fallback = fallbackAnalysis({ resumeText: rText, jobText: jText, language, githubProfile: null });
+  return { mode: "fallback", model: "local-algorithmic", provider: "local", usage: { prompt_tokens: 0, completion_tokens: 0, tokens_measured: false, cost_usd: 0 }, result: fallback };
+}
+
+async function runAgentCoverLetter({ resumeText, jobText, tone = "confident", language = "ru" }) {
+  const rText = cleanText(resumeText, 16_000);
+  const jText = cleanText(jobText, 16_000);
+  const hasKey = Boolean(
+    ((process.env.GROQ_API_KEY || "").trim() && process.env.GROQ_API_KEY !== "your_key") ||
+    ((process.env.GEMINI_API_KEY || "").trim() && process.env.GEMINI_API_KEY !== "your_key")
+  );
+  if (hasKey) {
+    try {
+      const aiRes = await callGeminiDetailed(coverLetterPrompt({ resumeText: rText, jobText: jText, tone, language }));
+      const parsed = parseGeminiJson(aiRes.text);
+      if (typeof parsed?.cover_letter === "string" && parsed.cover_letter.trim()) {
+        return { mode: "ai", model: aiRes.model, provider: aiRes.provider, usage: aiRes.usage, cover_letter: cleanText(parsed.cover_letter, 6000) };
+      }
+    } catch {}
+  }
+  const fb = fallbackCoverLetter({ resumeText: rText, jobText: jText, tone, language });
+  return {
+    mode: "fallback",
+    model: "local-algorithmic",
+    provider: "local",
+    usage: { prompt_tokens: 0, completion_tokens: 0, tokens_measured: false, cost_usd: 0 },
+    cover_letter: typeof fb === "string" ? fb : String(fb?.cover_letter || "")
+  };
+}
+
+const agentSystem = createAgentSystem({
+  db: database,
+  services: {
+    runResumeAnalysis: runAgentResumeAnalysis,
+    generateCoverLetter: runAgentCoverLetter
+  },
+  authenticateToken,
+  startBackgroundLoops: process.env.DISABLE_BACKGROUND_WORKERS !== "1"
+});
+
+app.use(agentSystem.router);
 
 app.all("/api/*", (_req, res) => res.status(404).json({ error: "Метод API не найден." }));
 app.get(Object.keys(SITE_PAGES), (req, res) => res.type("html").send(renderSitePage((req.path || "/").toLowerCase())));
@@ -2099,12 +2240,12 @@ app.use((error, _req, res, _next) => {
   return res.status(500).json({ error: "Внутренняя ошибка сервера." });
 });
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`DocuMentor AI is running at http://localhost:${PORT}`);
   const provider = (process.env.AI_PROVIDER || (process.env.GROQ_API_KEY ? "groq" : "gemini")).toLowerCase();
   console.log(`AI provider: ${provider}; model: ${provider === "groq" ? GROQ_MODEL : GEMINI_MODEL}`);
 
-  // 24/7 Keep-Alive self-ping + cloud ping so Render free instance stays warm
+  // Best-effort keep-alive ping on Render Free (note: Render Free may still sleep or recycle disk)
   const pingTarget = (process.env.RENDER_EXTERNAL_URL || "https://documentor-career-studio.onrender.com").replace(/\/$/, "") + "/api/config";
   setInterval(async () => {
     try {
@@ -2112,3 +2253,15 @@ app.listen(PORT, () => {
     } catch {}
   }, 9 * 60 * 1000).unref();
 });
+
+function gracefulShutdown(signal) {
+  console.log(`Received ${signal}, shutting down gracefully...`);
+  agentSystem.shutdown();
+  server.close(() => {
+    try { database?.close(); } catch {}
+    process.exit(0);
+  });
+  setTimeout(() => process.exit(1), 8000).unref();
+}
+process.on("SIGTERM", () => gracefulShutdown("SIGTERM"));
+process.on("SIGINT", () => gracefulShutdown("SIGINT"));

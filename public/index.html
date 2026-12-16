@@ -84,8 +84,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=20261217d">
-  <script src="/app.js?v=20261217d" defer></script>
+  <link rel="stylesheet" href="/style.css?v=20261217e">
+  <script src="/app.js?v=20261217e" defer></script>
+  <script src="/agents-ui.js?v=20261217e" defer></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -133,6 +134,7 @@
           <a class="site-nav-link" href="/interview" id="navInterview" data-route-link="interview">Интервью <span class="nav-pill-count" id="interviewNavCount">—</span></a>
           <a class="site-nav-link" href="/tracker" id="navApplications" data-route-link="tracker">Отклики <span class="nav-pill-count" id="applicationsNavCount">0</span></a>
           <a class="site-nav-link" href="/offers" id="navOffers" data-route-link="offers">Офферы</a>
+          <a class="site-nav-link" href="/agents" id="navAgents" data-route-link="agents">ИИ-агенты <span class="nav-pill-count" id="agentsNavCount">0</span></a>
           <a class="site-nav-app" href="/mobile" data-route-link="mobile"><svg class="icon"><use href="#i-phone"/></svg><span>iOS / Android</span></a>
         </nav>
 
@@ -814,7 +816,221 @@
           </section>
         </section>
 
-        <!-- 7. MOBILE APP VIEW (/mobile) -->
+        <!-- 7. AUTONOMOUS MULTI-AGENT COMMAND CENTER (/agents) -->
+        <section class="page-view" data-page-view="agents" id="agentsView" aria-labelledby="agentsViewTitle" hidden>
+          <div class="agents-top-bar">
+            <div>
+              <span class="eyebrow"><span class="eyebrow-line"></span><span>АВТОНОМНЫЙ ЦИФРОВОЙ ОФИС · 13 АГЕНТОВ</span></span>
+              <h2 id="agentsViewTitle" data-view-heading="agents">ИИ-агенты · Карьерный офис</h2>
+              <p class="agents-top-copy">Специализированные агенты выполняют поиск вакансий, аудит резюме, подготовку к интервью и контроль откликов в фоне с обязательным подтверждением значимых действий.</p>
+            </div>
+            <div class="agents-top-status">
+              <span class="agents-mode-badge is-prod" id="agentsModeBadge">PRODUCTION РЕЖИМ</span>
+              <span class="agents-conn-pill is-connecting" id="agentsConnPill">Подключение…</span>
+            </div>
+          </div>
+
+          <div class="panel agents-guest-gate" id="agentsGuestGate">
+            <strong>Войдите в аккаунт для запуска автономного ИИ-офиса</strong>
+            <p>Задачи, память агентов, расписания и уведомления изолированы для каждого пользователя.</p>
+            <button type="button" class="primary-button" id="agentsGuestSignInBtn">Войти или открыть демо-аккаунт →</button>
+          </div>
+
+          <div id="agentsWorkspace" hidden>
+            <div class="agents-kpi-grid">
+              <article class="panel agents-kpi-card is-emerald">
+                <span class="kpi-label">Выполнено сегодня</span>
+                <strong class="kpi-num" id="kpiDoneToday">0</strong>
+                <small>Завершённые задачи агентов</small>
+              </article>
+              <article class="panel agents-kpi-card is-indigo">
+                <span class="kpi-label">В работе</span>
+                <strong class="kpi-num" id="kpiInProgress">0</strong>
+                <small>Активные и запланированные</small>
+              </article>
+              <article class="panel agents-kpi-card is-amber">
+                <span class="kpi-label">Ждут решения</span>
+                <strong class="kpi-num" id="kpiWaitingDecision">0</strong>
+                <small>Требуют подтверждения</small>
+              </article>
+            </div>
+
+            <div class="agents-substats">
+              <span>Ошибок: <b id="kpiErrorsCount">0</b></span>
+              <span>Активные автоматизации: <b id="kpiAutomationsCount">0</b></span>
+              <span>Бюджет ИИ сегодня: <b id="kpiBudgetText">0/60</b></span>
+            </div>
+
+            <div class="panel live-activity-banner" id="agentsLiveActivityBar" hidden></div>
+
+            <form class="panel supervisor-launch-bar" id="supervisorLaunchForm">
+              <div class="supervisor-launch-copy">
+                <span class="panel-kicker">AGENT 01 · AI SUPERVISOR</span>
+                <strong>Поручить цель автономной команде</strong>
+                <small>Supervisor свяжет Job Hunter → Resume Analyst → Resume Writer → Interview Coach → Application Manager.</small>
+              </div>
+              <div class="supervisor-launch-fields">
+                <input id="supervisorGoalInput" type="text" maxlength="120" placeholder="Роль или стек (напр. Frontend)" value="Frontend">
+                <input id="supervisorSalaryInput" type="number" min="0" step="50000" placeholder="От ₸" value="700000">
+                <input id="supervisorCityInput" type="text" maxlength="60" placeholder="Город" value="Алматы">
+                <button type="submit" class="primary-button">Запустить Supervisor</button>
+                <button type="button" class="secondary-button" id="supervisorPresetBtn">Пример: от 700к ₸</button>
+              </div>
+            </form>
+
+            <div class="agents-tabs-bar" role="tablist">
+              <button type="button" class="agents-tab active" data-agents-subtab="career">Карьерные агенты (01–08) <span class="tab-badge" id="approvalsPendingCount">0</span></button>
+              <button type="button" class="agents-tab" id="agentsSubTabOps" data-agents-subtab="ops" hidden>AI Command Center (09–13)</button>
+              <button type="button" class="agents-tab" data-agents-subtab="history">Живая лента и История</button>
+              <button type="button" class="agents-tab" data-agents-subtab="notifications">Уведомления <span class="tab-badge" id="notifUnreadCount">0</span></button>
+              <button type="button" class="agents-tab" data-agents-subtab="settings">Расписание, Push и Telegram</button>
+            </div>
+
+            <div class="agents-panel-body" data-agents-panel="career">
+              <div class="agents-section-block">
+                <div class="agents-subhead">
+                  <h3>Центр решений (Human-in-the-Loop)</h3>
+                  <small>Отклики, замены резюме и значимые действия блокируются до вашего подтверждения.</small>
+                </div>
+                <div id="approvalsCenterList" class="approvals-grid"></div>
+              </div>
+              <div class="agents-section-block">
+                <div class="agents-subhead">
+                  <h3>Команда карьерных агентов (01–08)</h3>
+                  <small>Все агенты запускаются вручную или по триггерам расписания.</small>
+                </div>
+                <div id="careerAgentsGrid" class="agents-cards-grid"></div>
+              </div>
+            </div>
+
+            <div class="agents-panel-body" data-agents-panel="ops" hidden>
+              <div class="agents-subhead">
+                <h3>AI Command Center владельца (09–13)</h3>
+                <small>Агрегированные метрики, мониторинг сбоев, бюджет ИИ и поддержка (без доступа к личным резюме пользователей).</small>
+              </div>
+              <div id="opsStatsGrid" class="ops-overview-grid"></div>
+              <div id="opsAgentsGrid" class="agents-cards-grid" style="margin-top:16px"></div>
+            </div>
+
+            <div class="agents-panel-body" data-agents-panel="history" hidden>
+              <div class="agents-history-split">
+                <section class="panel feed-box">
+                  <h3>Живая лента событий</h3>
+                  <div id="agentsLiveFeed" class="live-feed-list"></div>
+                </section>
+                <section class="history-box">
+                  <div class="history-filters">
+                    <select id="taskFilterAgent">
+                      <option value="">Все агенты</option>
+                      <option value="agent-01-supervisor">01 · AI Supervisor</option>
+                      <option value="agent-02-job-hunter">02 · Job Hunter</option>
+                      <option value="agent-03-resume-analyst">03 · Resume Analyst</option>
+                      <option value="agent-04-resume-writer">04 · Resume Writer</option>
+                      <option value="agent-05-interview-coach">05 · Interview Coach</option>
+                      <option value="agent-06-application-manager">06 · Application Manager</option>
+                      <option value="agent-07-market-intelligence">07 · Market Intelligence</option>
+                      <option value="agent-08-offer-analyst">08 · Offer Analyst</option>
+                    </select>
+                    <select id="taskFilterStatus">
+                      <option value="">Все статусы</option>
+                      <option value="RUNNING">В работе</option>
+                      <option value="WAITING_APPROVAL">Ждут решения</option>
+                      <option value="COMPLETED">Выполнено</option>
+                      <option value="FAILED">Ошибка</option>
+                      <option value="RETRYING">Повтор</option>
+                      <option value="PAUSED">Пауза</option>
+                      <option value="CANCELLED">Отменена</option>
+                    </select>
+                    <input id="taskSearchInput" type="search" placeholder="Поиск по задачам…">
+                  </div>
+                  <div id="agentsTaskHistory" class="tasks-history-list"></div>
+                </section>
+              </div>
+            </div>
+
+            <div class="agents-panel-body" data-agents-panel="notifications" hidden>
+              <div class="agents-subhead">
+                <h3>Центр уведомлений</h3>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button type="button" class="secondary-button small-btn" id="testNotifBtn">Тест уведомления</button>
+                  <button type="button" class="secondary-button small-btn" id="markAllNotifReadBtn">Отметить всё прочитанным</button>
+                </div>
+              </div>
+              <div id="agentsNotificationsList" class="notif-list"></div>
+            </div>
+
+            <div class="agents-panel-body" data-agents-panel="settings" hidden>
+              <div class="settings-cards-grid">
+                <form class="panel settings-card-panel" id="officeSettingsForm">
+                  <h3>Режим, бюджет ИИ и часовой пояс</h3>
+                  <label>Режим источников данных
+                    <select id="officeModeSelect">
+                      <option value="production">Production (официальный hh.ru API, без фейков)</option>
+                      <option value="demo">Demo (тестовые вакансии для проверки сценариев)</option>
+                    </select>
+                  </label>
+                  <label>Часовой пояс расписаний
+                    <select id="officeTimezoneSelect">
+                      <option value="Asia/Almaty">Asia/Almaty (UTC+5, по умолчанию)</option>
+                      <option value="Asia/Aqtobe">Asia/Aqtobe (UTC+5)</option>
+                      <option value="Europe/Moscow">Europe/Moscow (UTC+3)</option>
+                      <option value="UTC">UTC</option>
+                    </select>
+                  </label>
+                  <div class="settings-two-col">
+                    <label>Лимит ИИ-запросов/день <input id="officeBudgetReqs" type="number" min="1" max="2000" value="60"></label>
+                    <label>Бюджет ИИ в день ($) <input id="officeBudgetUsd" type="number" min="0.05" max="100" step="0.05" value="1.5"></label>
+                    <label>Тихие часы (начало) <input id="officeQuietStart" type="time" value="23:00"></label>
+                    <label>Тихие часы (конец) <input id="officeQuietEnd" type="time" value="08:00"></label>
+                  </div>
+                  <button type="submit" class="primary-button">Сохранить настройки офиса</button>
+                </form>
+
+                <div class="panel settings-card-panel">
+                  <h3>Каналы уведомлений (Push и Telegram)</h3>
+                  <div class="channel-box">
+                    <strong>Уровень 2 · Web Push (браузер / PWA)</strong>
+                    <small id="webPushStatusText">Проверка статуса Web Push…</small>
+                    <button type="button" class="secondary-button small-btn" id="enableWebPushBtn">Включить Web Push на этом устройстве</button>
+                  </div>
+                  <div class="channel-box">
+                    <strong>Уровень 3 · Telegram-бот</strong>
+                    <small id="telegramStatusText">Проверка статуса Telegram…</small>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap">
+                      <button type="button" class="secondary-button small-btn" id="telegramGetCodeBtn">Получить код привязки</button>
+                      <button type="button" class="secondary-button small-btn" id="telegramCheckBtn">Проверить привязку</button>
+                    </div>
+                    <p class="telegram-code-note" id="telegramCodeResult" hidden></p>
+                  </div>
+                  <div class="channel-box">
+                    <strong>Уровень 4 · iOS Live Activities (Native Xcode)</strong>
+                    <small>Шаблоны WidgetKit / ActivityKit подготовлены в <code>ios/LiveActivity/</code>; сборка возможна только в Xcode на macOS (PWA не имитирует Dynamic Island).</small>
+                  </div>
+                </div>
+
+                <div class="panel settings-card-panel">
+                  <h3>Расписание автоматизаций</h3>
+                  <div id="agentsSchedulesList" class="schedules-list"></div>
+                </div>
+
+                <div class="panel settings-card-panel">
+                  <h3>Миграция данных и ограничения Render Free</h3>
+                  <p style="font-size:12.5px;line-height:1.55">Текущие резюме и отклики в браузере хранятся только в <code>localStorage</code>. Вы можете добровольно перенести их в облачную БД SQLite для работы фоновых агентов.</p>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button type="button" class="primary-button small-btn" id="migrateLocalToCloudBtn">Перенести мои данные в облако</button>
+                    <button type="button" class="danger-text-button" id="deleteCloudVaultBtn">Удалить облачные данные</button>
+                  </div>
+                  <small id="cloudMigrationStatus"></small>
+                  <div class="render-honest-note">
+                    <strong>Инфраструктура:</strong> на текущем бесплатном тарифе Render Free сервис может засыпать через ~15 минут без запросов и сбрасывать локальную БД при новом деплое. Для гарантированной работы 24/7 требуется платный тариф Render + PostgreSQL.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. MOBILE APP VIEW (/mobile) -->
         <section class="page-view" data-page-view="mobile" id="mobileView" aria-labelledby="mobileViewHeading" hidden>
           <div class="subpage-banner">
             <div>
@@ -882,6 +1098,7 @@
               <h4>Карьера и мобильность</h4>
               <a href="/tracker" data-route-link="tracker">Мои отклики</a>
               <a href="/offers" data-route-link="offers">Сравнение офферов</a>
+              <a href="/agents" data-route-link="agents">ИИ-агенты</a>
               <a href="/mobile" data-route-link="mobile">Мобильное приложение и QR</a>
               <a href="/app">Веб-версия /app</a>
             </div>
@@ -927,6 +1144,10 @@
     </div>
     <div id="accountProfileView" hidden><div class="account-profile-banner"><label class="profile-avatar-control" for="profileAvatarInput" aria-label="Изменить фото профиля"><span class="avatar profile-avatar" id="profileAvatar">D</span><span class="profile-avatar-camera" aria-hidden="true">+</span></label><div><strong id="profileDisplayName">Имя пользователя</strong><small id="profileDisplayEmail">email@example.com</small></div><span class="profile-active-dot"></span></div><input class="profile-avatar-input" id="profileAvatarInput" type="file" accept="image/png,image/jpeg,image/webp" hidden><div class="profile-avatar-actions"><label class="profile-avatar-change" for="profileAvatarInput">Обновить фото</label><button class="profile-avatar-remove" id="removeProfileAvatarButton" type="button" hidden>Удалить</button><small>PNG, JPG, WebP · до 5 МБ</small></div><section class="profile-completeness" aria-live="polite"><div class="profile-completeness-top"><strong>Полнота профиля</strong><span id="profileCompletionLabel">0 / 7</span></div><div class="profile-completeness-track"><span id="profileCompletionBar"></span></div><small id="profileCompletionHint">Дополните данные, чтобы получать точнее карьерные подсказки.</small></section><form class="account-form profile-form" id="profileForm"><label for="profileName">Имя</label><input id="profileName" name="name" type="text" autocomplete="name" minlength="2" maxlength="80" required><label for="profileEmail">Логин или email</label><input id="profileEmail" name="email" type="text" autocomplete="username" maxlength="120" required><label for="profileRole">Желаемая должность</label><input id="profileRole" name="target_role" type="text" maxlength="120" placeholder="Например, frontend-разработчик"><details class="profile-preferences"><summary><span>Карьерные предпочтения</span><small>Город, формат и уровень</small></summary><div class="profile-preferences-grid"><label for="profileLocation">Город</label><input id="profileLocation" name="location" type="text" maxlength="80" placeholder="Например, Алматы"><label for="profileDesiredLevel">Желаемый уровень</label><select id="profileDesiredLevel" name="desired_level"><option value="">Выберите уровень</option><option value="intern">Intern</option><option value="junior">Junior</option><option value="middle">Middle</option><option value="senior">Senior</option><option value="lead">Lead</option></select><label for="profileWorkMode">Формат работы</label><select id="profileWorkMode" name="work_mode"><option value="">Любой</option><option value="remote">Удалённо</option><option value="hybrid">Гибрид</option><option value="office">Офис</option><option value="any">Не важно</option></select><label for="profileEmploymentType">Занятость</label><select id="profileEmploymentType" name="employment_type"><option value="">Любая</option><option value="full_time">Полная</option><option value="part_time">Частичная</option><option value="contract">Проектная</option><option value="internship">Стажировка</option></select><label for="profileSalaryExpectation">Ожидаемая зарплата, ₸ <span>необязательно</span></label><input id="profileSalaryExpectation" name="salary_expectation_kzt" type="number" min="0" max="100000000" step="50000" inputmode="numeric" placeholder="Например, 600000"></div></details><div class="password-section-heading"><strong>Сменить пароль</strong><span>Оставьте пустым, если менять не нужно</span></div><label for="currentPassword">Текущий пароль <span>необязательно</span></label><div class="password-field"><input id="currentPassword" type="password" autocomplete="current-password" placeholder="Для дополнительной проверки"><button class="password-toggle" type="button" data-toggle-password data-target="currentPassword" aria-label="Показать пароль"><svg class="icon"><use href="#i-eye"/></svg></button></div><label for="profileNewPassword">Новый пароль</label><div class="password-field"><input id="profileNewPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Не менее 8 символов"><button class="password-toggle" type="button" data-toggle-password data-target="profileNewPassword" aria-label="Показать пароль"><svg class="icon"><use href="#i-eye"/></svg></button></div><label for="profilePasswordConfirm">Подтвердите пароль</label><div class="password-field"><input id="profilePasswordConfirm" type="password" autocomplete="new-password" minlength="8" maxlength="128"><button class="password-toggle" type="button" data-toggle-password data-target="profilePasswordConfirm" aria-label="Показать пароль"><svg class="icon"><use href="#i-eye"/></svg></button></div><button class="primary-button account-submit" id="saveProfileButton" type="submit">Сохранить изменения</button></form><details class="profile-security"><summary>Безопасность и данные</summary><div class="profile-security-content"><p>Последний вход: <time id="profileLastLogin">Нет данных</time></p><div class="profile-data-actions"><button class="text-button" id="logoutOtherSessionsButton" type="button">Завершить другие сеансы</button><button class="text-button" id="exportProfileDataButton" type="button">Скачать мои данные</button></div></div></details><div class="account-management-actions"><button type="button" class="text-button" id="logoutButton">Выйти из аккаунта</button><button type="button" class="danger-text-button" id="deleteAccountButton">Удалить аккаунт</button></div></div>
     <p class="account-error" id="accountError" role="alert" hidden></p><p class="account-privacy"><svg class="icon"><use href="#i-lock"/></svg>Пароль хранится в виде криптографического хеша. История резюме остаётся в этом браузере.</p>
+  </dialog>
+  <dialog class="help-dialog agent-detail-dialog" id="agentDetailDialog" aria-label="Подробности агента или задачи">
+    <div class="dialog-top"><span class="dialog-mark"><svg class="icon"><use href="#i-spark"/></svg></span><button class="icon-button" id="closeAgentDetailBtn" type="button" aria-label="Закрыть"><svg class="icon"><use href="#i-x"/></svg></button></div>
+    <div id="agentDetailBody" class="agent-detail-body"></div>
   </dialog>
   <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
 </body>

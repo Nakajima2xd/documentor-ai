@@ -6,6 +6,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
 COPY server.js ./
+COPY src ./src
 COPY public ./public
 
 RUN mkdir -p /app/data && chown -R node:node /app
