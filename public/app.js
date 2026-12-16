@@ -2,6 +2,45 @@
   "use strict";
 
   const STORAGE_KEYS = { theme: "documentor-theme", history: "documentor-history-v1", resumeDraft: "documentor-resume-template-v1", workspaceDraft: "documentor-workspace-v1", authToken: "documentor-auth-token-v1", applications: "documentor-applications-v1", resumeVersions: "documentor-resume-versions-v1", reviewSchedule: "documentor-review-schedule-v1", offers: "documentor-offers-v1", offerPriorities: "documentor-offer-priorities-v1" };
+  const SITE_ORIGIN = "https://documentor-career-studio.onrender.com";
+  const ROUTE_CONFIG = {
+    home: {
+      path: "/",
+      title: "Аудит резюме под вакансию и тренажёр интервью с ИИ | DocuMentor AI",
+      description: "Полноценная карьерная платформа с ИИ: проверка резюме и Match Score, конструктор резюме с нуля, голосовой тренажёр интервью, трекер откликов и сравнение офферов."
+    },
+    analyze: {
+      path: "/analyze",
+      title: "Проверка резюме под вакансию, ATS и предпросмотр А4 | DocuMentor AI",
+      description: "Загрузите резюме и вакансию или импортируйте с hh.kz: расчёт Match Score, пробелы навыков, редактор с Re-score, лист А4 и экспорт в PDF/DOCX."
+    },
+    builder: {
+      path: "/builder",
+      title: "Конструктор резюме с нуля с ИИ и экспортом в PDF/DOCX | DocuMentor AI",
+      description: "Соберите сильное резюме с нуля по шагам: опыт, учебные проекты, навыки и достижения с предпросмотром А4 и выгрузкой в PDF и Word."
+    },
+    interview: {
+      path: "/interview",
+      title: "Голосовой тренажёр собеседования с ИИ и разбором по STAR | DocuMentor AI",
+      description: "Практика интервью с ИИ: вопросы под вакансию и готовые IT-треки, флеш-карточки, конструктор STAR-историй, голосовой ответ и эталон 10/10."
+    },
+    tracker: {
+      path: "/tracker",
+      title: "Трекер откликов на вакансии и напоминания по этапам | DocuMentor AI",
+      description: "Ведите воронку поиска работы от избранного до оффера, получайте напоминания о контакте с рекрутером и готовьте справку о компании."
+    },
+    offers: {
+      path: "/offers",
+      title: "Калькулятор и сравнение офферов по зарплате в тенге | DocuMentor AI",
+      description: "Сопоставьте предложения о работе по зарплате в тенге, графику, задачам и бонусам с настраиваемой матрицей приоритетов."
+    },
+    mobile: {
+      path: "/mobile",
+      title: "Мобильное приложение и QR-доступ для iOS и Android | DocuMentor AI",
+      description: "Откройте DocuMentor Mobile по QR-коду на смартфоне или скачайте Android APK: разбор резюме и голосовой тренажёр интервью в кармане."
+    }
+  };
+  let activeRoute = "home";
   const MAX_HISTORY = 5;
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -805,7 +844,7 @@
     const initial = Array.from((authUser?.name || "D").trim())[0]?.toLocaleUpperCase("ru-RU") || "D";
     const imageData = pendingAvatarData !== undefined ? pendingAvatarData : (authUser?.avatar_data || "");
     paintAvatar($("#sidebarAvatar"), imageData, initial);
-    paintAvatar($("#topbarProfileButton"), imageData, initial);
+    paintAvatar($("#topbarProfileAvatar") || $("#topbarProfileButton"), imageData, initial);
     paintAvatar($("#profileAvatar"), imageData, initial);
     const removeButton = $("#removeProfileAvatarButton");
     if (removeButton) removeButton.hidden = !imageData;
@@ -822,13 +861,14 @@
   }
 
   function renderAccountChrome() {
-    const name = authUser?.name || "\u041c\u043e\u0451 \u043f\u0440\u043e\u0441\u0442\u0440\u0430\u043d\u0441\u0442\u0432\u043e";
-    const initial = Array.from((authUser?.name || "D").trim())[0]?.toLocaleUpperCase("ru-RU") || "D";
-    $("#sidebarUserName").textContent = name;
-    $("#sidebarUserStatus").textContent = authUser?.email || "\u0413\u043e\u0441\u0442\u044c \u00b7 \u041b\u0438\u0447\u043d\u044b\u0439 \u043a\u0430\u0431\u0438\u043d\u0435\u0442";
-    $("#topbarProfileButton").setAttribute("aria-label", authUser ? `\u041d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 \u0430\u043a\u043a\u0430\u0443\u043d\u0442\u0430: ${name}` : "\u0412\u043e\u0439\u0442\u0438 \u0438\u043b\u0438 \u0441\u043e\u0437\u0434\u0430\u0442\u044c \u0430\u043a\u043a\u0430\u0443\u043d\u0442");
-    $("#profileButton").setAttribute("aria-label", authUser ? `\u041d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 \u0430\u043a\u043a\u0430\u0443\u043d\u0442\u0430: ${name}` : "\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u0432\u0445\u043e\u0434 \u0432 \u043b\u0438\u0447\u043d\u044b\u0439 \u043a\u0430\u0431\u0438\u043d\u0435\u0442");
-    $("#accountStatusDot").classList.toggle("guest-dot", !authUser);
+    const name = authUser?.name || "\u0412\u043e\u0439\u0442\u0438";
+    const userNameEl = $("#sidebarUserName");
+    const userStatusEl = $("#sidebarUserStatus");
+    if (userNameEl) userNameEl.textContent = name;
+    if (userStatusEl) userStatusEl.textContent = authUser?.email || "\u041b\u0438\u0447\u043d\u044b\u0439 \u043a\u0430\u0431\u0438\u043d\u0435\u0442";
+    $("#topbarProfileButton")?.setAttribute("aria-label", authUser ? `\u041d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 \u0430\u043a\u043a\u0430\u0443\u043d\u0442\u0430: ${name}` : "\u0412\u043e\u0439\u0442\u0438 \u0438\u043b\u0438 \u0441\u043e\u0437\u0434\u0430\u0442\u044c \u0430\u043a\u043a\u0430\u0443\u043d\u0442");
+    $("#profileButton")?.setAttribute("aria-label", authUser ? `\u041d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 \u0430\u043a\u043a\u0430\u0443\u043d\u0442\u0430: ${name}` : "\u041e\u0442\u043a\u0440\u044b\u0442\u044c \u0432\u0445\u043e\u0434 \u0432 \u043b\u0438\u0447\u043d\u044b\u0439 \u043a\u0430\u0431\u0438\u043d\u0435\u0442");
+    $("#accountStatusDot")?.classList.toggle("guest-dot", !authUser);
     if (authUser) {
       $("#profileDisplayName").textContent = authUser.name;
       $("#profileDisplayEmail").textContent = authUser.email;
@@ -1507,15 +1547,21 @@
   }
 
   function setResultTab(tabName) {
-    const tabs = { overview: ["#overviewTab", "#overviewPanel"], cover: ["#coverTab", "#coverPanel"], interview: ["#interviewTab", "#interviewPanel"] };
+    if (tabName === "interview") {
+      navigateTo("interview");
+      return;
+    }
+    const tabs = { overview: ["#overviewTab", "#overviewPanel"], cover: ["#coverTab", "#coverPanel"] };
     for (const [name, [tabSelector, panelSelector]] of Object.entries(tabs)) {
       const active = name === tabName;
       const tab = $(tabSelector);
-      tab.classList.toggle("active", active);
-      tab.setAttribute("aria-selected", String(active));
-      $(panelSelector).hidden = !active;
+      const panel = $(panelSelector);
+      if (tab) {
+        tab.classList.toggle("active", active);
+        tab.setAttribute("aria-selected", String(active));
+      }
+      if (panel) panel.hidden = !active;
     }
-    if (tabName === "interview") void ensureFlashcardAnswers();
   }
 
   function renderResult(result, options = {}) {
@@ -1548,11 +1594,18 @@
     renderSalary(result.salary_estimate);
     renderRoadmap(result.roadmap);
     renderGitHubProjects(result.github_profile);
+    const contextNote = $("#interviewContextNote");
+    if (contextNote && result.salary_estimate?.level) {
+      contextNote.textContent = `Вопросы собраны по профилю «${result.salary_estimate.level}» · выберите любой вопрос или запустите симуляцию.`;
+    }
     els.modeBadge.hidden = false;
     els.modeBadge.classList.toggle("fallback", result.mode === "fallback");
     els.modeLabel.textContent = result.mode === "fallback" ? "Базовый анализ" : "ИИ-анализ";
     setResultTab(options.tab || "overview");
-    if (!options.keepScroll) {
+    if (!options.keepView && activeRoute !== "analyze" && options.tab !== "interview") {
+      navigateTo("analyze", { pushState: false, scrollTop: false });
+    }
+    if (!options.keepScroll && (activeRoute === "analyze" || !options.keepView)) {
       window.setTimeout(() => els.results.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
     }
   }
@@ -2266,17 +2319,115 @@
     }
   }
 
-  function openResumeBuilder() {
-    const dialog = $("#resumeBuilderDialog");
+  function resolveRouteFromLocation() {
+    const hash = String(window.location.hash || "").toLowerCase();
+    if (hash === "#applications") return "tracker";
+    if (hash === "#offercomparison") return "offers";
+    if (hash === "#analyzer" || hash === "#workspaceheading" || hash === "#results") return "analyze";
+    if (hash === "#interviewpanel") return "interview";
+    const path = String(window.location.pathname || "/").toLowerCase().replace(/\/+$/, "") || "/";
+    for (const [viewKey, cfg] of Object.entries(ROUTE_CONFIG)) {
+      if (cfg.path === path) return viewKey;
+    }
+    const ssrView = document.documentElement.dataset.route;
+    return ROUTE_CONFIG[ssrView] ? ssrView : "home";
+  }
+
+  function syncHeadForRoute(viewKey) {
+    const cfg = ROUTE_CONFIG[viewKey] || ROUTE_CONFIG.home;
+    const canonicalUrl = `${SITE_ORIGIN}${cfg.path}`;
+    document.title = cfg.title;
+    const descEl = $('meta[name="description"]');
+    if (descEl) descEl.setAttribute("content", cfg.description);
+    const canonEl = $('link[rel="canonical"]');
+    if (canonEl) canonEl.setAttribute("href", canonicalUrl);
+    const ogUrl = $('meta[property="og:url"]');
+    if (ogUrl) ogUrl.setAttribute("content", canonicalUrl);
+    const ogTitle = $('meta[property="og:title"]');
+    if (ogTitle) ogTitle.setAttribute("content", cfg.title);
+  }
+
+  function syncHeadingTagsForRoute(viewKey) {
+    $$("[data-view-heading]").forEach((el) => {
+      const isTarget = el.dataset.viewHeading === viewKey;
+      const desiredTag = isTarget ? "H1" : "H2";
+      if (el.tagName === desiredTag) return;
+      const replacement = document.createElement(desiredTag.toLowerCase());
+      for (const attr of el.attributes) replacement.setAttribute(attr.name, attr.value);
+      replacement.innerHTML = el.innerHTML;
+      el.replaceWith(replacement);
+    });
+  }
+
+  function navigateTo(viewKey, { pushState = true, scrollTop = true } = {}) {
+    const targetKey = ROUTE_CONFIG[viewKey] ? viewKey : "home";
+    const routeChanged = activeRoute !== targetKey;
+    activeRoute = targetKey;
+    document.documentElement.dataset.route = targetKey;
+    $$("[data-page-view]").forEach((section) => {
+      section.hidden = section.dataset.pageView !== targetKey;
+    });
+    $$("[data-route-link]").forEach((link) => {
+      link.classList.toggle("active", link.dataset.routeLink === targetKey);
+    });
+    syncHeadingTagsForRoute(targetKey);
+    syncHeadForRoute(targetKey);
+    if (pushState) {
+      const nextUrl = ROUTE_CONFIG[targetKey].path;
+      const curPath = window.location.pathname + window.location.hash;
+      if (curPath !== nextUrl) {
+        try { window.history.pushState({ view: targetKey }, "", nextUrl); } catch {}
+      }
+    }
+    if (targetKey === "builder") {
+      const form = $("#resumeBuilderForm");
+      if (form) {
+        if (!form.elements.namedItem("name")?.value && authUser?.name) form.elements.namedItem("name").value = authUser.name;
+        if (!form.elements.namedItem("target_role")?.value && authUser?.target_role) form.elements.namedItem("target_role").value = authUser.target_role;
+      }
+      updateBuilderLivePreview();
+    }
+    if (targetKey === "interview") {
+      if (!currentResult?.interview_questions?.length) {
+        const showcase = buildStarterShowcaseResult();
+        currentResult = showcase;
+        renderQuestions(showcase.interview_questions);
+        renderFlashcards(showcase.flashcards, showcase.missing_keywords, showcase.matched_keywords, "ai");
+        populateStarterInterviewDemo();
+      }
+      void ensureFlashcardAnswers();
+    }
+    if (scrollTop && routeChanged) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  function updateBuilderLivePreview() {
     const form = $("#resumeBuilderForm");
-    form.reset();
-    form.elements.namedItem("name").value = authUser?.name || "";
-    form.elements.namedItem("target_role").value = authUser?.target_role || "";
-    $("#resumeBuilderForm").hidden = false;
-    $("#resumeBuilderResult").hidden = true;
-    $("#resumeBuilderError").hidden = true;
-    $("#resumeBuilderPreview").value = "";
-    if (!dialog.open) dialog.showModal();
+    if (!form) return;
+    const name = form.elements.namedItem("name")?.value.trim() || "Имя и фамилия";
+    const role = form.elements.namedItem("target_role")?.value.trim() || "Желаемая должность";
+    const skills = form.elements.namedItem("skills")?.value.trim() || "Укажите ваши ключевые технологии и инструменты слева…";
+    const exp = form.elements.namedItem("experience")?.value.trim() || form.elements.namedItem("projects")?.value.trim() || "После нажатия «Собрать черновик» ИИ аккуратно структурирует все разделы для скачивания в PDF и Word.";
+    const nEl = $("#builderLiveName");
+    const rEl = $("#builderLiveRole");
+    const sEl = $("#builderLiveSkills");
+    const eEl = $("#builderLiveExp");
+    if (nEl) nEl.textContent = name;
+    if (rEl) rEl.textContent = role;
+    if (sEl) sEl.textContent = skills;
+    if (eEl) eEl.textContent = exp.slice(0, 420) + (exp.length > 420 ? "…" : "");
+  }
+
+  function openResumeBuilder() {
+    const form = $("#resumeBuilderForm");
+    if (form) {
+      if (!form.elements.namedItem("name")?.value) form.elements.namedItem("name").value = authUser?.name || "";
+      if (!form.elements.namedItem("target_role")?.value) form.elements.namedItem("target_role").value = authUser?.target_role || "";
+    }
+    const err = $("#resumeBuilderError");
+    if (err) err.hidden = true;
+    navigateTo("builder");
   }
 
   async function generateResumeDraft(event) {
@@ -2310,7 +2461,8 @@
       $("#resumeBuilderMode").classList.toggle("fallback", payload.mode === "fallback");
       $("#resumeBuilderModeLabel").textContent = payload.mode === "fallback" ? "Базовый шаблон" : "Создано ИИ";
       $("#resumeBuilderStatus").textContent = payload.review_note || "Проверьте текст, контакты и каждый факт перед отправкой работодателю.";
-      $("#resumeBuilderForm").hidden = true;
+      const guideCard = $("#builderLiveGuideCard");
+      if (guideCard) guideCard.hidden = true;
       $("#resumeBuilderResult").hidden = false;
       $("#resumeBuilderPreview").focus({ preventScroll: true });
     } catch (requestError) {
@@ -2334,8 +2486,8 @@
     updateResumeCompleteness();
     saveResumeDraft();
     clearError();
-    $("#resumeBuilderDialog").close();
-    showToast(els.jobText.value.trim() ? "Черновик добавлен. Проверьте факты и запустите анализ вакансии." : "Черновик добавлен в ваше резюме. Проверьте текст перед отправкой.");
+    navigateTo("analyze");
+    showToast(els.jobText.value.trim() ? "Черновик добавлен в анализ. Проверьте текст и запустите разбор." : "Черновик добавлен. Вставьте вакансию и запустите анализ.");
     els.resumeText.focus({ preventScroll: true });
   }
 
@@ -2357,7 +2509,7 @@
     for (const eventName of ["dragenter", "dragover"]) els.dropZone.addEventListener(eventName, (event) => { event.preventDefault(); els.dropZone.classList.add("drag-over"); });
     for (const eventName of ["dragleave", "drop"]) els.dropZone.addEventListener(eventName, (event) => { event.preventDefault(); els.dropZone.classList.remove("drag-over"); });
     els.dropZone.addEventListener("drop", (event) => setSelectedFile(event.dataTransfer?.files?.[0]));
-    $$(".preset-button").forEach((button) => button.addEventListener("click", () => {
+    $$("[data-preset]").forEach((button) => button.addEventListener("click", () => {
       const preset = PRESETS[button.dataset.preset];
       if (!preset) return;
       cancelActiveAnalysis();
@@ -2371,7 +2523,12 @@
       saveResumeDraft();
       saveWorkspaceState();
       clearError();
-      showToast("Пример загружен — можно запускать анализ.");
+      if (button.hasAttribute("data-open-analyze-after")) {
+        navigateTo("analyze");
+        showToast("Пример загружен — можно нажать «Разобрать резюме»!");
+      } else {
+        showToast("Пример загружен — можно запускать анализ.");
+      }
       els.resumeText.focus({ preventScroll: true });
     }));
     $("#clearFieldsButton").addEventListener("click", () => {
@@ -2403,13 +2560,16 @@
     $("#downloadResumeDocxButton").addEventListener("click", (event) => downloadResumeDocx(els.resumeEditor.value || currentContext.resumeText || els.resumeText.value, event.currentTarget));
     $("#downloadBuilderResumeDocxButton").addEventListener("click", (event) => downloadResumeDocx($("#resumeBuilderPreview").value, event.currentTarget));
     els.rescoreButton.addEventListener("click", rescoreResume);
-    $("#openResumeBuilderButton").addEventListener("click", openResumeBuilder);
-    $("#closeResumeBuilderButton").addEventListener("click", () => $("#resumeBuilderDialog").close());
-    $("#resumeBuilderDialog").addEventListener("click", (event) => { if (event.target === event.currentTarget) event.currentTarget.close(); });
-    $("#resumeBuilderForm").addEventListener("submit", generateResumeDraft);
-    $("#editResumeBuilderAnswers").addEventListener("click", () => { $("#resumeBuilderForm").hidden = false; $("#resumeBuilderResult").hidden = true; });
-    $("#printGeneratedResumeButton").addEventListener("click", () => beginPrint("resume", $("#resumeBuilderPreview").value));
-    $("#useGeneratedResumeButton").addEventListener("click", useGeneratedResume);
+    $("#openResumeBuilderButton")?.addEventListener("click", openResumeBuilder);
+    $("#resumeBuilderForm")?.addEventListener("input", updateBuilderLivePreview);
+    $("#resumeBuilderForm")?.addEventListener("submit", generateResumeDraft);
+    $("#editResumeBuilderAnswers")?.addEventListener("click", () => {
+      const firstInput = $("#resumeBuilderForm input[name='name']");
+      firstInput?.focus();
+      firstInput?.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+    $("#printGeneratedResumeButton")?.addEventListener("click", () => beginPrint("resume", $("#resumeBuilderPreview").value));
+    $("#useGeneratedResumeButton")?.addEventListener("click", useGeneratedResume);
     $("#copyCoverButton").addEventListener("click", () => copyText(els.coverLetterEditor.value));
     els.generateCoverButton.addEventListener("click", generateCoverLetter);
     els.coverLetterEditor.addEventListener("change", saveCoverLetterEdit);
@@ -2536,10 +2696,54 @@
       const item = currentResult?.rewrite_suggestions?.[Number(button?.dataset.copyIndex)];
       if (item) copyText(item.after);
     });
-    $("#navInterview").addEventListener("click", (event) => {
-      event.preventDefault();
-      if (currentResult) { setResultTab("interview"); $("#results").scrollIntoView({ behavior: "smooth", block: "start" }); }
-      else { $("#workspaceHeading").scrollIntoView({ behavior: "smooth", block: "start" }); showToast("Сначала добавьте резюме и вакансию.", "warning"); }
+    document.addEventListener("click", (event) => {
+      const routeLink = event.target.closest("[data-route-link]");
+      if (routeLink && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) {
+        const targetRoute = routeLink.dataset.routeLink;
+        if (ROUTE_CONFIG[targetRoute]) {
+          event.preventDefault();
+          navigateTo(targetRoute);
+          return;
+        }
+      }
+      const presetBtn = event.target.closest("[data-interview-preset]");
+      if (presetBtn) {
+        const roleKey = presetBtn.dataset.interviewPreset;
+        const packs = {
+          frontend: buildStarterShowcaseResult().interview_questions,
+          analyst: [
+            { question: "Как вы строите модель бизнес-процесса AS-IS и TO-BE в BPMN 2.0?", hint: "Опишите участников (пулы/дорожки), события, шлюзы и проверку граничных случаев со стейкхолдерами." },
+            { question: "Приведите пример сложного SQL-запроса для расчёта продуктовой воронки или поиска аномалий.", hint: "Упомяните CTE, оконные функции (ROW_NUMBER, LAG) и оптимизацию по индексам." },
+            { question: "Как вы описываете требования к интеграции REST API и проверяете контракты с разработкой?", hint: "Расскажите про OpenAPI/Swagger, коды ответов, таймауты, идемпотентность и тест-кейсы приёмки." },
+            { question: "Что делать, если заказчик требует срочно выпустить фичу без согласованных критериев приёмки?", hint: "Покажите подход к приоритизации, оценке рисков и фиксации минимального скоупа MVP." },
+            { question: "Как вы измеряете эффект внедрённого процесса или новой фичи в продукте?", hint: "Назовите конкретные продуктовые KPI, конверсию, время цикла и сбор обратной связи." }
+          ],
+          sysadmin: [
+            { question: "Сервер под Linux неожиданно перестал отвечать на HTTP-запросы. Ваши первые 5 шагов диагностики?", hint: "Упомяните проверку CPU/RAM/IO (top/htop, iostat), свободного места (df -h, inodes), логов systemd/nginx и сетевых сокетов (ss -tulpn)." },
+            { question: "Как вы автоматизируете настройку серверов и деплой с помощью Ansible и Docker?", hint: "Расскажите про идемпотентность playbook, переменные/секреты, мультистейдж Dockerfiles и healthcheck." },
+            { question: "Как устроен жизненный цикл HTTPS-запроса до приложения за обратным прокси Nginx?", hint: "DNS -> TCP/TLS handshake -> Nginx proxy_pass -> заголовки X-Forwarded-* -> upstream сервис." },
+            { question: "Какие меры резервного копирования и проверки восстановления PostgreSQL вы настраиваете?", hint: "Упомяните pg_dump / WAL-архивирование, правило 3-2-1 и регулярное тестовое восстановление на стенде." },
+            { question: "Как защитить инфраструктуру и корпоративный периметр от брутфорса и утечки секретов?", hint: "SSH-ключи, fail2ban/ufw, принцип наименьших привилегий, ротация секретов и аудит логов." }
+          ]
+        };
+        const chosenQuestions = packs[roleKey];
+        if (chosenQuestions && currentResult) {
+          $$("[data-interview-preset]").forEach((b) => b.classList.toggle("is-active", b === presetBtn));
+          currentResult = { ...currentResult, interview_questions: chosenQuestions };
+          simulationSession = null;
+          $("#simulationProgress").hidden = true;
+          $("#simulationNextButton").hidden = true;
+          renderQuestions(chosenQuestions);
+          chooseQuestion(chosenQuestions[0].question);
+          $("#interviewContextNote").textContent = `Активный трек: ${presetBtn.textContent} · нажмите на любой вопрос или начните симуляцию.`;
+          showToast(`Загружены вопросы трека «${presetBtn.textContent}».`);
+        }
+      }
+    });
+    window.addEventListener("popstate", () => navigateTo(resolveRouteFromLocation(), { pushState: false, scrollTop: false }));
+    window.addEventListener("hashchange", () => {
+      const target = resolveRouteFromLocation();
+      if (target !== activeRoute) navigateTo(target, { pushState: true, scrollTop: true });
     });
     document.querySelectorAll("[data-open-builder]").forEach((button) => {
       button.addEventListener("click", (event) => {
@@ -2547,37 +2751,15 @@
         openResumeBuilder();
       });
     });
-    document.querySelectorAll("[data-quick-interview], [data-nav-target='interview']").forEach((link) => {
-      link.addEventListener("click", (event) => {
-        event.preventDefault();
-        if (currentResult) { setResultTab("interview"); $("#results").scrollIntoView({ behavior: "smooth", block: "start" }); }
-        else { $("#workspaceHeading").scrollIntoView({ behavior: "smooth", block: "start" }); showToast("Выберите демо-пример или вставьте резюме и вакансию, чтобы открыть тренажёр интервью.", "warning"); }
-      });
-    });
-    const navOffers = $("#navOffers");
-    if (navOffers) {
-      navOffers.addEventListener("click", (event) => {
-        event.preventDefault();
-        $$(".sidebar .nav-item").forEach((item) => item.classList.remove("active"));
-        navOffers.classList.add("active");
-        $("#offerComparison")?.scrollIntoView({ behavior: "smooth", block: "start" });
-      });
-    }
-    $("#navApplications").addEventListener("click", (event) => {
-      event.preventDefault();
-      $$(".sidebar .nav-item").forEach((item) => item.classList.remove("active"));
-      event.currentTarget.classList.add("active");
-      $("#applications").scrollIntoView({ behavior: "smooth", block: "start" });
-    });
     const dialog = $("#helpDialog");
-    $("#helpButton").addEventListener("click", () => dialog.showModal());
+    $("#helpButton")?.addEventListener("click", () => dialog.showModal());
     document.querySelectorAll("[data-open-help]").forEach((button) => button.addEventListener("click", () => dialog.showModal()));
     const footerYear = $("#footerYear");
     if (footerYear) footerYear.textContent = String(new Date().getFullYear());
-    $("#closeHelpButton").addEventListener("click", () => dialog.close());
-    dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
-    els.profileButton.addEventListener("click", openAccountDialog);
-    els.topbarProfileButton.addEventListener("click", openAccountDialog);
+    $("#closeHelpButton")?.addEventListener("click", () => dialog.close());
+    dialog?.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+    els.profileButton?.addEventListener("click", openAccountDialog);
+    els.topbarProfileButton?.addEventListener("click", openAccountDialog);
     $("#closeAccountButton").addEventListener("click", () => els.accountDialog.close());
     els.accountDialog.addEventListener("click", (event) => { if (event.target === els.accountDialog) els.accountDialog.close(); });
     $("#loginAccountTab").addEventListener("click", () => setAccountAuthTab("login"));
@@ -2764,11 +2946,6 @@
     });
 
     initCustomLuxuryDropdowns();
-
-    const qrDialog = $("#qrMobileDialog");
-    $("#openQrModalButton")?.addEventListener("click", () => qrDialog?.showModal());
-    $("#closeQrDialogButton")?.addEventListener("click", () => qrDialog?.close());
-    qrDialog?.addEventListener("click", (e) => { if (e.target === qrDialog) qrDialog.close(); });
 
     $("#seedDemoOffersButton")?.addEventListener("click", seedDemoOffers);
     $("#offerComparison")?.addEventListener("click", (e) => {
@@ -3169,20 +3346,22 @@
     renderAccountChrome();
     initEvents();
     const initialEntry = history[0];
+    const startRoute = resolveRouteFromLocation();
     if (initialEntry?.result) {
       currentHistoryEntryId = initialEntry.id;
-      renderResult(initialEntry.result, { baselineMatchScore: initialEntry.baselineMatchScore, keepScroll: true });
+      renderResult(initialEntry.result, { baselineMatchScore: initialEntry.baselineMatchScore, keepScroll: true, keepView: true });
       populateStarterInterviewDemo();
     } else {
       const showcase = buildStarterShowcaseResult();
-      renderResult(showcase, { baselineMatchScore: 88, keepScroll: true });
+      renderResult(showcase, { baselineMatchScore: 88, keepScroll: true, keepView: true });
       populateStarterInterviewDemo();
     }
+    navigateTo(startRoute, { pushState: Boolean(window.location.hash), scrollTop: false });
     restoreAccountSession();
   }
 
   function initMotion() {
-    const targets = $$('.intro-section, .workspace-section, .applications-section, .results-section, .page-footer, .presets-wrap, .input-panel, .settings-strip, .submit-row, .applications-panel, .offer-comparison-panel');
+    const targets = $$('.landing-section, .workspace-section, .applications-section, .results-section, .page-footer, .presets-wrap, .input-panel, .settings-strip, .submit-row, .applications-panel, .offer-comparison-panel');
     if (!targets.length || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     document.body.classList.add('motion-enabled');
     const observer = new IntersectionObserver((entries) => {

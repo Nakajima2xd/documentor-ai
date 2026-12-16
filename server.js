@@ -6,6 +6,7 @@ import { CanvasFactory } from "pdf-parse/worker";
 import { PDFParse } from "pdf-parse";
 import { createHash, randomBytes, randomUUID, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
 import { lookup } from "node:dns/promises";
+import { readFileSync } from "node:fs";
 import { mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import { isIP } from "node:net";
 import path from "node:path";
@@ -63,6 +64,14 @@ app.use((req, res, next) => {
   const canonicalAliases = {
     "/index.html": "/",
     "/index.html/": "/",
+    "/home": "/",
+    "/home/": "/",
+    "/analyze.html": "/analyze",
+    "/builder.html": "/builder",
+    "/interview.html": "/interview",
+    "/tracker.html": "/tracker",
+    "/offers.html": "/offers",
+    "/mobile.html": "/mobile",
     "/app/": "/app",
     "/app.html": "/app",
     "/app.html/": "/app",
@@ -85,7 +94,7 @@ app.use((req, res, next) => {
   }
   return next();
 });
-app.use(express.static(path.join(__dirname, "public"), { maxAge: process.env.NODE_ENV === "production" ? "1h" : 0 }));
+app.use(express.static(path.join(__dirname, "public"), { maxAge: process.env.NODE_ENV === "production" ? "1h" : 0, index: false }));
 
 const aiRequestWindows = new Map();
 const AI_REQUESTS_PER_WINDOW = Number(process.env.AI_RATE_LIMIT) || 40;
@@ -1848,8 +1857,82 @@ app.post("/api/transcribe", audioUpload.single("audio"), async (req, res) => {
   }
 });
 
+const SITE_ORIGIN = "https://documentor-career-studio.onrender.com";
+const SITE_PAGES = {
+  "/": {
+    view: "home",
+    title: "Аудит резюме под вакансию и тренажёр интервью с ИИ | DocuMentor AI",
+    description: "Полноценная карьерная платформа с ИИ: проверка резюме и Match Score, конструктор резюме с нуля, голосовой тренажёр интервью, трекер откликов и сравнение офферов."
+  },
+  "/analyze": {
+    view: "analyze",
+    title: "Проверка резюме под вакансию, ATS и предпросмотр А4 | DocuMentor AI",
+    description: "Загрузите резюме и вакансию или импортируйте с hh.kz: расчёт Match Score, пробелы навыков, редактор с Re-score, лист А4 и экспорт в PDF/DOCX."
+  },
+  "/builder": {
+    view: "builder",
+    title: "Конструктор резюме с нуля с ИИ и экспортом в PDF/DOCX | DocuMentor AI",
+    description: "Соберите сильное резюме с нуля по шагам: опыт, учебные проекты, навыки и достижения с предпросмотром А4 и выгрузкой в PDF и Word."
+  },
+  "/interview": {
+    view: "interview",
+    title: "Голосовой тренажёр собеседования с ИИ и разбором по STAR | DocuMentor AI",
+    description: "Практика интервью с ИИ: вопросы под вакансию и готовые IT-треки, флеш-карточки, конструктор STAR-историй, голосовой ответ и эталон 10/10."
+  },
+  "/tracker": {
+    view: "tracker",
+    title: "Трекер откликов на вакансии и напоминания по этапам | DocuMentor AI",
+    description: "Ведите воронку поиска работы от избранного до оффера, получайте напоминания о контакте с рекрутером и готовьте справку о компании."
+  },
+  "/offers": {
+    view: "offers",
+    title: "Калькулятор и сравнение офферов по зарплате в тенге | DocuMentor AI",
+    description: "Сопоставьте предложения о работе по зарплате в тенге, графику, задачам и бонусам с настраиваемой матрицей приоритетов."
+  },
+  "/mobile": {
+    view: "mobile",
+    title: "Мобильное приложение и QR-доступ для iOS и Android | DocuMentor AI",
+    description: "Откройте DocuMentor Mobile по QR-коду на смартфоне или скачайте Android APK: разбор резюме и голосовой тренажёр интервью в кармане."
+  }
+};
+
+let cachedIndexTemplate = null;
+function renderSitePage(routePath) {
+  const page = SITE_PAGES[routePath] || SITE_PAGES["/"];
+  const templatePath = path.join(__dirname, "public", "index.html");
+  if (!cachedIndexTemplate || process.env.NODE_ENV !== "production") {
+    cachedIndexTemplate = readFileSync(templatePath, "utf8");
+  }
+  const canonicalUrl = `${SITE_ORIGIN}${routePath === "/" ? "/" : routePath}`;
+  let html = cachedIndexTemplate
+    .replace('<html lang="ru">', `<html lang="ru" data-route="${page.view}">`)
+    .replace(/<title>[\s\S]*?<\/title>/i, `<title>${page.title}</title>`)
+    .replace(/<meta name="description" content="[^"]*">/i, `<meta name="description" content="${page.description}">`)
+    .replace(/<link rel="canonical" href="[^"]*">/i, `<link rel="canonical" href="${canonicalUrl}">`)
+    .replace(/<meta property="og:url" content="[^"]*">/i, `<meta property="og:url" content="${canonicalUrl}">`)
+    .replace(/<meta property="og:title" content="[^"]*">/i, `<meta property="og:title" content="${page.title}">`)
+    .replace(/<meta property="og:description" content="[^"]*">/i, `<meta property="og:description" content="${page.description}">`)
+    .replace(/<meta name="twitter:title" content="[^"]*">/i, `<meta name="twitter:title" content="${page.title}">`)
+    .replace(/<meta name="twitter:description" content="[^"]*">/i, `<meta name="twitter:description" content="${page.description}">`);
+
+  html = html.replace(/(<section\b[^>]*data-page-view="([^"]+)"[^>]*?)>/g, (_m, openTag, viewName) => {
+    const cleaned = openTag.replace(/\s+hidden(?=\s|$)/g, "");
+    return viewName === page.view ? `${cleaned}>` : `${cleaned} hidden>`;
+  });
+  html = html.replace(/(<a\b[^>]*data-route-link="([^"]+)"[^>]*class=")([^"]*)(")/g, (_m, p1, linkView, classes, p4) => {
+    const filtered = classes.replace(/\bactive\b/g, "").replace(/\s{2,}/g, " ").trim();
+    return `${p1}${linkView === page.view ? `${filtered} active` : filtered}${p4}`;
+  });
+  if (page.view !== "home") {
+    html = html
+      .replace(/<h1([^>]*data-view-heading="home"[^>]*)>([\s\S]*?)<\/h1>/i, "<h2$1>$2</h2>")
+      .replace(new RegExp(`<h2([^>]*data-view-heading="${page.view}"[^>]*)>([\\s\\S]*?)<\\/h2>`, "i"), "<h1$1>$2</h1>");
+  }
+  return html;
+}
+
 app.all("/api/*", (_req, res) => res.status(404).json({ error: "Метод API не найден." }));
-app.get("/", (_req, res) => res.sendFile(path.join(__dirname, "public", "index.html")));
+app.get(Object.keys(SITE_PAGES), (req, res) => res.type("html").send(renderSitePage((req.path || "/").toLowerCase())));
 app.get("/app", (_req, res) => res.sendFile(path.join(__dirname, "public", "app.html")));
 app.use((req, res) => {
   res.set("X-Robots-Tag", "noindex, nofollow");
