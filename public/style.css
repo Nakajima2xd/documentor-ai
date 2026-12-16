@@ -3428,26 +3428,37 @@ input[type="number"] {
   backdrop-filter: blur(18px);
 }
 .site-header-inner {
-  width: min(1240px, 100%);
+  width: min(1380px, 100%);
   margin: 0 auto;
-  padding: 10px 24px;
+  padding: 9px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  flex-wrap: wrap;
+  gap: 12px;
+  flex-wrap: nowrap;
+}
+.site-header .topbar-actions {
+  gap: 8px;
+  flex-shrink: 0;
+}
+.site-header .server-status {
+  font-size: 12px;
 }
 .site-brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   flex-shrink: 0;
+}
+.site-brand .brand-mark {
+  width: 34px;
+  height: 34px;
 }
 .site-nav {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px;
+  gap: 3px;
+  padding: 3px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
@@ -3459,12 +3470,12 @@ input[type="number"] {
 .site-nav-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 0 11px;
+  gap: 5px;
+  min-height: 30px;
+  padding: 0 9px;
   border-radius: 8px;
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
   transition: background-color .18s ease, color .18s ease;
@@ -3492,8 +3503,8 @@ input[type="number"] {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 32px;
-  padding: 0 12px;
+  min-height: 30px;
+  padding: 0 10px;
   border-radius: 8px;
   background: var(--accent);
   color: #fffaf6;
@@ -3553,11 +3564,15 @@ input[type="number"] {
   margin: 0 auto;
   padding: 28px 24px 42px;
 }
+@keyframes dm-view-enter {
+  from { opacity: .94; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 .page-view[hidden] {
   display: none !important;
 }
 .page-view {
-  animation: dm-rise-in .28s ease both;
+  animation: dm-view-enter .16s ease-out both;
 }
 .landing-hero {
   padding-bottom: 28px;
@@ -3938,7 +3953,13 @@ input[type="number"] {
   body.print-resume .site-header { display: none !important; }
   body.print-resume .site-main { width: 100%; margin: 0; }
 }
+@media (max-width: 1240px) {
+  .site-header .server-status span:last-child,
+  .site-header .brand-copy small { display: none; }
+}
 @media (max-width: 1040px) {
+  .site-header-inner { flex-wrap: wrap; }
+  .site-nav { order: 3; width: 100%; }
   .landing-steps-grid,
   .landing-modules-grid,
   .mobile-features-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

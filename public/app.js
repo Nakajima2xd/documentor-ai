@@ -2365,7 +2365,11 @@
     activeRoute = targetKey;
     document.documentElement.dataset.route = targetKey;
     $$("[data-page-view]").forEach((section) => {
-      section.hidden = section.dataset.pageView !== targetKey;
+      const isActive = section.dataset.pageView === targetKey;
+      section.hidden = !isActive;
+      if (isActive) {
+        section.querySelectorAll(".reveal-on-scroll").forEach((el) => el.classList.add("is-visible"));
+      }
     });
     $$("[data-route-link]").forEach((link) => {
       link.classList.toggle("active", link.dataset.routeLink === targetKey);
@@ -3361,7 +3365,7 @@
   }
 
   function initMotion() {
-    const targets = $$('.landing-section, .workspace-section, .applications-section, .results-section, .page-footer, .presets-wrap, .input-panel, .settings-strip, .submit-row, .applications-panel, .offer-comparison-panel');
+    const targets = $$('.landing-section, .results-section, .page-footer');
     if (!targets.length || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     document.body.classList.add('motion-enabled');
     const observer = new IntersectionObserver((entries) => {
