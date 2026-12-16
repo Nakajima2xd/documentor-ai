@@ -1060,13 +1060,14 @@
   async function submitRegistration(event) {
     event.preventDefault();
     clearAccountError();
-    const form = new FormData(event.currentTarget);
+    const formEl = event.currentTarget;
+    const form = new FormData(formEl);
     const password = String(form.get("password") || "");
     if (password !== String(form.get("password_confirm") || "")) return showAccountError("Пароли не совпадают.");
     try {
       const payload = await sendAccountRequest("/api/auth/register", { method: "POST", body: JSON.stringify({ name: form.get("name"), email: form.get("email"), target_role: form.get("target_role"), password }) });
+      formEl.reset();
       acceptSignedInSession(payload);
-      event.currentTarget.reset();
     } catch (error) { showAccountError(error.message || "Не удалось создать аккаунт."); }
   }
 
@@ -1124,6 +1125,7 @@
 
   async function submitForgotPasswordReset(event) {
     event.preventDefault();
+    const formEl = event.currentTarget;
     const step2 = $("#forgotResetStep");
     if (step2?.hidden) {
       await requestForgotPasswordCode();
@@ -1145,7 +1147,7 @@
         method: "POST",
         body: JSON.stringify({ identifier, code, new_password: newPassword })
       });
-      event.currentTarget.reset();
+      formEl.reset();
       acceptSignedInSession(payload);
       showToast("Пароль обновлён! Вы вошли в аккаунт.");
     } catch (error) {
