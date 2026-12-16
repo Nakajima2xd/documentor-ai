@@ -1022,7 +1022,7 @@ textarea::placeholder { color: var(--subtle); opacity: .82; }
   body.print-resume .resume-print-brand { display: flex; align-items: center; gap: 8px; margin-bottom: 28mm; color: #5d5a53; font: 600 10pt "Inter", sans-serif; }
   body.print-resume .resume-print-mark { display: grid; width: 25px; height: 25px; place-items: center; border-radius: 7px; background: #c85a32; color: #fff; font: 800 12pt "Plus Jakarta Sans", sans-serif; }
   body.print-resume .resume-print-kicker { color: #c85a32; font: 700 8pt "Inter", sans-serif; letter-spacing: 1.5pt; }
-  body.print-resume #resumePrintSheet h1 { margin: 5mm 0 10mm; color: #20201d; font: 700 21pt "Plus Jakarta Sans", sans-serif; letter-spacing: -.5pt; }
+  body.print-resume #resumePrintSheet .resume-print-title, body.print-resume #resumePrintSheet h1 { margin: 5mm 0 10mm; color: #20201d; font: 700 21pt "Plus Jakarta Sans", sans-serif; letter-spacing: -.5pt; }
   body.print-resume #resumePrintText { margin: 0; padding: 0; border: 0; background: transparent; color: #292824; font: 10pt/1.55 "Inter", sans-serif; white-space: pre-wrap; overflow-wrap: anywhere; }
 }
 

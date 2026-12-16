@@ -1,5 +1,5 @@
-const CACHE_NAME = "documentor-mobile-v1";
-const PRECACHE = ["/app", "/app.html", "/favicon.svg", "/app.webmanifest"];
+const CACHE_NAME = "documentor-mobile-v2";
+const PRECACHE = ["/app", "/favicon.svg", "/app.webmanifest"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

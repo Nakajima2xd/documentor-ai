@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /reminders.html
+
+Sitemap: https://documentor-career-studio.onrender.com/sitemap.xml

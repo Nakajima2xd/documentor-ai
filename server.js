@@ -56,6 +56,35 @@ app.use((_req, res, next) => {
 const allowedOrigins = new Set((process.env.CORS_ORIGIN || "").split(",").map((origin) => origin.trim()).filter(Boolean));
 app.use(cors({ origin: (origin, callback) => callback(null, !origin || allowedOrigins.has(origin)) }));
 app.use(express.json({ limit: "1mb" }));
+app.use((req, res, next) => {
+  if ((req.method !== "GET" && req.method !== "HEAD") || req.path.startsWith("/api/")) return next();
+  const qsIndex = req.url.indexOf("?");
+  const qs = qsIndex >= 0 ? req.url.slice(qsIndex) : "";
+  const canonicalAliases = {
+    "/index.html": "/",
+    "/index.html/": "/",
+    "/app/": "/app",
+    "/app.html": "/app",
+    "/app.html/": "/app",
+    "/privacy": "/privacy.html",
+    "/privacy/": "/privacy.html",
+    "/reminders": "/reminders.html",
+    "/reminders/": "/reminders.html"
+  };
+  if (canonicalAliases[req.path]) {
+    return res.redirect(301, `${canonicalAliases[req.path]}${qs}`);
+  }
+  if (req.path.length > 1 && req.path.endsWith("/")) {
+    const cleanPath = `/${req.path.replace(/^\/+|\/+$/g, "")}`;
+    if (!cleanPath.startsWith("//")) {
+      return res.redirect(301, `${cleanPath}${qs}`);
+    }
+  }
+  if (req.path === "/reminders.html") {
+    res.set("X-Robots-Tag", "noindex, nofollow");
+  }
+  return next();
+});
 app.use(express.static(path.join(__dirname, "public"), { maxAge: process.env.NODE_ENV === "production" ? "1h" : 0 }));
 
 const aiRequestWindows = new Map();
@@ -1820,8 +1849,39 @@ app.post("/api/transcribe", audioUpload.single("audio"), async (req, res) => {
 });
 
 app.all("/api/*", (_req, res) => res.status(404).json({ error: "Метод API не найден." }));
-app.get(["/app", "/app/*"], (_req, res) => res.sendFile(path.join(__dirname, "public", "app.html")));
-app.get("*", (_req, res) => res.sendFile(path.join(__dirname, "public", "index.html")));
+app.get("/", (_req, res) => res.sendFile(path.join(__dirname, "public", "index.html")));
+app.get("/app", (_req, res) => res.sendFile(path.join(__dirname, "public", "app.html")));
+app.use((req, res) => {
+  res.set("X-Robots-Tag", "noindex, nofollow");
+  if (req.accepts("html")) {
+    return res.status(404).send(`<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Страница не найдена (404) | DocuMentor AI</title>
+  <style>
+    body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#F7F6F2;color:#1F1E1B;font:16px/1.6 system-ui,-apple-system,sans-serif}
+    main{max-width:460px;padding:32px;border:1px solid #E6E4DD;border-radius:16px;background:#FFF;text-align:center}
+    small{display:inline-block;padding:4px 10px;border-radius:999px;background:#F8EAE3;color:#C85A32;font-weight:700}
+    h1{margin:12px 0 8px;font-size:24px}
+    p{margin:0 0 20px;color:#6E6B65}
+    a{display:inline-block;padding:10px 18px;border-radius:10px;background:#C85A32;color:#FFF;font-weight:600;text-decoration:none}
+  </style>
+</head>
+<body>
+  <main>
+    <small>404</small>
+    <h1>Страница не найдена</h1>
+    <p>Запрошенный адрес не существует или был перемещён.</p>
+    <a href="/">Вернуться на главную</a>
+  </main>
+</body>
+</html>`);
+  }
+  return res.status(404).json({ error: "Страница не найдена." });
+});
 
 app.use((error, _req, res, _next) => {
   if (error instanceof multer.MulterError) {
