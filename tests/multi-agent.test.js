@@ -439,6 +439,12 @@ test("13, 14, 17, 18 & 19: Full HTTP API E2E — User isolation, Admin ops & dai
     assert.equal(supDone?.status, "WAITING_APPROVAL", `Supervisor should reach WAITING_APPROVAL in real server fallback, got ${supDone?.status}: ${supDone?.error_message}`);
     assert.ok(supDone?.result?.approval_id);
 
+    // Verify Web Push VAPID auto-bootstrap works out of the box
+    const notifCaps = await apiCall("GET", "/api/notifications", null, tokA);
+    assert.equal(notifCaps.status, 200);
+    assert.equal(notifCaps.json?.capabilities?.web_push_configured, true);
+    assert.ok(notifCaps.json?.capabilities?.vapid_public_key?.length > 20);
+
     // Data deletion request removes cloud vault cleanly
     const delVault = await apiCall("DELETE", "/api/career-vault/data", null, tokA);
     assert.equal(delVault.status, 200);

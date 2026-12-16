@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { sendNotification, setVapidDetails } from "web-push";
+import { generateVAPIDKeys, sendNotification, setVapidDetails } from "web-push";
 import { safeJsonParse, utcNow, writeAuditLog } from "./db.js";
 
 /**
@@ -44,20 +44,46 @@ export class NotificationService {
     this.db = db;
     this.eventBus = eventBus;
     this.vapidConfigured = false;
+    this.vapidPublicKey = "";
+    this.vapidSource = "none";
     this.initVapid();
   }
 
   initVapid() {
-    const pub = (process.env.VAPID_PUBLIC_KEY || "").trim();
-    const priv = (process.env.VAPID_PRIVATE_KEY || "").trim();
+    let pub = (process.env.VAPID_PUBLIC_KEY || "").trim();
+    let priv = (process.env.VAPID_PRIVATE_KEY || "").trim();
     const subject = (process.env.VAPID_SUBJECT || "mailto:admin@documentor.local").trim();
+    let source = "env";
+    if (!pub || !priv) {
+      try {
+        const stored = safeJsonParse(this.db.prepare("SELECT value_json FROM system_settings WHERE key = 'vapid_keys'").get()?.value_json, null);
+        if (stored?.publicKey && stored?.privateKey) {
+          pub = stored.publicKey;
+          priv = stored.privateKey;
+          source = "db";
+        } else {
+          const generated = generateVAPIDKeys();
+          pub = generated.publicKey;
+          priv = generated.privateKey;
+          this.db.prepare("INSERT OR REPLACE INTO system_settings (key, value_json, updated_at) VALUES ('vapid_keys', ?, ?)")
+            .run(JSON.stringify({ publicKey: pub, privateKey: priv }), utcNow());
+          source = "generated";
+        }
+      } catch (err) {
+        console.error("Failed to bootstrap VAPID keys:", err?.message);
+      }
+    }
     if (pub && priv) {
       try {
         setVapidDetails(subject, pub, priv);
         this.vapidConfigured = true;
+        this.vapidPublicKey = pub;
+        this.vapidSource = source;
       } catch (err) {
         console.error("Invalid VAPID keys:", err?.message);
         this.vapidConfigured = false;
+        this.vapidPublicKey = "";
+        this.vapidSource = "invalid";
       }
     }
   }
@@ -66,7 +92,8 @@ export class NotificationService {
     return {
       in_app: true,
       web_push_configured: this.vapidConfigured,
-      vapid_public_key: this.vapidConfigured ? (process.env.VAPID_PUBLIC_KEY || "").trim() : "",
+      vapid_source: this.vapidSource,
+      vapid_public_key: this.vapidConfigured ? this.vapidPublicKey : "",
       telegram_configured: Boolean((process.env.TELEGRAM_BOT_TOKEN || "").trim()),
       telegram_bot_username: (process.env.TELEGRAM_BOT_USERNAME || "").trim(),
       native_apns_configured: false // Xcode/APNs requires macOS build + Apple credentials

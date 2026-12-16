@@ -398,6 +398,12 @@ export function initAgentSchema(db) {
       updated_at TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_applications_owner ON applications(owner_id, stage, updated_at DESC);
+
+    CREATE TABLE IF NOT EXISTS system_settings (
+      key TEXT PRIMARY KEY,
+      value_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
   `);
 
   // Safe idempotent column upgrades on existing `users` table
