@@ -1908,10 +1908,32 @@
           <div id="mLoginBox" hidden style="display:grid;gap:8px">
             <input class="app-input" id="mLoginEmail" placeholder="Email или логин">
             <input class="app-input" id="mLoginPass" type="password" placeholder="Ваш пароль">
-            <button class="btn-gradient" id="mSubmitLoginBtn" type="button" style="min-height:44px;margin-top:4px">
+            <div style="display:flex;justify-content:flex-end">
+              <button id="mForgotPasswordBtn" type="button" style="border:0;background:none;padding:2px 0;color:var(--gold);font-size:12px;font-weight:600;cursor:pointer">Забыли пароль?</button>
+            </div>
+            <button class="btn-gradient" id="mSubmitLoginBtn" type="button" style="min-height:44px;margin-top:2px">
               <svg class="ico"><use href="#ic-check"/></svg>
               <span>Войти в личный кабинет</span>
             </button>
+          </div>
+
+          <!-- Forgot Password Form -->
+          <div id="mForgotBox" hidden style="display:grid;gap:8px">
+            <button id="mForgotBackBtn" type="button" style="justify-self:start;border:0;background:none;padding:0;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer">← Назад ко входу</button>
+            <input class="app-input" id="mForgotEmail" placeholder="Email или логин аккаунта">
+            <button class="pill-btn" id="mForgotSendBtn" type="button" style="min-height:40px;justify-content:center;border-color:rgba(245,158,11,.35);color:var(--gold)">
+              <span>Получить 6-значный код</span>
+            </button>
+            <div id="mForgotNotice" hidden style="padding:10px;border-radius:10px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.28);font-size:12px;line-height:1.45;color:var(--text)"></div>
+            <div id="mForgotStep2" hidden style="display:grid;gap:8px">
+              <input class="app-input" id="mForgotCode" type="text" inputmode="numeric" maxlength="6" placeholder="Код подтверждения (6 цифр)">
+              <input class="app-input" id="mForgotNewPass" type="password" placeholder="Новый пароль (мин. 8 символов)">
+              <input class="app-input" id="mForgotNewPassConfirm" type="password" placeholder="Повторите новый пароль">
+              <button class="btn-gradient" id="mForgotResetBtn" type="button" style="min-height:44px">
+                <svg class="ico"><use href="#ic-check"/></svg>
+                <span>Сбросить пароль и войти</span>
+              </button>
+            </div>
           </div>
 
           <p id="mAuthError" hidden style="margin:8px 0 0;color:var(--rose);font-size:12px;font-weight:600"></p>
@@ -3026,6 +3048,7 @@
       const tabLogBtn = document.getElementById("mTabLoginBtn");
       const regBox = document.getElementById("mRegisterBox");
       const logBox = document.getElementById("mLoginBox");
+      const forgotBox = document.getElementById("mForgotBox");
       const authErr = document.getElementById("mAuthError");
 
       function showAuthError(msg) {
@@ -3039,6 +3062,7 @@
         tabLogBtn.classList.remove("active");
         regBox.hidden = false;
         logBox.hidden = true;
+        if (forgotBox) forgotBox.hidden = true;
         showAuthError("");
       });
       tabLogBtn?.addEventListener("click", () => {
@@ -3046,7 +3070,101 @@
         tabRegBtn.classList.remove("active");
         logBox.hidden = false;
         regBox.hidden = true;
+        if (forgotBox) forgotBox.hidden = true;
         showAuthError("");
+      });
+      document.getElementById("mForgotPasswordBtn")?.addEventListener("click", () => {
+        logBox.hidden = true;
+        regBox.hidden = true;
+        if (forgotBox) forgotBox.hidden = false;
+        const forgotEmail = document.getElementById("mForgotEmail");
+        const loginEmail = document.getElementById("mLoginEmail");
+        if (forgotEmail && loginEmail && !forgotEmail.value.trim()) forgotEmail.value = loginEmail.value.trim();
+        const notice = document.getElementById("mForgotNotice");
+        const step2 = document.getElementById("mForgotStep2");
+        if (notice) { notice.hidden = true; notice.replaceChildren(); }
+        if (step2) step2.hidden = true;
+        showAuthError("");
+      });
+      document.getElementById("mForgotBackBtn")?.addEventListener("click", () => {
+        if (forgotBox) forgotBox.hidden = true;
+        logBox.hidden = false;
+        showAuthError("");
+      });
+      document.getElementById("mForgotSendBtn")?.addEventListener("click", async () => {
+        showAuthError("");
+        const identifier = document.getElementById("mForgotEmail").value.trim();
+        if (!identifier) return showAuthError("Введите Email или логин аккаунта.");
+        const btn = document.getElementById("mForgotSendBtn");
+        btn.disabled = true;
+        try {
+          const res = await fetch("/api/auth/forgot-password", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ identifier })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || "Не удалось сформировать код.");
+          const notice = document.getElementById("mForgotNotice");
+          const step2 = document.getElementById("mForgotStep2");
+          if (notice) {
+            notice.replaceChildren();
+            const txt = document.createElement("div");
+            txt.textContent = data.message || "Код создан.";
+            notice.appendChild(txt);
+            if (data.delivery === "demo" && data.demo_code) {
+              const codeEl = document.createElement("div");
+              codeEl.style.cssText = "margin-top:6px;display:flex;align-items:center;justify-content:space-between;gap:8px";
+              const strong = document.createElement("strong");
+              strong.style.cssText = "font-size:16px;letter-spacing:3px;color:var(--gold)";
+              strong.textContent = data.demo_code;
+              const fill = document.createElement("button");
+              fill.type = "button";
+              fill.textContent = "Подставить";
+              fill.style.cssText = "padding:4px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:var(--text);font-size:11.5px;cursor:pointer";
+              fill.addEventListener("click", () => { document.getElementById("mForgotCode").value = data.demo_code; });
+              codeEl.append(strong, fill);
+              notice.appendChild(codeEl);
+            }
+            notice.hidden = false;
+          }
+          if (step2) step2.hidden = false;
+        } catch (err) {
+          showAuthError(err.message || "Не удалось получить код восстановления.");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+      document.getElementById("mForgotResetBtn")?.addEventListener("click", async () => {
+        showAuthError("");
+        const identifier = document.getElementById("mForgotEmail").value.trim();
+        const code = document.getElementById("mForgotCode").value.replace(/\s+/g, "").trim();
+        const new_password = document.getElementById("mForgotNewPass").value;
+        const confirm = document.getElementById("mForgotNewPassConfirm").value;
+        if (!identifier) return showAuthError("Введите Email или логин.");
+        if (!/^\d{6}$/.test(code)) return showAuthError("Введите 6-значный код.");
+        if (new_password.length < 8) return showAuthError("Пароль должен содержать минимум 8 символов.");
+        if (new_password !== confirm) return showAuthError("Новые пароли не совпадают.");
+        const btn = document.getElementById("mForgotResetBtn");
+        btn.disabled = true;
+        try {
+          const res = await fetch("/api/auth/reset-password", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ identifier, code, new_password })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || "Не удалось сбросить пароль.");
+          mAuthToken = data.token || "";
+          mAuthUser = data.user;
+          localStorage.setItem(AUTH_TOKEN_KEY, mAuthToken);
+          writeLocalProfile({ ...readLocalProfile(), ...data.user });
+          renderProfileUI();
+        } catch (err) {
+          showAuthError(err.message || "Не удалось обновить пароль.");
+        } finally {
+          btn.disabled = false;
+        }
       });
 
       // Register handler

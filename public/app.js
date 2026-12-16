@@ -946,15 +946,36 @@
   }
 
   function setAccountAuthTab(tabName) {
-    const login = tabName === "login";
+    const mode = tabName === "register" ? "register" : tabName === "forgot" ? "forgot" : "login";
+    const login = mode === "login";
+    const isForgot = mode === "forgot";
+    const tabs = $("#accountTabs");
+    if (tabs) tabs.hidden = isForgot;
     $("#loginAccountTab").classList.toggle("active", login);
-    $("#registerAccountTab").classList.toggle("active", !login);
+    $("#registerAccountTab").classList.toggle("active", mode === "register");
     $("#loginAccountTab").setAttribute("aria-selected", String(login));
-    $("#registerAccountTab").setAttribute("aria-selected", String(!login));
+    $("#registerAccountTab").setAttribute("aria-selected", String(mode === "register"));
     $("#loginForm").hidden = !login;
-    $("#registerForm").hidden = login;
-    $("#accountDialogTitle").textContent = login ? "Рады вас видеть" : "Создайте своё пространство";
-    $("#accountDialogCopy").textContent = login ? "Войдите, чтобы открыть свою историю и шаблон резюме." : "Создайте аккаунт — ваши материалы будут разделены по пользователям.";
+    $("#registerForm").hidden = mode !== "register";
+    const forgotForm = $("#forgotPasswordForm");
+    if (forgotForm) forgotForm.hidden = !isForgot;
+    if (isForgot) {
+      $("#accountDialogTitle").textContent = "Восстановление пароля";
+      $("#accountDialogCopy").textContent = "Укажите ваш email или логин — мы создадим 6-значный код для смены пароля.";
+      const idInput = $("#forgotIdentifier");
+      if (idInput && !idInput.value.trim()) {
+        idInput.value = $("#loginIdentifier")?.value.trim() || "";
+      }
+      const notice = $("#forgotCodeNotice");
+      const step2 = $("#forgotResetStep");
+      const sendBtn = $("#forgotSendCodeButton");
+      if (notice) { notice.hidden = true; notice.replaceChildren(); }
+      if (step2) step2.hidden = true;
+      if (sendBtn) sendBtn.innerHTML = `Получить 6-значный код ${icon("i-arrow")}`;
+    } else {
+      $("#accountDialogTitle").textContent = login ? "Рады вас видеть" : "Создайте своё пространство";
+      $("#accountDialogCopy").textContent = login ? "Войдите, чтобы открыть свою историю и шаблон резюме." : "Создайте аккаунт — ваши материалы будут разделены по пользователям.";
+    }
     clearAccountError();
   }
 
@@ -1047,6 +1068,91 @@
       acceptSignedInSession(payload);
       event.currentTarget.reset();
     } catch (error) { showAccountError(error.message || "Не удалось создать аккаунт."); }
+  }
+
+  async function requestForgotPasswordCode() {
+    clearAccountError();
+    const identifier = $("#forgotIdentifier")?.value.trim() || "";
+    if (!identifier) return showAccountError("Введите email или логин аккаунта.");
+    const sendBtn = $("#forgotSendCodeButton");
+    const prevHtml = sendBtn?.innerHTML || "";
+    if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = "Отправляем код…"; }
+    try {
+      const payload = await sendAccountRequest("/api/auth/forgot-password", {
+        method: "POST",
+        body: JSON.stringify({ identifier })
+      });
+      const notice = $("#forgotCodeNotice");
+      if (notice) {
+        notice.replaceChildren();
+        const msgEl = document.createElement("span");
+        msgEl.textContent = payload.message || "Код подтверждения создан.";
+        notice.appendChild(msgEl);
+        if (payload.delivery === "demo" && payload.demo_code) {
+          const codeRow = document.createElement("div");
+          codeRow.className = "account-reset-code-row";
+          const codeBadge = document.createElement("code");
+          codeBadge.className = "account-reset-code";
+          codeBadge.textContent = payload.demo_code;
+          const fillBtn = document.createElement("button");
+          fillBtn.type = "button";
+          fillBtn.className = "account-reset-fill";
+          fillBtn.textContent = "Подставить код";
+          fillBtn.addEventListener("click", () => {
+            const codeInput = $("#forgotCode");
+            if (codeInput) {
+              codeInput.value = payload.demo_code;
+              $("#forgotNewPassword")?.focus();
+            }
+          });
+          codeRow.append(codeBadge, fillBtn);
+          notice.appendChild(codeRow);
+        }
+        notice.hidden = false;
+      }
+      const step2 = $("#forgotResetStep");
+      if (step2) step2.hidden = false;
+      if (sendBtn) sendBtn.innerHTML = `Отправить код повторно ${icon("i-arrow")}`;
+      $("#forgotCode")?.focus();
+    } catch (error) {
+      if (sendBtn && prevHtml) sendBtn.innerHTML = prevHtml;
+      showAccountError(error.message || "Не удалось сформировать код восстановления.");
+    } finally {
+      if (sendBtn) sendBtn.disabled = false;
+    }
+  }
+
+  async function submitForgotPasswordReset(event) {
+    event.preventDefault();
+    const step2 = $("#forgotResetStep");
+    if (step2?.hidden) {
+      await requestForgotPasswordCode();
+      return;
+    }
+    clearAccountError();
+    const identifier = $("#forgotIdentifier")?.value.trim() || "";
+    const code = $("#forgotCode")?.value.replace(/\s+/g, "").trim() || "";
+    const newPassword = $("#forgotNewPassword")?.value || "";
+    const confirmPassword = $("#forgotNewPasswordConfirm")?.value || "";
+    if (!identifier) return showAccountError("Введите email или логин.");
+    if (!/^\d{6}$/.test(code)) return showAccountError("Введите 6-значный код подтверждения.");
+    if (newPassword.length < 8) return showAccountError("Новый пароль должен содержать не менее 8 символов.");
+    if (newPassword !== confirmPassword) return showAccountError("Новые пароли не совпадают.");
+    const submitBtn = $("#forgotResetSubmitButton");
+    if (submitBtn) submitBtn.disabled = true;
+    try {
+      const payload = await sendAccountRequest("/api/auth/reset-password", {
+        method: "POST",
+        body: JSON.stringify({ identifier, code, new_password: newPassword })
+      });
+      event.currentTarget.reset();
+      acceptSignedInSession(payload);
+      showToast("Пароль обновлён! Вы вошли в аккаунт.");
+    } catch (error) {
+      showAccountError(error.message || "Не удалось сбросить пароль.");
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
   }
 
   async function submitProfile(event) {
@@ -2768,8 +2874,12 @@
     els.accountDialog.addEventListener("click", (event) => { if (event.target === els.accountDialog) els.accountDialog.close(); });
     $("#loginAccountTab").addEventListener("click", () => setAccountAuthTab("login"));
     $("#registerAccountTab").addEventListener("click", () => setAccountAuthTab("register"));
+    $("#forgotPasswordButton")?.addEventListener("click", () => setAccountAuthTab("forgot"));
+    $("#backToLoginFromForgot")?.addEventListener("click", () => setAccountAuthTab("login"));
+    $("#forgotSendCodeButton")?.addEventListener("click", requestForgotPasswordCode);
     $("#loginForm").addEventListener("submit", submitLogin);
     $("#registerForm").addEventListener("submit", submitRegistration);
+    $("#forgotPasswordForm")?.addEventListener("submit", submitForgotPasswordReset);
     $("#profileForm").addEventListener("submit", submitProfile);
     $("#profileAvatarInput").addEventListener("change", handleProfileAvatarChange);
     $("#removeProfileAvatarButton").addEventListener("click", () => { pendingAvatarData = ""; updateAvatarDisplays(); });

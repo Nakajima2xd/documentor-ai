@@ -4,7 +4,7 @@ import cors from "cors";
 import multer from "multer";
 import { CanvasFactory } from "pdf-parse/worker";
 import { PDFParse } from "pdf-parse";
-import { createHash, randomBytes, randomUUID, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, randomInt, randomUUID, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
 import { lookup } from "node:dns/promises";
 import { readFileSync } from "node:fs";
 import { mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
@@ -27,6 +27,8 @@ const USERS_FILE = path.join(USERS_DIRECTORY, "users.json");
 const DATABASE_FILE = path.join(USERS_DIRECTORY, "documentor.sqlite");
 let database;
 const SESSION_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000;
+const RESET_CODE_TTL_MS = 15 * 60 * 1000;
+const RESET_MAX_ATTEMPTS = 5;
 const scrypt = promisify(scryptCallback);
 let userWriteQueue = Promise.resolve();
 let demoPasswordRecord;
@@ -1030,6 +1032,120 @@ app.post("/api/auth/login", limitAuthAttempts, asyncRoute(async (req, res) => {
     return issueSession(user);
   });
   return res.json(result);
+}));
+
+async function sendPasswordResetEmail(user, code) {
+  const resendKey = (process.env.RESEND_API_KEY || "").trim();
+  const isEmail = /^[^\s@]{1,64}@[^\s@.]+(?:\.[^\s@.]+)+$/u.test(user?.email || "");
+  if (!resendKey || !isEmail) return false;
+  const fromAddress = (process.env.RESEND_FROM || "DocuMentor AI <onboarding@resend.dev>").trim();
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${resendKey}`,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      from: fromAddress,
+      to: [user.email],
+      subject: "Код для сброса пароля — DocuMentor AI",
+      text: `Здравствуйте, ${user.name || "пользователь"}!\n\nВаш код для сброса пароля в DocuMentor AI: ${code}\nКод действует 15 минут. Если вы не запрашивали сброс пароля, просто проигнорируйте это письмо.`,
+      html: `<p>Здравствуйте, <strong>${escapeXml(user.name || "пользователь")}</strong>!</p><p>Ваш код для сброса пароля в <strong>DocuMentor AI</strong>:</p><p style="font-size:28px;font-weight:700;letter-spacing:4px;margin:16px 0">${code}</p><p>Код действует 15 минут. Если вы не запрашивали сброс пароля, просто проигнорируйте это письмо.</p>`
+    }),
+    signal: AbortSignal.timeout(10_000)
+  });
+  if (!response.ok) {
+    const details = await response.text().catch(() => "");
+    console.error("Resend password reset error:", response.status, details);
+    throw apiError(502, "Не удалось отправить письмо с кодом. Попробуйте снова чуть позже.");
+  }
+  return true;
+}
+
+app.post("/api/auth/forgot-password", limitAuthAttempts, asyncRoute(async (req, res) => {
+  const identifier = normalizeIdentifier(req.body?.identifier ?? req.body?.email);
+  validateIdentifier(identifier);
+  const code = String(randomInt(100_000, 1_000_000));
+  const expiresAt = new Date(Date.now() + RESET_CODE_TTL_MS).toISOString();
+  const preparedUser = await mutateUsers((data) => {
+    const user = findByIdentifier(data, identifier);
+    if (!user) throw apiError(404, "Аккаунт с таким email или логином не найден.");
+    if (user.is_demo) throw apiError(400, "Демо-аккаунт не использует пароль — войдите через «Попробовать без регистрации».");
+    user.password_reset = {
+      code_hash: hashSessionToken(`${user.id}:${code}`),
+      expires_at: expiresAt,
+      attempts: 0
+    };
+    return { id: user.id, name: user.name, email: user.email };
+  });
+  const hasMailProvider = Boolean((process.env.RESEND_API_KEY || "").trim());
+  const isEmail = /^[^\s@]{1,64}@[^\s@.]+(?:\.[^\s@.]+)+$/u.test(preparedUser.email);
+  let sentByEmail = false;
+  if (hasMailProvider && isEmail) {
+    try {
+      sentByEmail = await sendPasswordResetEmail(preparedUser, code);
+    } catch (error) {
+      await mutateUsers((data) => {
+        const user = data.users.find((entry) => entry.id === preparedUser.id);
+        if (user) delete user.password_reset;
+      });
+      throw error;
+    }
+  }
+  if (sentByEmail) {
+    return res.json({
+      ok: true,
+      delivery: "email",
+      identifier: preparedUser.email,
+      expires_in_minutes: 15,
+      message: `6-значный код отправлен на ${preparedUser.email}. Проверьте входящие и папку «Спам».`
+    });
+  }
+  return res.json({
+    ok: true,
+    delivery: "demo",
+    identifier: preparedUser.email,
+    expires_in_minutes: 15,
+    demo_code: code,
+    message: "Почтовый шлюз на сервере пока не подключён — используйте этот одноразовый код для сброса пароля:"
+  });
+}));
+
+app.post("/api/auth/reset-password", limitAuthAttempts, asyncRoute(async (req, res) => {
+  const identifier = normalizeIdentifier(req.body?.identifier ?? req.body?.email);
+  const code = String(req.body?.code || "").replace(/\s+/g, "").trim();
+  const newPassword = req.body?.new_password ?? req.body?.password;
+  validateIdentifier(identifier);
+  if (!/^\d{6}$/.test(code)) throw apiError(400, "Введите 6-значный цифровой код подтверждения.");
+  validatePassword(newPassword);
+  const passwordRecord = await hashPassword(newPassword);
+  const outcome = await mutateUsers((data) => {
+    const user = findByIdentifier(data, identifier);
+    if (!user || !user.password_reset?.code_hash) {
+      return { error: apiError(400, "Запрос на восстановление не найден. Запросите новый код.") };
+    }
+    if (Date.parse(user.password_reset.expires_at) <= Date.now()) {
+      delete user.password_reset;
+      return { error: apiError(400, "Срок действия кода истёк. Запросите новый код.") };
+    }
+    const expected = Buffer.from(user.password_reset.code_hash, "hex");
+    const actual = Buffer.from(hashSessionToken(`${user.id}:${code}`), "hex");
+    const matched = expected.length === actual.length && timingSafeEqual(expected, actual);
+    if (!matched) {
+      user.password_reset.attempts = Number(user.password_reset.attempts || 0) + 1;
+      if (user.password_reset.attempts >= RESET_MAX_ATTEMPTS) {
+        delete user.password_reset;
+        return { error: apiError(429, "Превышено число неверных попыток. Запросите новый код.") };
+      }
+      return { error: apiError(400, `Неверный код подтверждения. Осталось попыток: ${RESET_MAX_ATTEMPTS - user.password_reset.attempts}.`) };
+    }
+    Object.assign(user, passwordRecord);
+    delete user.password_reset;
+    user.sessions = [];
+    return { session: issueSession(user) };
+  });
+  if (outcome.error) throw outcome.error;
+  return res.json({ ok: true, ...outcome.session });
 }));
 
 app.post("/api/auth/demo", asyncRoute(async (_req, res) => {

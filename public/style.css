@@ -3978,3 +3978,120 @@ input[type="number"] {
   .mobile-qr-card { justify-content: center; text-align: center; }
   .mobile-qr-actions { justify-content: center; }
 }
+.account-reset-step > input {
+  width: 100%;
+  min-height: 37px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  outline: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  transition: var(--transition);
+}
+.account-reset-step > input:focus {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent);
+}
+.account-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+}
+.account-label-row label {
+  margin-top: 0;
+}
+.account-link-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity .18s ease;
+}
+.account-link-button:hover {
+  opacity: .82;
+  text-decoration: underline;
+}
+.account-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  margin: 2px 0 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color .18s ease;
+}
+.account-back-link:hover {
+  color: var(--accent);
+}
+.account-back-link .icon {
+  width: 13px;
+  height: 13px;
+  transform: scaleX(-1);
+}
+.account-reset-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.account-reset-code-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.account-reset-code {
+  display: inline-block;
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--accent);
+  font: 800 16px/1.2 "Plus Jakarta Sans", monospace;
+  letter-spacing: 3px;
+}
+.account-reset-fill {
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.account-reset-fill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.account-reset-step {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+.account-reset-step[hidden],
+.account-reset-notice[hidden] {
+  display: none !important;
+}
